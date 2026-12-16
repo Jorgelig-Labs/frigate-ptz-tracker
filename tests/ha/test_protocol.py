@@ -12,7 +12,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 PKG = os.path.join(ROOT, "custom_components", "ptz_tracker")
-sys.path.insert(0, PKG)
+sys.path.append(PKG)  # append: the package has select.py, which must not shadow the stdlib module
 
 import protocol as P  # noqa: E402
 
