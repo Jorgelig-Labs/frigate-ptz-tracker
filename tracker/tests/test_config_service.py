@@ -405,6 +405,7 @@ class HotReloadTest(unittest.TestCase):
 class AlertPlayerReloadTest(unittest.TestCase):
     def test_reload_keeps_cooldowns_and_rejects_bad_files(self):
         p = ap.Player(json.loads(json.dumps(ALERTS)))
+        p._prerender = lambda: None     # reload() re-renders in a thread; on a fast runner it refilled the cache
         notes = []
         p.note = notes.append
         p.last["a1"] = 999.0
