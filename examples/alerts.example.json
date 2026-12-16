@@ -1,0 +1,62 @@
+{
+ "topics": [
+  "ptz/+/zone"
+ ],
+ "go2rtc": "http://127.0.0.1:1984",
+ "http": {
+  "bind": "127.0.0.1",
+  "port": 18791
+ },
+ "tts": {
+  "wyoming": "127.0.0.1:10200"
+ },
+ "speakers": {
+  "cam1": {
+   "codec": "opus",
+   "rate": 48000
+  },
+  "cam2": {
+   "codec": "pcma",
+   "rate": 16000,
+   "header_rate": 8000,
+   "input": "speaker2x"
+  }
+ },
+ "alerts": {
+  "counter_alert": {
+   "speakers": [
+    "cam1"
+   ],
+   "cooldown_s": 60,
+   "max_seconds": 8,
+   "steps": [
+    {
+     "type": "beeps",
+     "freq": 1200,
+     "on": 0.15,
+     "off": 0.15,
+     "seconds": 1.2
+    },
+    {
+     "type": "pause",
+     "seconds": 0.25
+    },
+    {
+     "type": "tts",
+     "text": "Alert: pet on the counter."
+    },
+    {
+     "type": "pause",
+     "seconds": 0.25
+    },
+    {
+     "type": "siren",
+     "low": 600,
+     "high": 1000,
+     "period": 1.4,
+     "seconds": 2.5
+    }
+   ]
+  }
+ }
+}

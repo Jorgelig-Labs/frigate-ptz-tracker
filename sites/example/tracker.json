@@ -1,0 +1,21 @@
+{
+  "_comment": "Sitio de ejemplo SANITIZADO. Copia sites/example a sites/<tu-sitio>/ (gitignored) o mejor a un repo privado. Nada aqui es de una casa real.",
+  "topic_prefix": "ptz",
+  "cameras": [
+    {
+      "name": "cam1",
+      "profile": "pets",
+      "mode": "dry_run",
+      "allow_live": false,
+      "step_pan": 4.0,
+      "step_tilt": 13.0,
+      "assumed_pose": [50, 10],
+      "waypoints": [{"name": "wp1", "pose": [30, 14]}],
+      "geofence": {
+        "track": [{"angle": [14, 60], "elevation": [1, 70], "note": "zona-1"}],
+        "forbidden": [{"angle": [61, 86], "elevation": [1, 101], "note": "zona-privada"}],
+        "home": [50, 10]
+      }
+    }
+  ]
+}

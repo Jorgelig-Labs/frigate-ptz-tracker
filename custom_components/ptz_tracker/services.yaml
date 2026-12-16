@@ -1,0 +1,92 @@
+set_mode:
+  fields:
+    camera:
+      required: true
+      example: cam1
+      selector:
+        text:
+    mode:
+      required: true
+      selector:
+        select:
+          options: ["off", "dry_run", "live", "privacy", "silent", "default"]
+    entry_id:
+      selector:
+        config_entry:
+          integration: ptz_tracker
+pause:
+  fields:
+    camera:
+      required: true
+      example: cam1
+      selector:
+        text:
+    paused:
+      required: true
+      selector:
+        boolean:
+    entry_id:
+      selector:
+        config_entry:
+          integration: ptz_tracker
+ptz:
+  fields:
+    camera:
+      required: true
+      example: cam1
+      selector:
+        text:
+    action:
+      required: true
+      selector:
+        select:
+          options: ["left", "right", "up", "down", "home", "goto", "waypoint", "stop", "resume"]
+    step:
+      example: 4
+      selector:
+        number:
+          min: 0.5
+          max: 101
+          step: 0.5
+          mode: box
+    pose:
+      example: "[40, 20]"
+      selector:
+        object:
+    waypoint:
+      example: door
+      selector:
+        text:
+    entry_id:
+      selector:
+        config_entry:
+          integration: ptz_tracker
+apply_config:
+  fields:
+    tracker:
+      selector:
+        object:
+    alerts:
+      selector:
+        object:
+    dry_run:
+      default: true
+      selector:
+        boolean:
+    reason:
+      selector:
+        text:
+    entry_id:
+      selector:
+        config_entry:
+          integration: ptz_tracker
+restore_backup:
+  fields:
+    name:
+      required: true
+      selector:
+        text:
+    entry_id:
+      selector:
+        config_entry:
+          integration: ptz_tracker

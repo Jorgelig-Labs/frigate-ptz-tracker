@@ -1,0 +1,18 @@
+[Unit]
+Description=ptz-tracker: censo (modo busqueda, tope 2 h, aviso opcional por WhatsApp)
+After=network-online.target docker.service
+
+[Service]
+Type=simple
+# Ajusta rutas a TU sitio. NOTIFY_TO y credenciales del backend en <sitio>/.env (chmod 600).
+WorkingDirectory=%h/ptz-site
+EnvironmentFile=%h/ptz-site/.env
+Environment=TRACKER_DIR=%h/frigate-ptz/tracker
+Environment=DATA_DIR=%h/ptz-site/data
+Environment=CENSUS_CAMERAS=cam1,cam2
+Environment=CENSUS_LABEL=dog
+Environment=CENSUS_MAX_H=2
+Environment=CENSUS_TARGET=4
+ExecStart=/usr/bin/python3 %h/frigate-ptz/notifier/census.py
+ExecStopPost=/bin/rm -f %h/ptz-site/data/CENSUS
+Restart=no

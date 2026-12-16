@@ -1,0 +1,25 @@
+{
+  "name": "packages",
+  "description": "Paquetes en la cam3 (requiere un modelo con label 'package', p. ej. Frigate+). Un paquete no se mueve: se encuadra una vez y se queda; NO hay busqueda ni patrulla.",
+  "why": {
+    "targets": "package unico. Las personas que lo dejan/recogen NO se siguen (privacy) y congelan movimientos mientras estan en cuadro.",
+    "side_max_steps/waypoints": "0 y sin waypoints: un paquete que desaparece fue recogido, no hay que buscarlo.",
+    "home_after": "300 s: deja el paquete encuadrado 5 min tras dejar de verlo."
+  },
+  "camera": {
+    "targets": [{"label": "package", "priority": 0, "min_score": 0.6}],
+    "privacy_labels": ["person"],
+    "person_policy": "privacy",
+    "tiebreak": "recent",
+    "target_noun": "paquete",
+    "min_score": 0.6,
+    "deadzone_x": 0.28,
+    "deadzone_y": 0.38,
+    "cooldown": 6.0,
+    "stale_after": 60.0,
+    "side_max_steps": 0,
+    "max_moves_per_min": 2,
+    "home_after": 300,
+    "pose_margin": 1.0
+  }
+}

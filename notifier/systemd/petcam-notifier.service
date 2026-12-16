@@ -1,0 +1,20 @@
+[Unit]
+Description=ptz-tracker: clips de Frigate (labels configurados) a WhatsApp (opcional)
+After=network-online.target docker.service
+
+[Service]
+# Ajusta la ruta al directorio de TU sitio (no se versiona). Recipient/keys en <sitio>/.env (chmod 600):
+#   NOTIFY_TO=<numero con lada>  NOTIFY_BACKEND=evolution  EVOLUTION_URL=...  EVOLUTION_INSTANCE=...  EVOLUTION_API_KEY=...
+WorkingDirectory=%h/ptz-site
+EnvironmentFile=%h/ptz-site/.env
+Environment=TRACKER_DIR=%h/frigate-ptz/tracker
+Environment=DATA_DIR=%h/ptz-site/data
+ExecStart=/usr/bin/python3 %h/frigate-ptz/notifier/clip_notifier.py
+Environment=NOTIFY_LABELS=dog,cat
+Environment=NOTIFY_GAP_S=300
+Environment=NOTIFY_HOURLY_CAP=12
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

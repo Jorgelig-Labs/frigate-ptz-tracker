@@ -1,0 +1,194 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PTZ tracker",
+        "description": "Uses Home Assistant's MQTT integration (no new credentials). Enter the tracker topic prefix.",
+        "data": {
+          "topic_prefix": "Topic prefix"
+        }
+      }
+    },
+    "error": {
+      "invalid_prefix": "Invalid prefix (no wildcards or spaces)."
+    },
+    "abort": {
+      "already_configured": "This prefix is already configured.",
+      "mqtt_required": "Set up the MQTT integration first."
+    }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Mode"
+      }
+    },
+    "switch": {
+      "silent": {
+        "name": "Silent surveillance"
+      },
+      "pause": {
+        "name": "Pause"
+      }
+    },
+    "sensor": {
+      "state": {
+        "name": "Tracker state"
+      },
+      "pose": {
+        "name": "Pose"
+      },
+      "override": {
+        "name": "Manual override"
+      },
+      "configured_mode": {
+        "name": "Configured mode"
+      },
+      "active_window": {
+        "name": "Active calendar window"
+      },
+      "manual_until": {
+        "name": "Manual PTZ hold until"
+      }
+    },
+    "binary_sensor": {
+      "tracker_online": {
+        "name": "Tracker online"
+      },
+      "config_service": {
+        "name": "Config service"
+      }
+    },
+    "button": {
+      "ptz_left": {
+        "name": "PTZ left"
+      },
+      "ptz_right": {
+        "name": "PTZ right"
+      },
+      "ptz_up": {
+        "name": "PTZ up"
+      },
+      "ptz_down": {
+        "name": "PTZ down"
+      },
+      "ptz_home": {
+        "name": "PTZ home"
+      },
+      "ptz_stop": {
+        "name": "PTZ stop"
+      },
+      "ptz_resume": {
+        "name": "PTZ resume automatic"
+      }
+    }
+  },
+  "services": {
+    "set_mode": {
+      "name": "Set mode",
+      "description": "Publish a mode on PREFIX/CAMERA/set; default drops the manual override.",
+      "fields": {
+        "camera": {
+          "name": "Camera",
+          "description": "Tracker camera name (Frigate camera name); one or a list."
+        },
+        "mode": {
+          "name": "Mode",
+          "description": "off | dry_run | live | privacy | silent | default"
+        },
+        "entry_id": {
+          "name": "Entry",
+          "description": "Only needed with several tracker prefixes."
+        }
+      }
+    },
+    "pause": {
+      "name": "Pause tracking",
+      "description": "Publish ON/OFF on PREFIX/CAMERA/pause/set.",
+      "fields": {
+        "camera": {
+          "name": "Camera",
+          "description": "Tracker camera name (Frigate camera name); one or a list."
+        },
+        "paused": {
+          "name": "Paused",
+          "description": "true = pause"
+        },
+        "entry_id": {
+          "name": "Entry",
+          "description": "Only needed with several tracker prefixes."
+        }
+      }
+    },
+    "apply_config": {
+      "name": "Apply configuration",
+      "description": "Validate (dry run, default) or apply full tracker/alerts JSON; applying always runs the dry run first and uses the current revision.",
+      "fields": {
+        "tracker": {
+          "name": "tracker.json",
+          "description": "Full tracker.json object (secrets as [REDACTED])."
+        },
+        "alerts": {
+          "name": "alerts.json",
+          "description": "Full alerts.json object."
+        },
+        "dry_run": {
+          "name": "Dry run",
+          "description": "Only validate and return the diff."
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Stored with the backup."
+        },
+        "entry_id": {
+          "name": "Entry",
+          "description": "Only needed with several tracker prefixes."
+        }
+      }
+    },
+    "restore_backup": {
+      "name": "Restore backup",
+      "description": "Restore a configuration backup by name.",
+      "fields": {
+        "name": {
+          "name": "Backup",
+          "description": "Backup name from the panel / config service."
+        },
+        "entry_id": {
+          "name": "Entry",
+          "description": "Only needed with several tracker prefixes."
+        }
+      }
+    },
+    "ptz": {
+      "name": "Manual PTZ",
+      "description": "Move a camera by hand through the tracker (PREFIX/CAMERA/ptz/set). The tracker clamps the move to the camera geofence, refuses it in privacy/off/paused/dry_run with a reason, and holds automatic tracking for manual_hold_s (resume ends the hold).",
+      "fields": {
+        "camera": {
+          "name": "Camera",
+          "description": "Tracker camera name (Frigate camera name)."
+        },
+        "action": {
+          "name": "Action",
+          "description": "left | right | up | down (view directions) | home | goto | waypoint | stop | resume"
+        },
+        "step": {
+          "name": "Step",
+          "description": "left/right/up/down: pose units (rounded to whole motor commands); empty = manual_step or one command."
+        },
+        "pose": {
+          "name": "Pose",
+          "description": "goto: [angle, elevation] in pose units; clamped to the geofence."
+        },
+        "waypoint": {
+          "name": "Waypoint",
+          "description": "waypoint: name of a configured waypoint."
+        },
+        "entry_id": {
+          "name": "Entry",
+          "description": "Only needed with several tracker prefixes."
+        }
+      }
+    }
+  }
+}

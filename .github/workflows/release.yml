@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: GitHub release with the HACS zip
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag matches manifest.json
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          ver=$(python3 -c 'import json;print(json.load(open("custom_components/ptz_tracker/manifest.json"))["version"])')
+          case "$tag" in "$ver"|"$ver"-*) echo "tag $tag ~ manifest $ver";; *) echo "::error::tag $tag does not match manifest version $ver"; exit 1;; esac
+      - name: Build ptz_tracker.zip (integration files at the zip root, as HACS zip_release expects)
+        run: |
+          cd custom_components/ptz_tracker
+          find . -name __pycache__ -prune -o -type f -print | sort | zip -X -@ "$GITHUB_WORKSPACE/ptz_tracker.zip"
+          unzip -l "$GITHUB_WORKSPACE/ptz_tracker.zip"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre=""
+          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease";; esac
+          notes=$(awk -v v="${GITHUB_REF_NAME#v}" 'BEGIN{split(v,a,"-")} /^## \[/{p=index($0,"["a[1])>0} p' CHANGELOG.md)
+          [ -n "$notes" ] || notes="See CHANGELOG.md"
+          printf '%s\n\nContainer image: `ghcr.io/jorgelig-labs/frigate-ptz-tracker:%s`\n' "$notes" "${GITHUB_REF_NAME#v}" > notes.md
+          gh release create "$GITHUB_REF_NAME" ptz_tracker.zip $pre --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag

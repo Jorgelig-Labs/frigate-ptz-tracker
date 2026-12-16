@@ -1,0 +1,194 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PTZ tracker",
+        "description": "Usa la integración MQTT de Home Assistant (sin credenciales nuevas). Indica el prefijo de topics del tracker.",
+        "data": {
+          "topic_prefix": "Prefijo de topics"
+        }
+      }
+    },
+    "error": {
+      "invalid_prefix": "Prefijo inválido (sin comodines ni espacios)."
+    },
+    "abort": {
+      "already_configured": "Este prefijo ya está configurado.",
+      "mqtt_required": "Configura primero la integración MQTT."
+    }
+  },
+  "entity": {
+    "select": {
+      "mode": {
+        "name": "Modo"
+      }
+    },
+    "switch": {
+      "silent": {
+        "name": "Vigilancia silenciosa"
+      },
+      "pause": {
+        "name": "Pausa"
+      }
+    },
+    "sensor": {
+      "state": {
+        "name": "Estado del tracker"
+      },
+      "pose": {
+        "name": "Pose"
+      },
+      "override": {
+        "name": "Override manual"
+      },
+      "configured_mode": {
+        "name": "Modo configurado"
+      },
+      "active_window": {
+        "name": "Ventana de calendario activa"
+      },
+      "manual_until": {
+        "name": "PTZ manual retenido hasta"
+      }
+    },
+    "binary_sensor": {
+      "tracker_online": {
+        "name": "Tracker en línea"
+      },
+      "config_service": {
+        "name": "Servicio de configuración"
+      }
+    },
+    "button": {
+      "ptz_left": {
+        "name": "PTZ izquierda"
+      },
+      "ptz_right": {
+        "name": "PTZ derecha"
+      },
+      "ptz_up": {
+        "name": "PTZ arriba"
+      },
+      "ptz_down": {
+        "name": "PTZ abajo"
+      },
+      "ptz_home": {
+        "name": "PTZ a HOME"
+      },
+      "ptz_stop": {
+        "name": "PTZ detener"
+      },
+      "ptz_resume": {
+        "name": "PTZ reanudar automático"
+      }
+    }
+  },
+  "services": {
+    "set_mode": {
+      "name": "Cambiar modo",
+      "description": "Publica un modo en PREFIX/CAMERA/set; default quita el override manual.",
+      "fields": {
+        "camera": {
+          "name": "Cámara",
+          "description": "Nombre de la cámara del tracker (nombre de Frigate); una o lista."
+        },
+        "mode": {
+          "name": "Modo",
+          "description": "off | dry_run | live | privacy | silent | default"
+        },
+        "entry_id": {
+          "name": "Entrada",
+          "description": "Solo con varios prefijos de tracker."
+        }
+      }
+    },
+    "pause": {
+      "name": "Pausar seguimiento",
+      "description": "Publica ON/OFF en PREFIX/CAMERA/pause/set.",
+      "fields": {
+        "camera": {
+          "name": "Cámara",
+          "description": "Nombre de la cámara del tracker (nombre de Frigate); una o lista."
+        },
+        "paused": {
+          "name": "Pausado",
+          "description": "true = pausar"
+        },
+        "entry_id": {
+          "name": "Entrada",
+          "description": "Solo con varios prefijos de tracker."
+        }
+      }
+    },
+    "apply_config": {
+      "name": "Aplicar configuración",
+      "description": "Valida (dry run, por defecto) o aplica el JSON completo de tracker/alerts; aplicar siempre corre antes el dry run y usa la revisión actual.",
+      "fields": {
+        "tracker": {
+          "name": "tracker.json",
+          "description": "Objeto tracker.json completo (secretos como [REDACTED])."
+        },
+        "alerts": {
+          "name": "alerts.json",
+          "description": "Objeto alerts.json completo."
+        },
+        "dry_run": {
+          "name": "Dry run",
+          "description": "Solo validar y devolver el diff."
+        },
+        "reason": {
+          "name": "Motivo",
+          "description": "Se guarda con el respaldo."
+        },
+        "entry_id": {
+          "name": "Entrada",
+          "description": "Solo con varios prefijos de tracker."
+        }
+      }
+    },
+    "restore_backup": {
+      "name": "Restaurar respaldo",
+      "description": "Restaura un respaldo de configuración por nombre.",
+      "fields": {
+        "name": {
+          "name": "Respaldo",
+          "description": "Nombre del respaldo (panel / servicio de configuración)."
+        },
+        "entry_id": {
+          "name": "Entrada",
+          "description": "Solo con varios prefijos de tracker."
+        }
+      }
+    },
+    "ptz": {
+      "name": "PTZ manual",
+      "description": "Mueve una cámara a mano a través del tracker (PREFIX/CAMERA/ptz/set). El tracker ajusta el movimiento a la geocerca, lo rechaza con motivo en privacy/off/pausa/dry_run y retiene el seguimiento automático durante manual_hold_s (resume termina la retención).",
+      "fields": {
+        "camera": {
+          "name": "Cámara",
+          "description": "Nombre de la cámara en el tracker (nombre en Frigate)."
+        },
+        "action": {
+          "name": "Acción",
+          "description": "left | right | up | down (direcciones de la vista) | home | goto | waypoint | stop | resume"
+        },
+        "step": {
+          "name": "Paso",
+          "description": "left/right/up/down: unidades de pose (redondeado a comandos enteros del motor); vacío = manual_step o un comando."
+        },
+        "pose": {
+          "name": "Pose",
+          "description": "goto: [angle, elevation] en unidades de pose; se ajusta a la geocerca."
+        },
+        "waypoint": {
+          "name": "Waypoint",
+          "description": "waypoint: nombre de un waypoint configurado."
+        },
+        "entry_id": {
+          "name": "Entrada",
+          "description": "Solo con varios prefijos de tracker."
+        }
+      }
+    }
+  }
+}

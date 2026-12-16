@@ -1,0 +1,613 @@
+{
+ "alert": {
+  "clip": {
+   "default": null,
+   "description": "Frigate export around the alarm: `pre_s`, `post_s`, `delay_s`, `retries`, `retry_s`"
+  },
+  "cooldown_s": {
+   "default": 60,
+   "description": "minimum seconds between two plays of this alert"
+  },
+  "lead_s": {
+   "default": null,
+   "description": "silence before the clip (speaker wake-up)"
+  },
+  "max_seconds": {
+   "default": null,
+   "description": "cap of the rendered clip length"
+  },
+  "names": {
+   "default": {},
+   "description": "identity -> display name for the `{name}` TTS placeholder"
+  },
+  "notify": {
+   "default": null,
+   "description": "`to` (notifier names), `min_gap_s`, `title`, `unknown_label`, `retries`, `retry_s`"
+  },
+  "schedule": {
+   "default": "none (24 h)",
+   "description": "local windows `[\"HH:MM-HH:MM\", ...]`; outside them the alert is journaled only"
+  },
+  "speakers": {
+   "default": [],
+   "description": "cameras whose speaker plays this alert (keys of `speakers`)"
+  },
+  "steps": {
+   "default": null,
+   "description": "sound program: `beeps`, `siren`, `tone`, `melody`, `pause`, `tts` steps"
+  },
+  "tail_s": {
+   "default": null,
+   "description": "silence after the clip"
+  }
+ },
+ "camera": {
+  "allow_live": {
+   "default": false,
+   "description": "an MQTT 'live' request is refused unless True"
+  },
+  "allow_manual_in_privacy": {
+   "default": false,
+   "description": "manual PTZ is refused in mode privacy unless True (off/paused/dry_run: always)"
+  },
+  "allow_person_tracking": {
+   "default": false,
+   "description": "explicit opt-in acknowledgement for person_policy=follow"
+  },
+  "assumed_pose": {
+   "default": null,
+   "description": "pose to assume for dry_run when it was never read"
+  },
+  "confirm_hold": {
+   "default": 3.0,
+   "description": "a resting box (no new updates) asking for the same move this long counts as confirmed"
+  },
+  "confirm_updates": {
+   "default": 2,
+   "description": "consecutive fresh updates wanting the same move"
+  },
+  "confirm_window": {
+   "default": 4.0,
+   "description": "...within this many seconds"
+  },
+  "cooldown": {
+   "default": 5.0,
+   "description": "s after a move finished before the next one"
+  },
+  "deadzone_x": {
+   "default": 0.22,
+   "description": "|cx-0.5| must exceed this to pan"
+  },
+  "deadzone_y": {
+   "default": 0.36,
+   "description": "|cy-0.5| must exceed this to tilt"
+  },
+  "door_dwell_s": {
+   "default": 20.0,
+   "description": "look at the door after an interior exit through it"
+  },
+  "door_lower_frac": {
+   "default": 0.6,
+   "description": "last box centre below this fraction of the frame height ..."
+  },
+  "door_return_wait_s": {
+   "default": 60.0,
+   "description": "wait at the door (>= 60 s) before going HOME after the outer sector"
+  },
+  "door_tilt": {
+   "default": null,
+   "description": "elevation override of the door waypoint (PROVISIONAL unless measured)"
+  },
+  "door_vy_min": {
+   "default": 0.02,
+   "description": "... and moving down faster than this (frame heights/s) = door exit"
+  },
+  "door_waypoint": {
+   "default": "",
+   "description": "name of the door waypoint (must be in `waypoints`)"
+  },
+  "double_step_x": {
+   "default": 0.4,
+   "description": "|dx| beyond this -> 2 pan steps in one go (steps are ~14 deg)"
+  },
+  "double_step_y": {
+   "default": 0.5,
+   "description": "|dy| beyond this -> 2 tilt steps in one go"
+  },
+  "edge_margin": {
+   "default": 0.06,
+   "description": "box edge closer than this to the frame border = left through there"
+  },
+  "exit_hints": {
+   "default": [],
+   "description": "[{\"edge\": \"top|bottom|left|right|any\", \"from\": {angle, elevation}?, \"waypoint\": name | \"hold\": true, \"steps\": 1, \"dwell_s\": n, \"after\": \"patrol|home\", \"provisional\": bool}]"
+  },
+  "external_tol_pan": {
+   "default": 2.5,
+   "description": "pose read off the expected one by more than this = external move"
+  },
+  "external_tol_tilt": {
+   "default": 6.0,
+   "description": "same for tilt"
+  },
+  "frame": {
+   "default": [
+    1280,
+    720
+   ],
+   "description": "Frigate detect resolution"
+  },
+  "geofence": {
+   "default": {},
+   "description": "---- v4 (all optional; defaults keep the v3 behaviour unless noted)"
+  },
+  "hint_dwell_s": {
+   "default": 150.0,
+   "description": "look this long at the hint target when a pet was seen < hint_recent_s ago"
+  },
+  "hint_min_interval": {
+   "default": 90.0,
+   "description": "a hint trip may repeat this often (patrol_min_interval does not apply to hints)"
+  },
+  "hint_recent_s": {
+   "default": 300.0,
+   "description": "exit hints apply only if the pet was seen this recently"
+  },
+  "home_after": {
+   "default": 60.0,
+   "description": "s without a target before going HOME"
+  },
+  "home_tol_pan": {
+   "default": null,
+   "description": "None = step/2 (v3). A smaller value makes HOME verify/correct the pose"
+  },
+  "home_tol_tilt": {
+   "default": null,
+   "description": "same as home_tol_pan for tilt"
+  },
+  "home_when_person": {
+   "default": true,
+   "description": "parking is privacy-preserving, allowed with a person in view"
+  },
+  "image_pan_inverted": {
+   "default": false,
+   "description": "True if motor 'left' moves the view to the image RIGHT"
+  },
+  "image_tilt_inverted": {
+   "default": false,
+   "description": "True if motor 'up' moves the view DOWN in the image"
+  },
+  "labels": {
+   "default": [
+    "dog",
+    "cat"
+   ],
+   "description": "legacy: = targets with priority 0"
+  },
+  "lead_cap": {
+   "default": 0.15,
+   "description": "max lead added to dx (fraction of the frame)"
+  },
+  "lead_s": {
+   "default": 1.0,
+   "description": "box velocity lead: predicted dx = dx + v*lead_s (capped)"
+  },
+  "left_increases_angle": {
+   "default": true,
+   "description": "motor 'left' increases the reported pan angle"
+  },
+  "manual_hold_s": {
+   "default": 180.0,
+   "description": "after a manual PTZ command automatic tracking, search, patrol, probes and the HOME return wait this long; every manual command extends it, `resume` ends it"
+  },
+  "manual_step": {
+   "default": null,
+   "description": "manual PTZ (`<tp>/<cam>/ptz/set`): default step of a manual left/right/up/down in pose units (rounded to whole motor commands); None = one motor command (step_pan / step_tilt)"
+  },
+  "max_moves_per_min": {
+   "default": 4,
+   "description": "rate limit (motor wear)"
+  },
+  "max_uncertainty": {
+   "default": 4.0,
+   "description": "re-read the pose before moving if dead-reckoning error exceeds this"
+  },
+  "min_area": {
+   "default": 0.0015,
+   "description": "minimum box area (fraction of the frame) to follow"
+  },
+  "min_episode_s": {
+   "default": 4.0,
+   "description": "a pet must be seen at least this long (and 3 sightings) to count as an episode"
+  },
+  "min_score": {
+   "default": 0.4,
+   "description": "Frigate already filters dog at threshold 0.45 (median score ~0.5-0.66)"
+  },
+  "mode": {
+   "default": "dry_run",
+   "description": "off | dry_run | live | privacy | silent (see docs/modes.md)"
+  },
+  "mode_windows": {
+   "default": [],
+   "description": "[{\"mode\", \"from\": \"HH:MM\", \"to\": \"HH:MM\", \"days\"?: [\"mon\",..], \"dates\"?: [\"YYYY-MM-DD\"], \"note\"?}] first active window sets the mode (over `mode`); a manual /set made inside the window wins"
+  },
+  "move_duration": {
+   "default": 3.5,
+   "description": "expected duration of one command (for replay/dry-run)"
+  },
+  "name": {
+   "default": null,
+   "description": "camera name = Frigate camera name"
+  },
+  "outside_tol": {
+   "default": 1.0,
+   "description": "units of slack before a pose counts as outside"
+  },
+  "outside_track": {
+   "default": "off",
+   "description": "pose outside every track box: off (v3) | recover | pause"
+  },
+  "patrol_dwell": {
+   "default": 12.0,
+   "description": "s looking at each waypoint"
+  },
+  "patrol_max_steps": {
+   "default": 40,
+   "description": "motor wear bound per patrol"
+  },
+  "patrol_min_interval": {
+   "default": 300.0,
+   "description": "no new patrol within this many s of the previous one (motor wear)"
+  },
+  "person_policy": {
+   "default": "privacy",
+   "description": "privacy: never follow people, a person in view freezes search/patrol ignore:  never follow people, they do not freeze search (e.g. street cams) follow:  people may be targets (needs allow_person_tracking=True)"
+  },
+  "pose_margin": {
+   "default": 0.5,
+   "description": "units of slack when checking a destination against the geofence"
+  },
+  "presence_timeout": {
+   "default": 20.0,
+   "description": "pet event without updates counts as present this long"
+  },
+  "privacy_labels": {
+   "default": [
+    "person"
+   ],
+   "description": "labels that freeze search/patrol (person_policy=privacy)"
+  },
+  "privacy_pose": {
+   "default": null,
+   "description": "[angle, elevation] mode=privacy parks here (e.g. facing a wall) and stays"
+  },
+  "probe_min_interval": {
+   "default": 0.0,
+   "description": "nor sooner than this after the last probe / pose read"
+  },
+  "probe_parked_s": {
+   "default": 0.0,
+   "description": "a camera parked at HOME is re-read this rarely (external moves are heard passively)"
+  },
+  "probe_quiet_s": {
+   "default": 0.0,
+   "description": "no revalidation probe within this many s of any pet activity"
+  },
+  "profile": {
+   "default": null,
+   "description": "informative: profile the config was built from (see config.py)"
+  },
+  "ptz": {
+   "default": {},
+   "description": "backend options (no secrets: credentials via env var names)"
+  },
+  "ptz_backend": {
+   "default": "xiaomi_miss",
+   "description": "motor backend: xiaomi_miss | onvif | sim (see ptz_backends.py)"
+  },
+  "recover_max_steps": {
+   "default": 6,
+   "description": "RECUPERAR: max steps to walk back inside a track box, then pause"
+  },
+  "revalidate_s": {
+   "default": 120.0,
+   "description": "idle: re-read the real pose this often (detects hand/app moves)"
+  },
+  "reverse_deadzone_x": {
+   "default": 0.34,
+   "description": "stricter threshold to undo the previous move..."
+  },
+  "reverse_deadzone_y": {
+   "default": 0.45,
+   "description": "same as reverse_deadzone_x for tilt"
+  },
+  "reverse_window": {
+   "default": 15.0,
+   "description": "...during this many seconds"
+  },
+  "schedule": {
+   "default": [],
+   "description": "[{\"name\", \"from\": \"HH:MM\", \"to\": \"HH:MM\", \"home\": [a, e], \"geofence\": \"off\" | {...} | omitted = base geofence}] first match wins (ranges may wrap midnight); none matches = base profile"
+  },
+  "search_grace": {
+   "default": 3.0,
+   "description": "s without a pet before BUSCAR starts"
+  },
+  "settle": {
+   "default": 1.5,
+   "description": "ignore detections with frame_time < move_end + settle"
+  },
+  "side_max_steps": {
+   "default": 2,
+   "description": "BUSCAR: steps toward the exit side before patrol"
+  },
+  "side_window": {
+   "default": 25.0,
+   "description": "BUSCAR toward the exit side only within this many seconds"
+  },
+  "stale_after": {
+   "default": 20.0,
+   "description": "box age limit. Frigate only sends 'update' when the box changes (measured p90 gap 5 s, max 60 s on a resting dog), so a box stays valid while the object is active and not 'ended'"
+  },
+  "step_pan": {
+   "default": 3.38,
+   "description": "motor units per command"
+  },
+  "step_tilt": {
+   "default": 9.0,
+   "description": "motor units per tilt command"
+  },
+  "target_noun": {
+   "default": "perro",
+   "description": "word used in decision reasons/logs (profiles override it)"
+  },
+  "target_overrides": {
+   "default": {},
+   "description": "{label: {priority/min_score/...} | null}: tweak or DROP (null) a target that came from a profile/protocol"
+  },
+  "targets": {
+   "default": [],
+   "description": "[TargetSpec | {\"label\":..., \"priority\":...}]; empty = from `labels`"
+  },
+  "terrace_dwell_s": {
+   "default": 150.0,
+   "description": "look at the outer sector after an exit through the door"
+  },
+  "terrace_max_pan": {
+   "default": null,
+   "description": "a pose with pan <= this is \"in the outer sector\" (A)"
+  },
+  "terrace_tilt": {
+   "default": null,
+   "description": "idem for the outer-sector waypoint"
+  },
+  "terrace_waypoint": {
+   "default": "",
+   "description": "name of the outer-sector waypoint"
+  },
+  "tiebreak": {
+   "default": "size_score",
+   "description": "same priority: size_score (v2: score*sqrt(area)) | recent (newest frame)"
+  },
+  "tilt": {
+   "default": true,
+   "description": "False: never tilt (pan-only following)"
+  },
+  "tilt_edge_scale": {
+   "default": 1.0,
+   "description": "<1: a tilt step toward a frame edge the pet touches is shortened (0.5 = half step)"
+  },
+  "unseen_hold_s": {
+   "default": 0.0,
+   "description": ">0: no pet seen for this long after a loss -> stay at HOME (no more patrols or census rounds) until a pet shows up"
+  },
+  "up_increases_elevation": {
+   "default": true,
+   "description": "motor 'up' increases the reported elevation"
+  },
+  "useful_window_s": {
+   "default": 15.0,
+   "description": "a search step is \"useful\" if the pet is seen within this many s after it ---- v5 door flow (all optional; empty door_waypoint = v4 behaviour). Generic: \"door\" = a waypoint through which pets leave the tracked view toward an outer sector (\"terrace\"), and come back."
+  },
+  "view_aliases": {
+   "default": [],
+   "description": "[{\"names\": [wp|\"home\", ...], \"keep\": wp|None}]: same view; only `keep` is patrolled (None = covered by HOME / the tracked view)"
+  },
+  "view_shift_pan": {
+   "default": 0.12,
+   "description": "image-width fraction one pan step shifts the view (replay sim)"
+  },
+  "view_shift_tilt": {
+   "default": 0.35,
+   "description": "image-height fraction one tilt step shifts the view (replay sim)"
+  },
+  "waypoints": {
+   "default": [],
+   "description": "[{\"name\": \"...\", \"pose\": [angle, elevation]}]"
+  }
+ },
+ "target": {
+  "identity": {
+   "default": [],
+   "description": "preferred Frigate sub_labels (face, classifier class, plate)"
+  },
+  "identity_required": {
+   "default": false,
+   "description": "True: ignore objects of this label without one of those identities"
+  },
+  "label": {
+   "default": null,
+   "description": "Frigate label (dog, cat, person...)"
+  },
+  "min_area": {
+   "default": null,
+   "description": "per-label area filter (None = camera min_area)"
+  },
+  "min_score": {
+   "default": null,
+   "description": "per-label score filter (None = camera min_score)"
+  },
+  "priority": {
+   "default": 0,
+   "description": "higher wins when several targets are in view"
+  }
+ },
+ "zone": {
+  "alert": {
+   "default": null,
+   "description": "alert name published in the hit (alerts.json key)"
+  },
+  "anchor": {
+   "default": "bottom",
+   "description": "box point projected to the room: bottom (feet) | center"
+  },
+  "camera": {
+   "default": null,
+   "description": "camera the zone belongs to"
+  },
+  "cooldown_s": {
+   "default": 60.0,
+   "description": "per zone: no new hit within this many s"
+  },
+  "dwell_on_frames": {
+   "default": false,
+   "description": "also accept dwell measured on camera time (span of frame_time seen inside): detections delivered late in a burst still count real dwell"
+  },
+  "dwell_s": {
+   "default": 2.0,
+   "description": "seconds inside before firing"
+  },
+  "enabled": {
+   "default": true,
+   "description": "False: zone kept in the file but inactive"
+  },
+  "exclude_hold_s": {
+   "default": 300.0,
+   "description": "scope zone: after an excluded identity is seen, mute the WHOLE zone this long. Scope person: greet the same identity again only after this long without seeing it (it never mutes anybody else)"
+  },
+  "exclude_sub_labels": {
+   "default": [],
+   "description": "identities (Frigate sub_label: face, custom classifier...) that never fire"
+  },
+  "exempt_scope": {
+   "default": "zone",
+   "description": "zone | person | hybrid. hybrid: alarms muted for the whole zone like `zone` (a recognised person is present), greetings per identity like `person` (one recognised person never swallows another's welcome)"
+  },
+  "exit_grace_s": {
+   "default": 0.0,
+   "description": "brief exits / low-score frames shorter than this do not reset dwell"
+  },
+  "frame_min_score": {
+   "default": null,
+   "description": "per-frame gate to count presence (default: min_score)"
+  },
+  "frigate_zones": {
+   "default": [],
+   "description": "Frigate zone names (drawn in Frigate's UI): when set, the object must be in one of them (MQTT `current_zones`) to count as inside. For FIXED cameras with pan/tilt omitted (whole view); no calibration needed"
+  },
+  "hold_camera_margin": {
+   "default": 0.0,
+   "description": ">0: while a matching object is within the zone grown by this many units (and the zone has not fired for it) the tracker must NOT move the camera: a move invalidates the pose the dwell is measured with"
+  },
+  "hold_camera_max_s": {
+   "default": 12.0,
+   "description": "upper bound of that hold per object (then following resumes)"
+  },
+  "hold_camera_refresh_s": {
+   "default": 2.5,
+   "description": "the hold also blocks periodic moves/probes this long after the last held detection (Frigate reports a still object rarely)"
+  },
+  "hold_margin": {
+   "default": 0.0,
+   "description": "once inside, stay \"inside\" within the zone grown by this many units"
+  },
+  "identity_grace_s": {
+   "default": 0.0,
+   "description": ">0: while the object has NO sub_label yet, its first alert waits until it has been inside this long (time for face/classifier recognition to name it); if still unnamed then, it fires at once. An object that already carries a sub_label (excluded or not) is not delayed. Trade-off: an unknown object hears the alert up to this many s later, and one that leaves before it expires is never alerted."
+  },
+  "labels": {
+   "default": [
+    "dog",
+    "cat"
+   ],
+   "description": "Frigate labels that can fire the zone"
+  },
+  "max_box_top": {
+   "default": 1.0,
+   "description": "<1: the box top (y1, fraction from the frame top) must reach this high at least once. With a roughly level camera a standing person's head is near the horizon at any distance; a dog close to the lens is tall but its top stays in the lower part of the frame."
+  },
+  "max_repeats": {
+   "default": -1,
+   "description": "with repeat_s: cap of repeats per object after the first alert (-1 = no cap)"
+  },
+  "max_stale_s": {
+   "default": 0.0,
+   "description": ">0: only fire if a NEW frame of the object arrived within this many s"
+  },
+  "max_uncertainty": {
+   "default": 4.0,
+   "description": "ignore frames when the pose uncertainty exceeds this"
+  },
+  "min_box_h": {
+   "default": 0.0,
+   "description": "the box must reach this height (fraction of the frame) at least once while inside: tells a standing person from a dog/low object"
+  },
+  "min_frames": {
+   "default": 0,
+   "description": "distinct detector frames (frame_time) needed inside before firing"
+  },
+  "min_score": {
+   "default": 0.6,
+   "description": "best score the object must reach to fire"
+  },
+  "name": {
+   "default": null,
+   "description": "unique zone name (appears in hits and logs)"
+  },
+  "overlap_iou": {
+   "default": 0.35,
+   "description": "these labels (IoU >= overlap_iou, seen <= overlap_window_s ago): the"
+  },
+  "overlap_labels": {
+   "default": [],
+   "description": "a frame of this object is ignored while it overlaps a track of one of"
+  },
+  "overlap_window_s": {
+   "default": 1.0,
+   "description": "detector double-labelling one animal as e.g. dog AND person"
+  },
+  "pan": {
+   "default": null,
+   "description": "None (with tilt None) = the whole camera view: no calibration / pose needed"
+  },
+  "reappear_dist": {
+   "default": 0.2,
+   "description": "scope person: max distance (fraction of the frame) between that last box centre and the new one when the camera has not moved in between"
+  },
+  "reappear_s": {
+   "default": 60.0,
+   "description": "scope person: an UNNAMED object that appears within this many s after a recognised one stopped being seen (and, same camera pose, near where it was) inherits its identity: a face lost on a track break is not alarmed"
+  },
+  "repeat_s": {
+   "default": 0.0,
+   "description": ">0: fire again for the same object every repeat_s while it stays"
+  },
+  "schedule": {
+   "default": null,
+   "description": "[\"HH:MM-HH:MM\", ...] local windows when the zone is active"
+  },
+  "tilt": {
+   "default": null,
+   "description": "[min, max] absolute tilt of the zone (with pan)"
+  },
+  "welcome_alert": {
+   "default": "",
+   "description": "alert fired (once per exclude_hold_s) when an excluded identity shows up"
+  },
+  "welcome_named_min": {
+   "default": 0.0,
+   "description": "identity confidence needed to greet BY NAME; below it the greeting is anonymous (hit.identity empty, hit.candidate set). Unknown score = named."
+  }
+ }
+}

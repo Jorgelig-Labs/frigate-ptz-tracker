@@ -1,0 +1,43 @@
+{
+  "name": "vehicles",
+  "description": "Vehiculos en calle/cochera. NO medido (por validar en dry_run): parte de pets y ajusta para objetos rapidos y grandes.",
+  "why": {
+    "targets": "car > motorcycle > truck/bicycle; con LPR de Frigate el sub_label es la placa: pon identity para priorizar placas conocidas.",
+    "geofence": "Usa zonas con \"labels\": [\"car\", ...] para que la calle solo se use al seguir vehiculos (y nunca para mascotas).",
+    "person_policy": "ignore: en la calle siempre hay peatones; no se siguen nunca pero no congelan el seguimiento de autos.",
+    "tiebreak": "recent: entre autos de igual prioridad, el mas reciente (el que acaba de entrar).",
+    "deadzones/lead": "objetos mas rapidos: mas anticipacion (lead 1.5 s) y doble paso antes.",
+    "min_episode_s/patrol": "un auto que pasa no justifica patrulla: episodio minimo 6 s y sin waypoints por defecto."
+  },
+  "camera": {
+    "targets": [
+      {"label": "car", "priority": 2, "min_score": 0.55},
+      {"label": "motorcycle", "priority": 1, "min_score": 0.5},
+      {"label": "truck", "priority": 1, "min_score": 0.55},
+      {"label": "bicycle", "priority": 0, "min_score": 0.5}
+    ],
+    "privacy_labels": ["person"],
+    "person_policy": "ignore",
+    "tiebreak": "recent",
+    "target_noun": "vehiculo",
+    "min_score": 0.55,
+    "min_area": 0.003,
+    "deadzone_x": 0.2,
+    "deadzone_y": 0.4,
+    "confirm_updates": 2,
+    "cooldown": 4.0,
+    "settle": 1.5,
+    "stale_after": 10.0,
+    "lead_s": 1.5,
+    "lead_cap": 0.2,
+    "double_step_x": 0.35,
+    "search_grace": 2.0,
+    "side_max_steps": 2,
+    "side_window": 15.0,
+    "min_episode_s": 6.0,
+    "presence_timeout": 10.0,
+    "max_moves_per_min": 6,
+    "home_after": 45,
+    "pose_margin": 1.0
+  }
+}

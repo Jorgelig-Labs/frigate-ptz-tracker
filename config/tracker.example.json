@@ -1,0 +1,69 @@
+{
+  "_comment": "ptz-tracker v3 ejemplo generico (sin datos reales). Copia a <sitio>/tracker.json. Sin secretos: credenciales en .env. Perfiles en tracker/profiles/. Valida con: python3 tracker/ptz_tracker.py check --config <sitio>/tracker.json",
+  "topic_prefix": "ptz",
+  "frigate_topic_prefix": "frigate",
+  "map_dir": "/ptz_map",
+  "defaults": {"frame": [1280, 720], "pose_margin": 1.0},
+  "cameras": [
+    {
+      "_comment": "Interior con mascotas (perfil pets). Xiaomi c301 via go2rtc parcheado.",
+      "name": "cam1",
+      "profile": "pets",
+      "mode": "dry_run",
+      "allow_live": false,
+      "ptz_backend": "xiaomi_miss",
+      "step_pan": 4.0,
+      "step_tilt": 13.0,
+      "left_increases_angle": true,
+      "up_increases_elevation": true,
+      "assumed_pose": [50, 10],
+      "waypoints": [
+        {"name": "wp1", "pose": [38, 14]},
+        {"name": "wp2", "pose": [20, 14]}
+      ],
+      "geofence": {
+        "track": [
+          {"angle": [14, 60], "elevation": [1, 70], "note": "interior"}
+        ],
+        "transit": [
+          {"angle": [6, 14], "elevation": [1, 50], "note": "corredor HOME <-> interior (solo para acercarse)"}
+        ],
+        "forbidden": [
+          {"angle": [61, 86], "elevation": [1, 101], "note": "zona privada"}
+        ],
+        "home": [50, 10]
+      }
+    },
+    {
+      "_comment": "Cochera/calle: vehiculos solo en la zona de calle, mascotas solo dentro. Las personas nunca se siguen (perfil vehicles: person_policy=ignore).",
+      "name": "cam2",
+      "profile": "vehicles",
+      "mode": "dry_run",
+      "allow_live": false,
+      "step_pan": 4.0,
+      "step_tilt": 13.0,
+      "targets": [
+        {"label": "car", "priority": 2, "min_score": 0.55, "identity": ["PLACA-EJEMPLO"]},
+        {"label": "motorcycle", "priority": 1},
+        {"label": "dog", "priority": 0}
+      ],
+      "geofence": {
+        "track": [
+          {"angle": [10, 55], "elevation": [1, 60], "note": "patio interior (todas las etiquetas)"},
+          {"angle": [55, 90], "elevation": [1, 60], "note": "calle", "labels": ["car", "motorcycle"]}
+        ],
+        "forbidden": [
+          {"angle": [90, 101], "elevation": [1, 101], "note": "ventanas del vecino"}
+        ],
+        "home": [30, 10]
+      }
+    }
+  ],
+  "watchdog": {
+    "mode": "dry_run",
+    "interval_s": 30,
+    "frozen_after_s": 90,
+    "topic_prefix": "ptz",
+    "cameras": [{"name": "cam1", "go2rtc_stream": "cam1"}, {"name": "cam2", "go2rtc_stream": "cam2"}]
+  }
+}

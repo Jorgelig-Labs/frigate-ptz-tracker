@@ -1,0 +1,35 @@
+{
+  "name": "wildlife",
+  "description": "Fauna en exterior (aves, gatos ferales, ardillas, venados...). NO medido: parte de pets con mas paciencia y menos movimientos para no espantar ni gastar el motor.",
+  "why": {
+    "targets": "bird/cat/dog/bear/deer segun el labelmap de tu modelo (YOLO COCO tiene bird, cat, dog, horse, sheep, cow, bear...). Ajusta a tu modelo.",
+    "min_score": "0.5: el fondo con plantas genera falsos positivos de bird; sube si ves movimientos fantasma.",
+    "max_moves_per_min": "3 y cooldown 8 s: los animales se asustan con el ruido del motor.",
+    "person_policy": "privacy."
+  },
+  "camera": {
+    "targets": [
+      {"label": "bear", "priority": 3, "min_score": 0.6},
+      {"label": "deer", "priority": 2, "min_score": 0.55},
+      {"label": "bird", "priority": 1, "min_score": 0.5, "min_area": 0.0008},
+      {"label": "cat", "priority": 1},
+      {"label": "dog", "priority": 1}
+    ],
+    "privacy_labels": ["person"],
+    "person_policy": "privacy",
+    "tiebreak": "recent",
+    "target_noun": "animal",
+    "min_score": 0.5,
+    "deadzone_x": 0.25,
+    "deadzone_y": 0.38,
+    "cooldown": 8.0,
+    "settle": 2.0,
+    "stale_after": 30.0,
+    "confirm_hold": 4.0,
+    "max_moves_per_min": 3,
+    "home_after": 120,
+    "patrol_dwell": 20.0,
+    "patrol_min_interval": 600.0,
+    "pose_margin": 1.0
+  }
+}

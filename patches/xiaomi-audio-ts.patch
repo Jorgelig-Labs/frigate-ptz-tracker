@@ -1,0 +1,42 @@
+--- a/pkg/xiaomi/miss/producer.go
++++ b/pkg/xiaomi/miss/producer.go
+@@ -137,6 +137,23 @@
+ 
+ func (p *Producer) Start() error {
+ 	var audioTS uint32
++	var audioSynced bool
++
++	// syncAudio locks the synthetic audio clock to the camera clock (the same
++	// millisecond clock used for video). Without it the audio timestamp restarts
++	// at 0 after every producer reconnect (and lags after dropped packets) while
++	// the video timestamp keeps following the camera, so long-lived consumers
++	// (e.g. Frigate's record ffmpeg) end up with audio minutes behind the video.
++	syncAudio := func(ms uint64, rate uint32) {
++		if ms == 0 {
++			return
++		}
++		cam := TimeToRTP(ms, uint64(rate))
++		if diff := int32(cam - audioTS); !audioSynced || diff > int32(rate/2) || diff < -int32(rate/2) {
++			audioTS = cam
++			audioSynced = true
++		}
++	}
+ 
+ 	for {
+ 		_ = p.client.SetDeadline(time.Now().Add(10 * time.Second))
+@@ -167,6 +184,7 @@
+ 			}
+ 		case codecPCMA:
+ 			name = core.CodecPCMA
++			syncAudio(pkt.Timestamp, pkt.SampleRate())
+ 			pkt2 = &core.Packet{
+ 				Header: rtp.Header{
+ 					Version:        2,
+@@ -179,6 +197,7 @@
+ 			audioTS += uint32(len(pkt.Payload))
+ 		case codecOPUS:
+ 			name = core.CodecOpus
++			syncAudio(pkt.Timestamp, 48000)
+ 			pkt2 = &core.Packet{
+ 				Header: rtp.Header{
+ 					Version:        2,

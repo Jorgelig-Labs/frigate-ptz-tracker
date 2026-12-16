@@ -1,0 +1,74 @@
+# ptz-tracker (v3, label-agnostic; formerly the pet-only petcam-tracker), deployed SEPARATELY from Frigate.
+# COMPATIBILITY: project/container names stay "petcam"/"petcam-tracker" so an existing v2 deployment is
+# replaced in place on `up -d --build` (never two trackers driving the same motor). New installs may
+# rename them (and set "topic_prefix": "ptz" in tracker.json) - see docs/migration.md.
+#   cp compose.tracker.yaml <deploy-dir>/compose.yaml ; put .env (chmod 600) next to it and tracker.json (+ alerts.json)
+#   in <deploy-dir>/config/ (a DIRECTORY mount: the config service replaces the files atomically and keeps its
+#   backups there, which a single-file bind mount would not see - docs/config-service.md).
+#   docker compose up -d                       # pulls the published image (TRACKER_IMAGE, default below)
+#   TRACKER_IMAGE=local/ptz-tracker:dev docker compose up -d --build   # or build from ./tracker (TRACKER_SRC) instead
+# network_mode host: go2rtc's API listens on 127.0.0.1:1984 and Mosquitto on :1883.
+name: petcam
+
+services:
+  petcam-tracker:
+    build: ${TRACKER_SRC:-./tracker}
+    image: ${TRACKER_IMAGE:-ghcr.io/jorgelig-labs/frigate-ptz-tracker:0.4.0-beta.1}
+    container_name: petcam-tracker
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    environment:
+      TZ: ${TZ:-UTC}
+      TRACKER_CONFIG: /config/tracker.json
+      ALERTS_CONFIG: /config/alerts.json
+      DATA_DIR: /data
+      PTZ_MAP_DIR: /ptz_map
+    volumes:
+      - ./config:/config                # rw only for the config service (config_service.allow_write); else add :ro
+      - ./data:/data
+      - ${PTZ_MAP_DIR:-./ptz_map}:/ptz_map:ro
+    # lightweight: no video decoding, metadata only
+    cpus: 0.25
+    mem_limit: 96m
+    logging:
+      driver: json-file
+      options: {max-size: "5m", max-file: "3"}
+
+  # Optional frozen-stream watchdog (observed failure mode). Starts in dry_run (alerts only).
+  #   docker compose --profile watchdog up -d
+  stream-watchdog:
+    profiles: ["watchdog"]
+    build: ${TRACKER_SRC:-./tracker}
+    image: ${TRACKER_IMAGE:-ghcr.io/jorgelig-labs/frigate-ptz-tracker:0.4.0-beta.1}
+    container_name: ptz-stream-watchdog
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    entrypoint: ["python", "/app/stream_watchdog.py"]
+    command: ["--config", "/config/tracker.json"]
+    volumes:
+      - ./config:/config:ro
+    cpus: 0.1
+    mem_limit: 64m
+
+  # Optional zone alerts -> sound on camera speakers (docs/zone-alerts.md).
+  #   cp examples/alerts.example.json config/alerts.json ; docker compose --profile alerts up -d
+  # Reloads config/alerts.json on <tp>/config/reload or when its mtime changes (cooldowns are kept).
+  alert-player:
+    profiles: ["alerts"]
+    build: ${TRACKER_SRC:-./tracker}
+    image: ${TRACKER_IMAGE:-ghcr.io/jorgelig-labs/frigate-ptz-tracker:0.4.0-beta.1}
+    container_name: ptz-alert-player
+    restart: unless-stopped
+    network_mode: host        # go2rtc must fetch http://127.0.0.1:<port>/ from this service
+    env_file: .env
+    environment:
+      ALERTS_CONFIG: /config/alerts.json
+    entrypoint: ["python", "/app/alert_player.py"]
+    command: ["run"]
+    volumes:
+      - ./config:/config:ro
+      - ./data:/data                    # alerts.jsonl journal (`journal` in alerts.json)
+    cpus: 0.25
+    mem_limit: 96m

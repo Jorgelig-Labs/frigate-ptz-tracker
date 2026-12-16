@@ -1,0 +1,56 @@
+# Secretos y configuracion real
+.env
+config/go2rtc.yaml
+config/config.yml
+config/config.yaml
+config/tracker.json
+config/*.db
+config/*.db-*
+config/backup*
+config/model_cache/
+config/*.bak*
+*.bak
+*.bak-*
+
+# Sitios reales (datos privados: config de cada sitio, mapas, terminos privados del escaner).
+# Solo sites/example/ (sanitizado) se versiona. Mejor aun: un repo privado aparte.
+sites/*
+!sites/example/
+private-terms.txt
+**/private-terms.txt
+private-evidence/
+pilot-evidence/
+evidence/
+.env.*
+!.env.example
+
+# Datos
+storage/
+detectors/*.onnx
+detectors/*.xml
+detectors/*.bin
+ptz_map/
+tracker-data/
+pilot/
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.mp4
+*.hevc
+*.ts
+*.csv
+
+# Build / python
+go2rtc/go2rtc
+__pycache__/
+*.pyc
+.venv/
+
+# datos de seguimiento / identidad
+data/
+decisions.jsonl*
+census.jsonl
+notifier.jsonl
+dataset/
+crops*/

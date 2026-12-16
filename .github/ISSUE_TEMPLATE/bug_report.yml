@@ -1,0 +1,39 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Remove private data** (names, addresses, IPs, tokens, camera ids, photos of your home) before posting.
+        Security issues: use private vulnerability reporting (see SECURITY.md), not this form.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [tracker, Home Assistant integration / panel, go2rtc patch (Xiaomi), notifier, docs, other]
+    validations: {required: true}
+  - type: input
+    id: version
+    attributes: {label: Version, description: "Release tag or image tag (e.g. 0.4.0-beta.1)"}
+    validations: {required: true}
+  - type: input
+    id: hardware
+    attributes: {label: Camera model and backend, placeholder: "mxiang.camera.c301 / xiaomi_miss"}
+    validations: {required: true}
+  - type: input
+    id: stack
+    attributes: {label: Frigate / Home Assistant / go2rtc versions, placeholder: "Frigate 0.18.2, HA 2026.12.2, go2rtc 1.9.15"}
+  - type: textarea
+    id: what
+    attributes: {label: What happened and what you expected}
+    validations: {required: true}
+  - type: textarea
+    id: steps
+    attributes: {label: Steps to reproduce}
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "`docker logs petcam-tracker`, relevant `decisions.jsonl` rows, HA log lines for `custom_components.ptz_tracker` (sanitized)"
+      render: text

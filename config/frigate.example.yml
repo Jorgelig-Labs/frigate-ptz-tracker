@@ -1,0 +1,170 @@
+# Frigate 0.18 — copia a config/config.yml y ajusta nombres de camara.
+# Diseno de privacidad:
+#   - El detector reconoce person/dog/cat, pero solo dog/cat generan alertas,
+#     detecciones (review items) y por tanto clips retenidos.
+#   - Sin grabacion continua ni por movimiento (continuous/motion days = 0).
+#   - Las alertas retienen solo segmentos con objetos activos (active_objects).
+#   - El tracker (tracker/ptz_tracker.py, antes petcam_ptz.py) solo sigue los labels de
+#     `targets` (perfil pets: dog/cat) y estaciona la camara en HOME cuando no hay objetivo.
+#   - Hardware de referencia: CPU Intel con OpenVINO, 3 camaras 1280x720 @5 fps, YOLO11n 320.
+#     NO hace falta GPU: un driver NVIDIA desalineado no es requisito (OpenVINO CPU basta).
+version: 0.18-0
+
+mqtt:
+  # Opcional. Si lo activas, usa variables FRIGATE_* (Frigate solo sustituye esas).
+  enabled: false
+  # host: MQTT_BROKER_LAN_IP
+  # user: "{FRIGATE_MQTT_USER}"
+  # password: "{FRIGATE_MQTT_PASSWORD}"
+
+# YOLO11n ONNX via OpenVINO (CPU). Exporta el modelo y dejalo en ./detectors:
+#   pip install ultralytics && yolo export model=yolo11n.pt format=onnx imgsz=320
+detectors:
+  ov:
+    type: openvino
+    device: CPU
+model:
+  path: /detectors/yolo11n.onnx
+  labelmap_path: /labelmap/coco-80.txt
+  model_type: yolo-generic
+  input_tensor: nchw
+  input_dtype: float
+  input_pixel_format: rgb
+  width: 320
+  height: 320
+
+ffmpeg:
+  output_args:
+    record: preset-record-generic   # sin audio por defecto (override por camara)
+  # Remuxea hev1 -> hvc1 para que iOS/Safari reproduzca grabaciones HEVC (error -12909)
+  apple_compatibility: true
+
+# Restream para la vista en vivo de la UI (los nombres deben coincidir con las camaras)
+go2rtc:
+  streams:
+    cam1: rtsp://host.docker.internal:8554/cam1
+    cam2: rtsp://host.docker.internal:8554/cam2
+
+objects:
+  track: [dog, cat, person]
+  filters:
+    dog:
+      threshold: 0.45
+      min_score: 0.3
+    cat:
+      threshold: 0.45
+      min_score: 0.3
+    person:
+      threshold: 0.75
+      min_score: 0.55
+      min_area: 2500
+
+# --- Identidad (opcional, Frigate 0.18) ---------------------------------------------
+# Busqueda semantica (embeddings en CPU, modelo small) + clasificacion propia de objetos.
+# La clase ganadora se escribe como sub_label del evento; el tracker la usa como `identity`.
+# Dataset: /media/frigate/clips/<modelo>/dataset/<clase>/*.jpg (tools/identity/export_dataset.py),
+# entrena desde la UI (Classification). Tras activar semantic_search reindexa los eventos viejos:
+#   docker exec <frigate> curl -s -X PUT http://127.0.0.1:5000/api/reindex
+semantic_search:
+  enabled: true
+  model_size: small
+classification:
+  custom:
+    mascotas:                 # nombre del modelo (carpeta en clips/)
+      enabled: true
+      name: mascotas
+      threshold: 0.8          # por debajo no se asigna sub_label
+      save_attempts: 200
+      object_config:
+        objects: [dog]
+        classification_type: sub_label
+
+review:
+  alerts:
+    labels: [dog, cat]
+  detections:
+    labels: [dog, cat]
+
+record:
+  enabled: true
+  continuous:
+    days: 0
+  motion:
+    days: 0
+  alerts:
+    pre_capture: 5
+    post_capture: 5
+    retain:
+      days: 3
+      mode: active_objects
+  detections:
+    pre_capture: 5
+    post_capture: 5
+    retain:
+      days: 3
+      mode: active_objects
+
+snapshots:
+  enabled: true
+  retain:
+    default: 3
+
+cameras:
+  cam1:
+    ffmpeg:
+      inputs:
+        - path: rtsp://host.docker.internal:8554/living_h264
+          input_args: preset-rtsp-restream
+          roles: [detect, record]
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    motion:
+      threshold: 8
+
+  cam2:
+    ffmpeg:
+      output_args:
+        record: preset-record-generic-audio-aac   # opus -> aac (opus en mp4 se reproduce mal)
+      inputs:
+        # Si el transcode _h264 falla para este modelo, lee el HEVC nativo directamente:
+        - path: rtsp://host.docker.internal:8554/cam2
+          input_args: preset-rtsp-restream
+          roles: [detect, record]
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    motion:
+      threshold: 8
+
+  # Camara china generica ONVIF (familia V380 Pro / V360 Pro). POR VERIFICAR EN HARDWARE: rutas RTSP,
+  # puerto ONVIF y si soporta PTZ por ONVIF. Credenciales: las que defines en la app del fabricante.
+  cam3:
+    ffmpeg:
+      inputs:
+        - path: rtsp://host.docker.internal:8554/cam3        # restream de go2rtc (ver go2rtc.example.yaml)
+          input_args: preset-rtsp-restream
+          roles: [detect, record]
+    detect:
+      enabled: true
+      width: 1280            # ajusta a la resolucion real del substream/mainstream
+      height: 720
+      fps: 5
+    # Opcion A (autotracker NATIVO de Frigate): solo si la camara implementa ONVIF PTZ con
+    # RelativeMove en FOV y (idealmente) GetStatus. Ver docs/hardware/generic-onvif.md.
+    # onvif:
+    #   host: CAMERA_HOST
+    #   port: 8899
+    #   user: "{FRIGATE_CAM3_ONVIF_USER}"
+    #   password: "{FRIGATE_CAM3_ONVIF_PASSWORD}"
+    #   autotracking:
+    #     enabled: false
+    #     calibrate_on_startup: false
+    #     track: [dog]
+    #     return_preset: home
+    # Opcion B (este tracker, backend onvif): deja `onvif:` sin autotracking y usa
+    # config/tracker.onvif.example.json. NO actives ambas a la vez sobre la misma camara.

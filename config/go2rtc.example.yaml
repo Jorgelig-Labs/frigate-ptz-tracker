@@ -1,0 +1,36 @@
+# go2rtc (puente Xiaomi) — copia a config/go2rtc.yaml.
+# go2rtc sustituye ${VAR} con variables de entorno (las pasa compose desde .env).
+api:
+  # Solo localhost: los endpoints /api/xiaomi/* mueven motores y no tienen auth.
+  listen: 127.0.0.1:1984
+rtsp:
+  # Frigate lo consume via host.docker.internal:8554. Limita con firewall a la LAN.
+  listen: :8554
+webrtc:
+  listen: ''
+
+streams:
+  # Stream nativo (HEVC en la mayoria de modelos). subtype: 1/2 = SD/HD segun modelo;
+  # en mxiang.camera.c301 el 2K real (2304x1296) solo llega con subtype=3. Mide con ffprobe.
+  cam1: xiaomi://${XIAOMI_USER_ID}:${XIAOMI_REGION}@${CAM1_IP}?did=${CAM1_DID}&model=${CAM1_MODEL}&subtype=2&transport=udp
+  # Derivado H.264 para deteccion/iOS. Da SIEMPRE ancho y alto pares: "#width=1280" solo
+  # genera scale=1280:-1 y puede dar 1280x725 -> "height not divisible by 2".
+  living_h264: ffmpeg:cam1#video=h264#width=1280#height=720
+
+  cam2: xiaomi://${XIAOMI_USER_ID}:${XIAOMI_REGION}@${CAM2_IP}?did=${CAM2_DID}&model=${CAM2_MODEL}&subtype=2&transport=udp
+  cam2_h264: ffmpeg:cam2#video=h264#width=1280#height=720
+
+  # Camara china generica (V380 Pro / V360 Pro). POR VERIFICAR EN HARDWARE: activa RTSP/ONVIF
+  # en la app; la ruta tipica reportada para V380 es /live/ch00_0 (principal) y /live/ch00_1 (sub),
+  # puerto 554. Usuario admin + la clave que defines en la app. Si la ruta no responde, prueba la
+  # URI que devuelva ONVIF GetStreamUri (p. ej. con onvif-cli / ODM) en vez de adivinar.
+  cam3: rtsp://${CAM3_ONVIF_USER}:${CAM3_ONVIF_PASSWORD}@${CAM3_IP}:554/live/ch00_0
+  entrada_sub: rtsp://${CAM3_ONVIF_USER}:${CAM3_ONVIF_PASSWORD}@${CAM3_IP}:554/live/ch00_1
+
+# Token de sesion de la cuenta Xiaomi (lo genera go2rtc al hacer login en su UI).
+xiaomi:
+  "${XIAOMI_USER_ID}": "${XIAOMI_TOKEN}"
+
+log:
+  level: info
+  # xiaomi: debug   # registra cada mensaje del canal de comandos (0x113, etc.)

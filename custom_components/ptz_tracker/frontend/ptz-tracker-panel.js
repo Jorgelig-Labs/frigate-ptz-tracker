@@ -1,0 +1,3218 @@
+// PTZ tracker admin panel for Home Assistant. Vanilla web component: no build step, no npm, no CDN.
+// All data goes through the integration's admin-only websocket commands (ptz_tracker/*), which relay to the
+// tracker MQTT contract. Edits go to a local working copy; saving ALWAYS needs a dry-run review of that exact copy.
+// UI language: Spanish by default, English when hass.language is "en*" (or the header toggle); config key names stay
+// visible as small secondary text so the docs still map.
+
+// ---- texts (Spanish default, English) ----
+const I18N = {
+  es: {
+    title: "PTZ Tracker", tracker: "tracker", online: "en línea", offline: "sin conexión", unknown: "?",
+    config_rev: "config rev {rev}", config_unavailable: "config no disponible", read_only: "solo lectura (allow_write false)",
+    reload: "Recargar", lang_toggle: "English", lang_toggle_aria: "Cambiar el idioma del panel a inglés",
+    tab_overview: "Resumen", tab_protocols: "Objetivos", tab_calendar: "Calendario", tab_camera: "Cámara",
+    tab_zones: "Zonas", tab_alerts: "Alertas", tab_defaults: "Valores del sitio", tab_backups: "Respaldos",
+    tab_journal: "Bitácora", tab_raw: "JSON avanzado", tabs_aria: "Secciones del panel",
+    loading: "cargando…", reloaded: "configuración recargada", camera: "Cámara",
+    draft_restored: "Se recuperaron tus cambios sin guardar de la visita anterior.",
+    kept_changes: "Tus cambios se conservan al cambiar de pestaña: guárdalos con «Revisar cambios» → «Guardar».",
+    // save bar
+    unsaved: "{n} cambio(s) sin guardar", no_changes: "Sin cambios pendientes",
+    reason_ph: "Motivo (opcional, queda junto al respaldo)", review: "Revisar cambios", save: "Guardar", discard: "Descartar",
+    discard_confirm: "¿Descartar todos los cambios sin guardar?", reviewing: "Revisando con el tracker (prueba en seco)…",
+    review_ok: "Revisión correcta: se puede guardar", review_bad: "El tracker rechazó el cambio", review_unavail: "Servicio no disponible",
+    review_timeout: "El tracker no respondió a tiempo", what_changes: "Qué cambia ({n})", effect: "Efecto por cámara ({n})",
+    tech_detail: "Detalle técnico (rutas JSON)", no_effect: "(sin cambio efectivo en el seguimiento)",
+    save_confirm: "¿Aplicar estos cambios al tracker? Se guarda un respaldo antes y se aplican sin reiniciar.",
+    saved: "Guardado (rev {rev}). Se creó un respaldo; los cambios ya están activos.", save_failed: "No se pudo guardar",
+    review_first: "Primero revisa exactamente estos cambios", conflict: "Alguien más cambió la configuración: pulsa «Recargar» y vuelve a hacer el cambio.",
+    ro_note: "El servicio de configuración es de solo lectura: puedes revisar, pero no guardar ni restaurar (config_service.allow_write).",
+    service: "servicio",
+    // modes / states
+    mode_off: "Apagado", mode_dry_run: "Prueba (no mueve)", mode_live: "Normal", mode_privacy: "Privacidad",
+    mode_silent: "Vigilancia silenciosa", mode_default: "Volver al configurado",
+    mode_help_off: "No mueve la cámara ni sigue a nadie.", mode_help_dry_run: "Decide pero no mueve el motor (para probar).",
+    mode_help_live: "Sigue a sus objetivos y las alertas suenan.", mode_help_privacy: "Se estaciona mirando a otro lado y no sigue a nadie.",
+    mode_help_silent: "Igual que Normal (sigue, avisa, manda mensajes y clips) pero ninguna bocina suena.",
+    mode_help_default: "Quita el cambio manual: vuelve al modo configurado o al calendario.",
+    modes_help_title: "¿Qué significa cada modo?",
+    st_SEGUIR: "Siguiendo", st_BUSCAR: "Buscando", st_PATRULLA: "Patrullando", st_HOME: "En reposo (HOME)",
+    st_RECUPERAR: "Volviendo a zona permitida", st_PRIVACY: "En privacidad", st_MANUAL: "Control manual",
+    // overview
+    ov_mode: "Modo", ov_configured: "configurado: {m}", ov_manual_override: "cambiado a mano", ov_state: "Estado",
+    ov_pose: "pose {p}", ov_window: "Calendario", ov_window_none: "sin horario activo", ov_window_na: "n/d",
+    ov_hold: "Control manual", ov_hold_until: "activo hasta {t}", ov_hold_none: "no", ov_pause: "Pausa",
+    ov_paused_yes: "pausada ({r})", ov_paused_no: "no", ov_follows: "Sigue", apply: "Aplicar",
+    silent_on: "Activar silencio", silent_off: "Quitar silencio", pause: "Pausar", resume: "Reanudar",
+    move_camera: "Mover cámara", no_cameras: "El tracker todavía no publicó ninguna cámara.",
+    mode_sent: "Modo enviado a {cam}", pause_sent: "Pausa enviada a {cam}", needs_config: "requiere el servicio de configuración",
+    pause_r_global: "global", pause_r_manual: "manual", pause_r_auto: "automática (seguridad de pose)", pause_r_file: "archivo",
+    // targets
+    summary_follows: "Esta cámara sigue: {list}", summary_nothing: "Esta cámara no sigue nada (ningún objetivo activo).",
+    summary_not: "No sigue: {list}", summary_saved: "según la configuración guardada",
+    summary_draft: "con tus cambios sin guardar (la revisión lo confirma)",
+    tgt_item: "{label} (prioridad {p}, score ≥ {s})", priority: "Prioridad", min_score: "Score mínimo", min_area: "Área mínima",
+    identity: "Identidad (sub_labels)", identity_required: "Solo con identidad",
+    help_priority: "Prioridad: si ve varios objetivos a la vez, sigue al de número MÁS ALTO.",
+    help_min_score: "Score mínimo: confianza de Frigate (0–1) que necesita una detección para seguirla. Más alto = menos falsas alarmas, pero puede perder al objetivo de noche.",
+    help_follow: "«Seguir: No» desactiva el objetivo solo en esta cámara. «Quitar ajuste» borra lo que cambiaste aquí y vuelve a lo heredado (gris).",
+    protocols: "Protocolos", protocols_help: "El primero es la base (todas sus claves aplican); los demás solo agregan sus objetivos.",
+    inherited_site: "Heredado de los valores del sitio: {v}", base: "base", up: "Subir", down: "Bajar",
+    catalog_ro: "Las definiciones vienen con el tracker (solo lectura); ajústalas por cámara aquí abajo.",
+    no_catalog: "El tracker no publicó catálogo de protocolos.",
+    person_tracking: "Seguimiento de personas", allow_person: "Permitir seguir personas en esta cámara",
+    allow_person_help: "Consentimiento explícito; lo exige el protocolo «people».",
+    person_needs_opt: "El protocolo «people» está activo pero falta permitir seguir personas: el tracker rechazará la configuración.",
+    targets: "Objetivos", target: "Objetivo", follow: "Seguir", yes: "Sí", no: "No", remove_adj: "Quitar ajuste",
+    remove_adj_aria: "Quitar el ajuste de {l} y volver a lo heredado", adjusted: "ajustado aquí", inherited: "heredado",
+    from_protocol: "del protocolo {p}", from_camera_list: "de la lista propia de la cámara",
+    frigate_missing: "Frigate no detecta esta etiqueta en esta cámara; no tiene efecto.",
+    orphan: "No es objetivo de ningún protocolo activo: el tracker rechazará este ajuste. Quítalo o activa un protocolo que lo incluya.",
+    no_targets: "Esta cámara no tiene objetivos. Activa un protocolo arriba (por ejemplo «pets»).",
+    add_target: "Agregar objetivo/ajuste", add_target_btn: "Agregar", add_choose: "Elige una etiqueta…",
+    add_group_other: "De otros protocolos (activa el protocolo)", add_group_frigate: "Detectadas por Frigate en esta cámara",
+    add_group_known: "Otras etiquetas conocidas", add_free_ph: "u otra etiqueta (texto libre)",
+    add_free_aria: "Etiqueta escrita a mano", add_help: "Los objetivos que ya heredas aparecen arriba: cambia sus valores directamente. Aquí agregas uno nuevo.",
+    add_already: "«{l}» ya está en la lista de arriba: cambia sus valores ahí.",
+    add_enable_protocol: "Para seguir «{l}» se activará el protocolo «{p}» en esta cámara. ¿Continuar?",
+    add_enable_people: " También debes marcar «Permitir seguir personas».",
+    add_unknown: "«{l}» no está en ningún protocolo. Se fijará la lista de objetivos de esta cámara (dejará de heredarse de los protocolos). ¿Continuar?",
+    added_protocol: "Protocolo «{p}» activado para seguir «{l}».", added_target: "«{l}» agregado a la lista de objetivos de la cámara.",
+    frigate_unknown: "No se pudo leer qué detecta Frigate (integración de Frigate no disponible); no se muestran avisos de etiquetas.",
+    // calendar
+    cal_help: "Cambia el modo por horario sin tocar nada. Gana el primer horario activo. «Hasta» no se incluye; un rango puede pasar la medianoche. Sin días = todos los días.",
+    cal_manual: "Un cambio de modo hecho a mano dentro de un horario gana hasta que el horario termina.",
+    cal_empty: "Esta cámara no tiene horarios: usa siempre su modo configurado ({m}).",
+    cal_inherited: "Horarios heredados de los valores del sitio:", cal_add: "Agregar horario", cal_del: "Quitar",
+    cal_from: "Desde", cal_to: "Hasta", cal_days: "Días", cal_dates: "Fechas concretas (opcional, AAAA-MM-DD)",
+    cal_note: "Nota (opcional, solo para ti)", every_day: "Todos los días", weekdays: "Lun–Vie", weekend: "Fin de semana", all: "Todos",
+    cal_next_day: "(termina al día siguiente)", cal_err_same: "«Desde» y «Hasta» no pueden ser iguales.",
+    cal_err_time: "Hora inválida (usa HH:MM).", cal_err_date: "Fecha inválida: {v}", cal_on_dates: "el {d}",
+    cal_more: "Más opciones",
+    day_mon: "Lunes", day_tue: "Martes", day_wed: "Miércoles", day_thu: "Jueves", day_fri: "Viernes", day_sat: "Sábado", day_sun: "Domingo",
+    dshort_mon: "Lun", dshort_tue: "Mar", dshort_wed: "Mié", dshort_thu: "Jue", dshort_fri: "Vie", dshort_sat: "Sáb", dshort_sun: "Dom",
+    // forms
+    search_ph: "Buscar ajuste…", search_aria: "Filtrar ajustes", only_own: "Solo los ajustados en este nivel",
+    set: "Aplicar", reset: "Quitar ajuste", origin_here: "en este nivel", origin_from: "heredado: {o}",
+    inherits: "si lo quitas vuelve a {v} ({o})", o_builtin: "predeterminado", o_defaults: "valores del sitio",
+    o_camera: "cámara", o_zone: "zona", o_zone_defaults: "valores de zona", o_alert: "alerta", o_alert_defaults: "valores de alertas",
+    o_unset: "sin valor", use_pose: "Copiar la pose actual", nothing_selected: "No hay nada seleccionado",
+    widget_boolean: "sí/no", widget_number: "número", widget_integer: "entero", widget_pose: "dos números: pan (ángulo), tilt (elevación)",
+    widget_string_list: "lista separada por comas", widget_time_list: "rangos HH:MM-HH:MM separados por comas", widget_json: "JSON",
+    widget_select: "opción", widget_text: "texto",
+    err_bool: "usa sí o no", err_int: "debe ser un número entero", err_num: "debe ser un número", err_pose: "escribe dos números: ángulo, elevación",
+    err_range: "rango inválido: {v} (usa HH:MM-HH:MM)", err_json: "JSON inválido: {v}",
+    defaults_help: "Valores comunes a todas las cámaras (protocolo < valores del sitio < cámara). Las filas resaltadas están fijadas a nivel del sitio.",
+    camera_help: "Cada ajuste de la cámara: su valor, de dónde viene y a qué vuelve si quitas el ajuste. Lo resaltado es propio de esta cámara. Las estructuras (geocerca, puntos de patrulla, horarios) son campos JSON validados.",
+    // PTZ pad
+    ptz_title: "Control manual (PTZ)", ptz_nostate: "El tracker aún no publicó el estado de {cam}.",
+    ptz_unsupported: "Esta versión del tracker no reporta el control manual (actualiza el tracker).",
+    ptz_disabled: "Movimiento manual desactivado: {r}", ptz_info: "Modo {m} · estado {s} · pose {p} ({src}) · HOME {h}",
+    ptz_held: "Seguimiento automático en espera hasta {t}", ptz_not_held: "Sin control manual activo",
+    ptz_up: "Mirar arriba", ptz_down: "Mirar abajo", ptz_left: "Mirar a la izquierda", ptz_right: "Mirar a la derecha",
+    ptz_home: "Ir a HOME", ptz_step: "Paso", ptz_default_step: "predeterminado", ptz_one_cmd: "1 comando",
+    ptz_stop: "Detener", ptz_resume: "Reanudar automático", ptz_goto: "Ir a la pose", ptz_go: "Ir", ptz_wp: "Punto de patrulla",
+    ptz_waiting: "{a}: esperando al tracker…", ptz_ok: "aceptado", ptz_refused: "rechazado",
+    ptz_help: "Las direcciones son las de la imagen. Cada movimiento termina con un stop y se limita a la geocerca. Tras un comando manual el tracker espera {h} s (cada comando la alarga) y luego vuelve a su modo; «Reanudar automático» termina la espera ya.",
+    ptz_need_pose: "«Ir» necesita una pose: ángulo, elevación", ptz_need_wp: "elige un punto de patrulla", ptz_no_answer: "el tracker no respondió",
+    // zones
+    zones_empty: "No hay zonas. Una zona dispara una alerta cuando un objeto se queda dentro de un área.",
+    zone: "Zona", zone_new_ph: "nombre de la zona nueva", zone_add: "Agregar zona", delete: "Eliminar",
+    zone_del_confirm: "¿Eliminar la zona {n}?", tpl: "Plantilla", tpl_new_ph: "nombre de la plantilla nueva", tpl_add: "Agregar plantilla",
+    tpl_del_confirm: "¿Eliminar la plantilla {n}?", tpls_title: "Plantillas de zona (protocolos)", zdefaults: "Valores de todas las zonas",
+    calibration: "Calibración (JSON)", zone_layers: "Orden: valores de zona < plantilla < zona.",
+    zone_sum: "Zona «{z}» en {cam}: {alert} cuando ve {labels} (score ≥ {s}) durante {d} s.",
+    zone_sum_alert: "avisa con «{a}»", zone_sum_noalert: "no tiene alerta asignada", zone_sum_sched: " Horario: {h}.",
+    zone_sum_known: " Personas reconocidas que no disparan la alarma: {p}.", zone_sum_welcome: " Bienvenida: «{w}».",
+    zone_sum_scope: " Exención: {e}.", zone_sum_off: " (desactivada)",
+    scope_title: "Alcance de la exención (exempt_scope)", scope_zone: "zona: mientras hay alguien reconocido, la zona entera queda en silencio; un solo saludo por zona (una segunda persona puede quedarse sin saludo).",
+    scope_hybrid: "híbrido: la zona queda en silencio como en «zona», pero saluda una vez a cada persona reconocida.",
+    scope_person: "persona: solo la persona reconocida queda exenta; un desconocido hace sonar la alarma aunque haya alguien reconocido.",
+    scope_person_warn: "«persona» es el más estricto: haz antes un backtest con eventos pasados. Si no se reconoce la cara de alguien de la casa mientras otro sí, «persona» le hace sonar la alarma; «híbrido» se queda callado.",
+    scope_n_zone: "zona", scope_n_hybrid: "híbrido", scope_n_person: "persona",
+    // alerts
+    alerts_empty: "No hay alertas definidas.", alert: "Alerta", alert_new_ph: "nombre de la alerta nueva", alert_add: "Agregar alerta",
+    alert_del_confirm: "¿Eliminar la alerta {n}?", alert_layers: "Valores de alertas < alerta; «notify» y «clip» se combinan un nivel; null los desactiva. Un horario aquí también detiene el mensaje.",
+    al_speakers: "Suena en", al_nospk: "ninguna bocina", al_sched: "Horario", al_always: "siempre",
+    al_sched_txt: "de {a} a {b}", al_sched_note: "(fuera de ese horario no suena ni manda mensaje)", al_msg: "Mensaje",
+    al_clip: "Clip de video", al_cool: "Espera entre alertas", al_on: "sí", al_off: "no", al_defaults: "Valores de todas las alertas",
+    al_silent_notify: "En modo silencioso, las alertas igual mandan mensaje (silent_notify)",
+    al_speakers_title: "Formato de cada bocina", al_speakers_help: "Para agregar o quitar una bocina usa «JSON avanzado».",
+    // raw
+    raw_help: "Para cualquier ajuste sin formulario. Los valores [REDACTED] son secretos: déjalos igual. «Aplicar a la copia» solo valida el JSON; luego «Revisar cambios».",
+    raw_apply: "Aplicar a la copia de trabajo", raw_applied: "copia de trabajo reemplazada (revisa antes de guardar)", raw_bad: "JSON inválido: {v}",
+    // backups
+    bk_help: "Cada vez que se guarda se crea un respaldo. Restaurar también respalda antes la configuración actual.",
+    bk_empty: "Todavía no hay respaldos.", bk_when: "Fecha", bk_file: "Archivo", bk_origin: "Origen", restore: "Restaurar",
+    bk_tracker: "Seguimiento y zonas (tracker.json)", bk_alerts: "Alertas (alerts.json)", bk_panel: "guardado desde el panel",
+    bk_restore_confirm: "¿Restaurar el respaldo del {d} ({f})? Antes se respalda la configuración actual.",
+    bk_discard_confirm: "Tienes cambios sin guardar que se perderán. ¿Continuar?", restored: "Respaldo restaurado (rev {rev})",
+    restore_failed: "No se pudo restaurar",
+    // journal
+    j_kind: "Tipo", j_alerts: "Alertas", j_decisions: "Decisiones del tracker", j_cam: "Cámara", j_all: "todas",
+    j_event: "Evento", j_any: "cualquiera", j_since: "Desde", j_limit: "Máximo", j_load: "Cargar",
+    j_empty: "No hay filas con esos filtros.", j_hint: "Elige filtros y pulsa «Cargar». Lo más reciente primero.",
+    j_time: "Hora", j_what: "Qué pasó", j_details: "detalle", j_noanswer: "sin respuesta",
+    ev_alert_played: "Sonó la alerta «{a}»", ev_alert_notified: "Se envió el mensaje de «{a}»", ev_alert_clip: "Clip de «{a}» exportado",
+    ev_alert_silenced: "Alerta «{a}» en silencio (modo silencioso)", ev_alert_skipped: "Alerta «{a}» omitida: {r}",
+    ev_silent_on: "Modo silencioso activado", ev_silent_off: "Modo silencioso desactivado", ev_config_reload: "Configuración recargada",
+    ev_config_write: "Configuración guardada {r}", ev_zone_hit: "Zona «{z}»: {l} {s}", ev_manual_ptz: "Movimiento manual «{a}»: {r}",
+    ev_manual_step: "Paso manual del motor", ev_manual_hold_end: "Fin del control manual ({r})", ev_mode_set: "Modo cambiado a {m}",
+    ev_mode: "Modo efectivo: {m}", ev_pause_set: "Pausa {v}", ev_home_reached: "Llegó a HOME", ev_home_step: "Camino a HOME",
+    ev_privacy_reached: "Llegó a la pose de privacidad", ev_privacy_step: "Camino a la pose de privacidad",
+    ev_patrol_step: "Paso de patrulla", ev_wp_reached: "Llegó al punto {d}", ev_probe: "Lectura de pose",
+    ev_executed: "Movimiento {a}", ev_search_episode: "Búsqueda terminada: {o}", ev_start: "Arranque del tracker",
+    ev_decision: "{s}: {r}", ev_alert: "Aviso del tracker: {a}", ev_recovered: "Volvió a la zona permitida",
+    ev_patrol_interrupted: "Patrulla interrumpida: {r}", on: "activada", off: "quitada",
+    // unavailable
+    unavail_title: "Servicio de configuración no disponible.", unavail_body: "El tracker publica su configuración en {t} cuando el servicio está activo. El resumen, los modos y la pausa funcionan sin él.",
+    retry: "Reintentar",
+    // diff texts
+    d_add: "agregado: {v}", d_remove: "quitado (vuelve a lo heredado)", d_change: "{o} → {n}", d_nofollow: "no seguir",
+    d_cam_added: "cámara agregada", d_cam_removed: "cámara eliminada", d_defaults: "Valores del sitio", d_zone: "Zona {n}",
+    d_tpl: "Plantilla {n}", d_alert: "Alerta {n}", d_adefaults: "Valores de alertas", d_zdefaults: "Valores de zona",
+    d_overrides: "Ajustes de objetivos", d_windows: "Calendario", d_window_n: "horario {n}", d_speakers: "Bocinas",
+    empty_value: "(vacío)",
+    // ---- round 2: save flow
+    sb_none: "Sin cambios", review_btn: "Revisar", save_btn: "Guardar", discard_btn: "Descartar",
+    sb_steps: "Paso 1: «Revisar» comprueba tu cambio con el tracker (todavía no guarda nada). Paso 2: «Guardar» lo aplica.",
+    why_nochanges: "No hay cambios: edita algo primero.", why_review_first: "Primero pulsa «Revisar»: el tracker comprueba el cambio antes de guardarlo.",
+    why_review_again: "Cambiaste algo después de revisar: vuelve a pulsar «Revisar».", why_fix_errors: "Corrige primero lo marcado en rojo ({n}).",
+    why_busy: "Espera: hay una operación en curso.", why_ro: "Solo lectura: el servicio no permite guardar (config_service.allow_write).",
+    why_stale: "Resuelve primero el aviso de versión de arriba.", why_rejected: "El tracker rechazó el cambio: corrige lo indicado y vuelve a revisar.",
+    saving: "Guardando…", review_ok2: "Revisado: el tracker acepta el cambio. Pulsa «Guardar» para aplicarlo.",
+    info_title: "Avisos informativos (no impiden guardar)", saved_toast: "Guardado · respaldo {b} · aplicado sin reiniciar",
+    saved_deferred: " · {c}: se aplica al terminar el movimiento en curso", ws_timeout: "El tracker no respondió en {s} s. Revisa que esté en línea y vuelve a intentar.",
+    reason_label: "Motivo del cambio (opcional; queda en la bitácora junto al respaldo)", show_changes: "Ver los cambios",
+    stale_title: "La configuración cambió en otro lado (versión {rev}).", stale_applied: "Tus cambios ya están en la versión actual: no hace falta guardar nada.",
+    stale_partial: "Tu borrador se hizo sobre una versión anterior. Puedes reaplicar tus cambios sobre la versión nueva (luego «Revisar» y «Guardar») o descartarlos.",
+    stale_legacy: "Tu borrador se hizo sobre una versión anterior. Frente a la versión actual cambiaría esto:",
+    stale_ok: "Entendido", stale_rebase: "Reaplicar mis cambios sobre la versión nueva", stale_discard: "Descartar mi borrador",
+    stale_keep: "Usar mi borrador de todas formas (revísalo antes de guardar)", auto_reloaded: "La configuración cambió en otro lado; se cargó la versión nueva.",
+    err_fields: "Hay {n} campo(s) con error: revisa lo marcado en rojo.", srv_err_at: "El tracker dice: {m}",
+    cal_note_help: "Un recordatorio para ti (p. ej. «limpieza»). No cambia el funcionamiento.", cal_alldays: "Sin días marcados = se aplica todos los días.",
+    cal_err_need: "Falta la hora de inicio o de fin.",
+    // ---- zones
+    zones_intro: "Una zona es un área de una cámara: si un objeto (persona, perro…) se queda ahí el tiempo indicado, se dispara una alerta (sonido y/o mensaje).",
+    zone_new: "Nueva zona", zone_edit: "Editar", zones_list: "Zonas configuradas",
+    zs_if: "si {who} (score ≥ {s}) está {d} s {where}", zs_sounds: "suena «{a}»", zs_silent: "no suena nada (sin alerta asignada)",
+    zs_known: "personas conocidas: {p}", zs_welcome: " → «{w}»", zs_sched: "solo {h}", zs_off: "DESACTIVADA",
+    zs_unknown_person: "una persona desconocida", zs_or: " o ", zs_where_whole: "en cualquier parte de la imagen",
+    zs_where_area: "en el área marcada", zs_where_fz: "en la zona de Frigate {z}",
+    zone_where: "Dónde vigila", zone_what: "Qué detecta", zone_howlong: "Cuánto tiempo", zone_alertq: "Qué alerta suena",
+    zone_when: "Cuándo (horario)", zone_people: "Personas reconocidas", zone_welcome: "Bienvenida", zone_scope: "Alcance de la exención",
+    zone_enabled: "Zona activa", preview_live: "Así quedará:",
+    h_labels: "Qué objetos de Frigate disparan la zona.", h_min_score: "Confianza mínima de Frigate (0–1). Más alto = menos falsas alarmas.",
+    h_dwell: "Segundos que el objeto debe seguir dentro antes de avisar (filtra cruces rápidos).", h_alert: "La alerta de la pestaña «Alertas» que suena/manda mensaje.",
+    h_sched: "Vacío = siempre. Rangos HH:MM-HH:MM separados por comas (p. ej. 08:00-22:00).",
+    h_people: "Nombres que reconoce Frigate (sub_label): nunca disparan la alarma. Separados por comas.",
+    h_welcome: "Alerta (saludo) que suena cuando llega una persona reconocida.",
+    wz_title: "Nueva zona — paso {i} de {n}", wz_next: "Siguiente", wz_back: "Atrás", wz_cancel: "Cancelar", wz_finish: "Crear zona",
+    wz_name: "Nombre de la zona", wz_name_help: "Corto, sin espacios: p. ej. «barra» o «entrada».", wz_camera: "Cámara",
+    wz_labels: "¿Qué debe detectar?", wz_dwell: "¿Cuántos segundos dentro antes de avisar?", wz_alert: "¿Qué alerta suena?", wz_noalert: "(ninguna por ahora)",
+    wz_sched: "Horario (opcional)", wz_area: "¿Dónde?", wz_area_whole: "Toda la imagen de la cámara", wz_area_draw: "Un área concreta (la dibujas en el editor al crear la zona)",
+    wz_created: "Zona «{n}» creada en tu borrador. Ajusta lo que falte y luego «Revisar» → «Guardar».",
+    e_name_req: "Escribe un nombre.", e_name_dup: "Ya existe una zona con ese nombre.", e_name_fmt: "Usa solo letras, números, _ o -.",
+    e_labels: "Elige al menos una etiqueta.", e_score: "El score debe estar entre 0 y 1.", e_dwell: "El tiempo debe ser mayor que 0.",
+    e_label_unknown: "Etiqueta desconocida: {v} (Frigate no la conoce).", e_range: "Rango inválido: escribe mínimo, máximo (mínimo ≤ máximo).",
+    e_pan_tilt_both: "Da pan y tilt juntos, o ninguno (toda la imagen).", e_nocal: "La cámara {c} no tiene calibración: un área la necesita (o elige «Toda la imagen»).",
+    e_time_list: "Usa HH:MM-HH:MM, p. ej. 08:00-22:00.", e_camera: "Elige una cámara.",
+    adv_title: "Opciones avanzadas ({n})", adv_help: "Normalmente no hace falta tocarlas. Cada una muestra su valor y de dónde lo hereda.",
+    adv_zones: "Opciones avanzadas de todas las zonas (plantillas, valores comunes, calibración)",
+    area_whole: "Toda la imagen de la cámara", area_rect: "Un área concreta (coordenadas del motor)",
+    area_explain: "En cámaras PTZ la zona se guarda en coordenadas del motor (pan/tilt), no en píxeles: así sigue pegada al mismo lugar real aunque la cámara gire, y puede estar en cualquier parte de su rango de movimiento, no solo en la vista actual.",
+    area_draw_help: "Arrastra sobre la foto para dibujar el área. Se convierte a pan/tilt con la calibración y la pose actual ({p}).",
+    area_out: "La zona está fuera de la vista actual de la cámara.", area_goto: "Ir a esta zona",
+    area_goto_help: "Mueve la cámara (control manual) al centro de la zona. Solo se mueve si pulsas.",
+    area_nocal: "Esta cámara no tiene calibración, así que no se puede dibujar: falta saber cuántas unidades del motor abarca una imagen. Elige «Toda la imagen» o escribe el rango a mano. Cómo calibrar: con la cámara en pausa, barrido de poses (tools/ptz_sweep.py) y cálculo con tools/ptz_panorama.py (docs/zone-alerts.md, sección 1); después pega el resultado en «Calibración».",
+    area_nopose: "Todavía no hay una pose leída de la cámara: no se puede dibujar sobre la foto.", area_nosnap: "No hay foto de la cámara (entidad camera.{c} de Frigate).",
+    pan_l: "Pan (horizontal)", tilt_l: "Tilt (vertical)", range_help: "[mínimo, máximo] en unidades absolutas del motor. Ej.: 86, 95.",
+    minimap_title: "Mapa del rango de movimiento (unidades del motor)",
+    mm_legend: "Verde: zona de seguimiento · rojo: prohibida · azul: esta zona · punteado: vista actual · punto: pose actual",
+    fz_label: "Solo dentro de estas zonas de Frigate (opcional)", fz_help: "Zonas dibujadas en Frigate (útil en cámaras fijas). Vacío = toda la imagen.",
+    fz_avail: "Zonas de Frigate en esta cámara: {l}", widget_range: "[mínimo, máximo] en unidades del motor (ej. 86, 95)",
+    // ---- manual PTZ
+    act_home: "Regresando a HOME", act_left: "Moviendo a la izquierda", act_right: "Moviendo a la derecha", act_up: "Moviendo hacia arriba",
+    act_down: "Moviendo hacia abajo", act_goto: "Yendo a la pose", act_waypoint: "Yendo al punto de patrulla", act_stop: "Deteniendo", act_resume: "Reanudando el modo automático",
+    ptz_run: "{a}… paso {i}{n}{eta}", ptz_run_eta: " (~{s} s)", ptz_run_wait: "{a}: esperando a que se detenga el movimiento anterior…",
+    ptz_busy_note: "Hay un movimiento en curso: cualquier botón lo reemplaza; «Detener» lo cancela.",
+    ptz_replaced: "La cámara aún se estaba moviendo; tu orden reemplazó a la anterior.", ptz_done: "Listo", ptz_fail: "No se pudo",
+    ptz_timeout: "El tracker no respondió en {s} s.", ptz_sent: "{a}: orden enviada…",
+  },
+  en: {
+    title: "PTZ Tracker", tracker: "tracker", online: "online", offline: "offline", unknown: "?",
+    config_rev: "config rev {rev}", config_unavailable: "config unavailable", read_only: "read-only (allow_write false)",
+    reload: "Reload", lang_toggle: "Español", lang_toggle_aria: "Switch the panel language to Spanish",
+    tab_overview: "Overview", tab_protocols: "Targets", tab_calendar: "Calendar", tab_camera: "Camera",
+    tab_zones: "Zones", tab_alerts: "Alerts", tab_defaults: "Site defaults", tab_backups: "Backups",
+    tab_journal: "Journal", tab_raw: "Advanced JSON", tabs_aria: "Panel sections",
+    loading: "loading…", reloaded: "configuration reloaded", camera: "Camera",
+    draft_restored: "Your unsaved changes from the previous visit were restored.",
+    kept_changes: "Your changes are kept when you switch tabs: save them with “Review changes” → “Save”.",
+    unsaved: "{n} unsaved change(s)", no_changes: "No pending changes",
+    reason_ph: "Reason (optional, stored with the backup)", review: "Review changes", save: "Save", discard: "Discard",
+    discard_confirm: "Discard all unsaved changes?", reviewing: "Checking with the tracker (dry run)…",
+    review_ok: "Review passed: you can save", review_bad: "The tracker rejected the change", review_unavail: "Service unavailable",
+    review_timeout: "The tracker did not answer in time", what_changes: "What changes ({n})", effect: "Effect per camera ({n})",
+    tech_detail: "Technical detail (JSON paths)", no_effect: "(no effective tracking change)",
+    save_confirm: "Apply these changes to the tracker? A backup is made first and they apply without a restart.",
+    saved: "Saved (rev {rev}). A backup was made; the changes are active now.", save_failed: "Could not save",
+    review_first: "Review exactly these changes first", conflict: "Somebody else changed the configuration: press “Reload” and redo your change.",
+    ro_note: "The config service is read-only: you can review, but not save or restore (config_service.allow_write).",
+    service: "service",
+    mode_off: "Off", mode_dry_run: "Dry run (no moves)", mode_live: "Normal", mode_privacy: "Privacy",
+    mode_silent: "Silent surveillance", mode_default: "Back to configured",
+    mode_help_off: "Never moves the camera, follows nobody.", mode_help_dry_run: "Decides but never moves the motor (for testing).",
+    mode_help_live: "Follows its targets; alerts sound.", mode_help_privacy: "Parks looking away and follows nobody.",
+    mode_help_silent: "Same as Normal (follows, alerts, messages and clips) but no speaker sounds.",
+    mode_help_default: "Drops the manual change: back to the configured mode or the calendar.",
+    modes_help_title: "What does each mode mean?",
+    st_SEGUIR: "Following", st_BUSCAR: "Searching", st_PATRULLA: "Patrolling", st_HOME: "Resting (HOME)",
+    st_RECUPERAR: "Returning inside the allowed area", st_PRIVACY: "Privacy", st_MANUAL: "Manual control",
+    ov_mode: "Mode", ov_configured: "configured: {m}", ov_manual_override: "changed by hand", ov_state: "State",
+    ov_pose: "pose {p}", ov_window: "Calendar", ov_window_none: "no active window", ov_window_na: "n/a",
+    ov_hold: "Manual control", ov_hold_until: "active until {t}", ov_hold_none: "no", ov_pause: "Pause",
+    ov_paused_yes: "paused ({r})", ov_paused_no: "no", ov_follows: "Follows", apply: "Apply",
+    silent_on: "Silent on", silent_off: "Silent off", pause: "Pause", resume: "Resume",
+    move_camera: "Move camera", no_cameras: "The tracker has not published any camera yet.",
+    mode_sent: "Mode sent to {cam}", pause_sent: "Pause sent to {cam}", needs_config: "needs the config service",
+    pause_r_global: "global", pause_r_manual: "manual", pause_r_auto: "automatic (pose safety)", pause_r_file: "file",
+    summary_follows: "This camera follows: {list}", summary_nothing: "This camera follows nothing (no active target).",
+    summary_not: "Not followed: {list}", summary_saved: "from the saved configuration",
+    summary_draft: "with your unsaved changes (the review confirms it)",
+    tgt_item: "{label} (priority {p}, score ≥ {s})", priority: "Priority", min_score: "Min score", min_area: "Min area",
+    identity: "Identity (sub_labels)", identity_required: "Identity required",
+    help_priority: "Priority: when several targets are in view, the HIGHEST number is followed.",
+    help_min_score: "Min score: Frigate confidence (0–1) a detection needs to be followed. Higher = fewer false alarms, but the target may be lost at night.",
+    help_follow: "“Follow: No” disables the target on this camera only. “Remove adjustment” deletes what you changed here and goes back to the inherited value (grey).",
+    protocols: "Protocols", protocols_help: "The first is the base (all its keys apply); the others only add their targets.",
+    inherited_site: "Inherited from site defaults: {v}", base: "base", up: "Move up", down: "Move down",
+    catalog_ro: "Definitions ship with the tracker (read-only); tune them per camera below.",
+    no_catalog: "The tracker published no protocol catalog.",
+    person_tracking: "Person tracking", allow_person: "Allow following people on this camera",
+    allow_person_help: "Explicit consent; required by the “people” protocol.",
+    person_needs_opt: "The “people” protocol is on but following people is not allowed: the tracker will reject the configuration.",
+    targets: "Targets", target: "Target", follow: "Follow", yes: "Yes", no: "No", remove_adj: "Remove adjustment",
+    remove_adj_aria: "Remove the adjustment of {l} and go back to the inherited values", adjusted: "adjusted here", inherited: "inherited",
+    from_protocol: "from protocol {p}", from_camera_list: "from the camera's own list",
+    frigate_missing: "Frigate does not detect this label on this camera; it has no effect.",
+    orphan: "Not a target of any active protocol: the tracker will reject this adjustment. Remove it or enable a protocol that includes it.",
+    no_targets: "This camera has no targets. Enable a protocol above (for example “pets”).",
+    add_target: "Add target/adjustment", add_target_btn: "Add", add_choose: "Choose a label…",
+    add_group_other: "From other protocols (enables the protocol)", add_group_frigate: "Detected by Frigate on this camera",
+    add_group_known: "Other known labels", add_free_ph: "or another label (free text)",
+    add_free_aria: "Label typed by hand", add_help: "Targets you already inherit are listed above: change their values there. Here you add a new one.",
+    add_already: "“{l}” is already in the list above: change its values there.",
+    add_enable_protocol: "To follow “{l}” the protocol “{p}” will be enabled on this camera. Continue?",
+    add_enable_people: " You must also tick “Allow following people”.",
+    add_unknown: "“{l}” is in no protocol. The camera's target list will be pinned (no longer inherited from the protocols). Continue?",
+    added_protocol: "Protocol “{p}” enabled to follow “{l}”.", added_target: "“{l}” added to the camera's target list.",
+    frigate_unknown: "Could not read what Frigate detects (Frigate integration not available); label warnings are not shown.",
+    cal_help: "Switches the mode by time without anyone pressing a button. The first active window wins. “To” is exclusive; a range may wrap midnight. No days = every day.",
+    cal_manual: "A manual mode change made inside a window wins until the window closes.",
+    cal_empty: "This camera has no windows: it always uses its configured mode ({m}).",
+    cal_inherited: "Windows inherited from site defaults:", cal_add: "Add window", cal_del: "Remove",
+    cal_from: "From", cal_to: "To", cal_days: "Days", cal_dates: "Specific dates (optional, YYYY-MM-DD)",
+    cal_note: "Note (optional, just for you)", every_day: "Every day", weekdays: "Mon–Fri", weekend: "Weekend", all: "All",
+    cal_next_day: "(ends the next day)", cal_err_same: "“From” and “To” cannot be equal.",
+    cal_err_time: "Invalid time (use HH:MM).", cal_err_date: "Invalid date: {v}", cal_on_dates: "on {d}",
+    cal_more: "More options",
+    day_mon: "Monday", day_tue: "Tuesday", day_wed: "Wednesday", day_thu: "Thursday", day_fri: "Friday", day_sat: "Saturday", day_sun: "Sunday",
+    dshort_mon: "Mon", dshort_tue: "Tue", dshort_wed: "Wed", dshort_thu: "Thu", dshort_fri: "Fri", dshort_sat: "Sat", dshort_sun: "Sun",
+    search_ph: "Search setting…", search_aria: "Filter settings", only_own: "Only values set at this level",
+    set: "Apply", reset: "Remove adjustment", origin_here: "set at this level", origin_from: "inherited: {o}",
+    inherits: "removing it goes back to {v} ({o})", o_builtin: "built-in default", o_defaults: "site defaults",
+    o_camera: "camera", o_zone: "zone", o_zone_defaults: "zone defaults", o_alert: "alert", o_alert_defaults: "alert defaults",
+    o_unset: "unset", use_pose: "Copy the live pose", nothing_selected: "Nothing selected",
+    widget_boolean: "yes/no", widget_number: "number", widget_integer: "integer", widget_pose: "two numbers: pan (angle), tilt (elevation)",
+    widget_string_list: "comma-separated list", widget_time_list: "HH:MM-HH:MM ranges, comma-separated", widget_json: "JSON",
+    widget_select: "option", widget_text: "text",
+    err_bool: "use yes or no", err_int: "must be a whole number", err_num: "must be a number", err_pose: "type two numbers: angle, elevation",
+    err_range: "bad range: {v} (use HH:MM-HH:MM)", err_json: "invalid JSON: {v}",
+    defaults_help: "Values shared by every camera (protocol < site defaults < camera). Highlighted rows are set at site level.",
+    camera_help: "Every camera setting: its value, where it comes from and what it falls back to when you remove the adjustment. Highlighted = this camera's own value. Structures (geofence, waypoints, schedules) are validated JSON fields.",
+    ptz_title: "Manual control (PTZ)", ptz_nostate: "No state from the tracker for {cam} yet.",
+    ptz_unsupported: "This tracker version does not report manual PTZ (update the tracker).",
+    ptz_disabled: "Manual moves disabled: {r}", ptz_info: "Mode {m} · state {s} · pose {p} ({src}) · HOME {h}",
+    ptz_held: "Automatic tracking held until {t}", ptz_not_held: "No manual hold active",
+    ptz_up: "View up", ptz_down: "View down", ptz_left: "View left", ptz_right: "View right",
+    ptz_home: "Walk to HOME", ptz_step: "Step", ptz_default_step: "default", ptz_one_cmd: "1 command",
+    ptz_stop: "Stop", ptz_resume: "Resume automatic", ptz_goto: "Go to pose", ptz_go: "Go", ptz_wp: "Waypoint",
+    ptz_waiting: "{a}: waiting for the tracker…", ptz_ok: "ok", ptz_refused: "refused",
+    ptz_help: "Directions are what the image shows. Every move ends with a stop and is clamped to the geofence. After a manual command the tracker waits {h} s (each command extends it) and then resumes its mode; “Resume automatic” ends the wait now.",
+    ptz_need_pose: "“Go” needs a pose: angle, elevation", ptz_need_wp: "choose a waypoint", ptz_no_answer: "no answer from the tracker",
+    zones_empty: "No zones. A zone raises an alert when an object stays inside an area.",
+    zone: "Zone", zone_new_ph: "new zone name", zone_add: "Add zone", delete: "Delete",
+    zone_del_confirm: "Delete zone {n}?", tpl: "Template", tpl_new_ph: "new template name", tpl_add: "Add template",
+    tpl_del_confirm: "Delete template {n}?", tpls_title: "Zone templates (protocols)", zdefaults: "Values for every zone",
+    calibration: "Calibration (JSON)", zone_layers: "Order: zone defaults < template < zone.",
+    zone_sum: "Zone “{z}” on {cam}: {alert} when it sees {labels} (score ≥ {s}) for {d} s.",
+    zone_sum_alert: "raises “{a}”", zone_sum_noalert: "has no alert", zone_sum_sched: " Schedule: {h}.",
+    zone_sum_known: " Recognised people who never fire the alarm: {p}.", zone_sum_welcome: " Welcome: “{w}”.",
+    zone_sum_scope: " Exemption: {e}.", zone_sum_off: " (disabled)",
+    scope_title: "Exemption scope (exempt_scope)", scope_zone: "zone: while someone recognised is present the whole zone stays quiet; one greeting per zone (a second person may get none).",
+    scope_hybrid: "hybrid: the zone stays quiet as with “zone”, but greets every recognised identity once.",
+    scope_person: "person: only the recognised person is exempt; a stranger fires the alarm even with someone recognised on screen.",
+    scope_person_warn: "“person” is the strictest: backtest it on past events first. When a household member's face is not recognised while another's is, “person” alarms on them; “hybrid” stays quiet.",
+    scope_n_zone: "zone", scope_n_hybrid: "hybrid", scope_n_person: "person",
+    alerts_empty: "No alerts defined.", alert: "Alert", alert_new_ph: "new alert name", alert_add: "Add alert",
+    alert_del_confirm: "Delete alert {n}?", alert_layers: "Alert defaults < alert; “notify” and “clip” merge one level; null opts out. A schedule here also stops the message.",
+    al_speakers: "Sounds on", al_nospk: "no speaker", al_sched: "Schedule", al_always: "always",
+    al_sched_txt: "from {a} to {b}", al_sched_note: "(outside it there is no sound and no message)", al_msg: "Message",
+    al_clip: "Video clip", al_cool: "Gap between alerts", al_on: "yes", al_off: "no", al_defaults: "Values for every alert",
+    al_silent_notify: "In silent mode, alerts still send their message (silent_notify)",
+    al_speakers_title: "Speaker formats", al_speakers_help: "Add or remove a speaker in “Advanced JSON”.",
+    raw_help: "For any setting without a form. [REDACTED] values are secrets: leave them unchanged. “Apply to working copy” only parses; then “Review changes”.",
+    raw_apply: "Apply to working copy", raw_applied: "working copy replaced (review before saving)", raw_bad: "invalid JSON: {v}",
+    bk_help: "Every save makes a backup. Restoring also backs up the current configuration first.",
+    bk_empty: "No backups yet.", bk_when: "Date", bk_file: "File", bk_origin: "Origin", restore: "Restore",
+    bk_tracker: "Tracking and zones (tracker.json)", bk_alerts: "Alerts (alerts.json)", bk_panel: "saved from the panel",
+    bk_restore_confirm: "Restore the backup of {d} ({f})? The current configuration is backed up first.",
+    bk_discard_confirm: "You have unsaved changes that will be lost. Continue?", restored: "Backup restored (rev {rev})",
+    restore_failed: "Could not restore",
+    j_kind: "Kind", j_alerts: "Alerts", j_decisions: "Tracker decisions", j_cam: "Camera", j_all: "all",
+    j_event: "Event", j_any: "any", j_since: "Since", j_limit: "Max rows", j_load: "Load",
+    j_empty: "No rows match these filters.", j_hint: "Choose filters and press “Load”. Newest first.",
+    j_time: "Time", j_what: "What happened", j_details: "details", j_noanswer: "no answer",
+    ev_alert_played: "Alert “{a}” played", ev_alert_notified: "Message of “{a}” sent", ev_alert_clip: "Clip of “{a}” exported",
+    ev_alert_silenced: "Alert “{a}” muted (silent mode)", ev_alert_skipped: "Alert “{a}” skipped: {r}",
+    ev_silent_on: "Silent mode on", ev_silent_off: "Silent mode off", ev_config_reload: "Configuration reloaded",
+    ev_config_write: "Configuration saved {r}", ev_zone_hit: "Zone “{z}”: {l} {s}", ev_manual_ptz: "Manual move “{a}”: {r}",
+    ev_manual_step: "Manual motor step", ev_manual_hold_end: "Manual control ended ({r})", ev_mode_set: "Mode changed to {m}",
+    ev_mode: "Effective mode: {m}", ev_pause_set: "Pause {v}", ev_home_reached: "Reached HOME", ev_home_step: "Walking to HOME",
+    ev_privacy_reached: "Reached the privacy pose", ev_privacy_step: "Walking to the privacy pose",
+    ev_patrol_step: "Patrol step", ev_wp_reached: "Reached waypoint {d}", ev_probe: "Pose read",
+    ev_executed: "Move {a}", ev_search_episode: "Search finished: {o}", ev_start: "Tracker start",
+    ev_decision: "{s}: {r}", ev_alert: "Tracker warning: {a}", ev_recovered: "Back inside the allowed area",
+    ev_patrol_interrupted: "Patrol interrupted: {r}", on: "on", off: "off",
+    unavail_title: "Config service unavailable.", unavail_body: "The tracker publishes its configuration on {t} once the service runs. Overview, modes and pause work without it.",
+    retry: "Retry",
+    d_add: "added: {v}", d_remove: "removed (back to the inherited value)", d_change: "{o} → {n}", d_nofollow: "do not follow",
+    d_cam_added: "camera added", d_cam_removed: "camera removed", d_defaults: "Site defaults", d_zone: "Zone {n}",
+    d_tpl: "Template {n}", d_alert: "Alert {n}", d_adefaults: "Alert defaults", d_zdefaults: "Zone defaults",
+    d_overrides: "Target adjustments", d_windows: "Calendar", d_window_n: "window {n}", d_speakers: "Speakers",
+    empty_value: "(empty)",
+    sb_none: "No changes", review_btn: "Review", save_btn: "Save", discard_btn: "Discard",
+    sb_steps: "Step 1: “Review” checks your change with the tracker (nothing is saved yet). Step 2: “Save” applies it.",
+    why_nochanges: "No changes: edit something first.", why_review_first: "Press “Review” first: the tracker checks the change before it is saved.",
+    why_review_again: "You changed something after the review: press “Review” again.", why_fix_errors: "Fix what is marked in red first ({n}).",
+    why_busy: "Wait: an operation is running.", why_ro: "Read-only: the service does not allow saving (config_service.allow_write).",
+    why_stale: "Resolve the version notice above first.", why_rejected: "The tracker rejected the change: fix what it says and review again.",
+    saving: "Saving…", review_ok2: "Reviewed: the tracker accepts the change. Press “Save” to apply it.",
+    info_title: "Informational notes (they do not block saving)", saved_toast: "Saved · backup {b} · applied without a restart",
+    saved_deferred: " · {c}: applies when its current move ends", ws_timeout: "The tracker did not answer in {s} s. Check that it is online and try again.",
+    reason_label: "Reason for the change (optional; kept in the journal next to the backup)", show_changes: "Show the changes",
+    stale_title: "The configuration changed elsewhere (version {rev}).", stale_applied: "Your changes are already in the current version: nothing to save.",
+    stale_partial: "Your draft was made on an older version. Re-apply your changes on the new version (then “Review” and “Save”) or discard them.",
+    stale_legacy: "Your draft was made on an older version. Against the current version it would change:",
+    stale_ok: "OK", stale_rebase: "Re-apply my changes on the new version", stale_discard: "Discard my draft",
+    stale_keep: "Use my draft anyway (review it before saving)", auto_reloaded: "The configuration changed elsewhere; the new version was loaded.",
+    err_fields: "{n} field(s) have errors: check what is marked in red.", srv_err_at: "The tracker says: {m}",
+    cal_note_help: "A reminder for you (e.g. “cleaning”). It changes nothing.", cal_alldays: "No day selected = applies every day.",
+    cal_err_need: "Start or end time missing.",
+    zones_intro: "A zone is an area of one camera: when an object (person, dog…) stays there for the set time, an alert fires (sound and/or message).",
+    zone_new: "New zone", zone_edit: "Edit", zones_list: "Configured zones",
+    zs_if: "if {who} (score ≥ {s}) stays {d} s {where}", zs_sounds: "“{a}” plays", zs_silent: "nothing plays (no alert set)",
+    zs_known: "known people: {p}", zs_welcome: " → “{w}”", zs_sched: "only {h}", zs_off: "DISABLED",
+    zs_unknown_person: "an unknown person", zs_or: " or ", zs_where_whole: "anywhere in the image",
+    zs_where_area: "in the marked area", zs_where_fz: "in the Frigate zone {z}",
+    zone_where: "Where it watches", zone_what: "What it detects", zone_howlong: "How long", zone_alertq: "Which alert plays",
+    zone_when: "When (schedule)", zone_people: "Recognised people", zone_welcome: "Welcome", zone_scope: "Exemption scope",
+    zone_enabled: "Zone enabled", preview_live: "Result:",
+    h_labels: "Which Frigate objects fire the zone.", h_min_score: "Minimum Frigate confidence (0–1). Higher = fewer false alarms.",
+    h_dwell: "Seconds the object must stay inside before the alert (filters quick crossings).", h_alert: "The alert from the “Alerts” tab that plays / sends a message.",
+    h_sched: "Empty = always. HH:MM-HH:MM ranges, comma-separated (e.g. 08:00-22:00).",
+    h_people: "Names Frigate recognises (sub_label): they never fire the alarm. Comma-separated.",
+    h_welcome: "Alert (greeting) played when a recognised person arrives.",
+    wz_title: "New zone — step {i} of {n}", wz_next: "Next", wz_back: "Back", wz_cancel: "Cancel", wz_finish: "Create zone",
+    wz_name: "Zone name", wz_name_help: "Short, no spaces: e.g. “counter” or “entrance”.", wz_camera: "Camera",
+    wz_labels: "What must it detect?", wz_dwell: "How many seconds inside before the alert?", wz_alert: "Which alert plays?", wz_noalert: "(none for now)",
+    wz_sched: "Schedule (optional)", wz_area: "Where?", wz_area_whole: "The whole camera image", wz_area_draw: "A specific area (draw it in the editor once created)",
+    wz_created: "Zone “{n}” created in your draft. Adjust what is missing, then “Review” → “Save”.",
+    e_name_req: "Type a name.", e_name_dup: "A zone with that name already exists.", e_name_fmt: "Use only letters, digits, _ or -.",
+    e_labels: "Choose at least one label.", e_score: "The score must be between 0 and 1.", e_dwell: "The time must be greater than 0.",
+    e_label_unknown: "Unknown label: {v} (Frigate does not know it).", e_range: "Invalid range: type min, max (min ≤ max).",
+    e_pan_tilt_both: "Give pan and tilt together, or neither (whole image).", e_nocal: "Camera {c} has no calibration: an area needs it (or choose “Whole image”).",
+    e_time_list: "Use HH:MM-HH:MM, e.g. 08:00-22:00.", e_camera: "Choose a camera.",
+    adv_title: "Advanced options ({n})", adv_help: "Usually no need to touch these. Each shows its value and where it is inherited from.",
+    adv_zones: "Advanced options for every zone (templates, shared values, calibration)",
+    area_whole: "The whole camera image", area_rect: "A specific area (motor coordinates)",
+    area_explain: "On PTZ cameras a zone is stored in motor coordinates (pan/tilt), not pixels: it stays on the same real spot whatever the camera does, and it can be anywhere in the camera's range of movement, not only in the current view.",
+    area_draw_help: "Drag on the picture to draw the area. It is converted to pan/tilt with the calibration and the current pose ({p}).",
+    area_out: "The zone is outside the camera's current view.", area_goto: "Go to this zone",
+    area_goto_help: "Moves the camera (manual control) to the centre of the zone. It only moves when you press.",
+    area_nocal: "This camera has no calibration, so drawing is disabled: the number of motor units one image spans is unknown. Choose “Whole image” or type the range by hand. To calibrate: with the camera paused, sweep a pose grid (tools/ptz_sweep.py) and compute it with tools/ptz_panorama.py (docs/zone-alerts.md, section 1); then paste the result in “Calibration”.",
+    area_nopose: "No pose read from the camera yet: cannot draw on the picture.", area_nosnap: "No camera picture (Frigate entity camera.{c}).",
+    pan_l: "Pan (horizontal)", tilt_l: "Tilt (vertical)", range_help: "[min, max] in absolute motor units. E.g. 86, 95.",
+    minimap_title: "Map of the range of movement (motor units)",
+    mm_legend: "Green: tracking area · red: forbidden · blue: this zone · dashed: current view · dot: current pose",
+    fz_label: "Only inside these Frigate zones (optional)", fz_help: "Zones drawn in Frigate (useful on fixed cameras). Empty = whole image.",
+    fz_avail: "Frigate zones on this camera: {l}", widget_range: "[min, max] in motor units (e.g. 86, 95)",
+    act_home: "Returning to HOME", act_left: "Moving left", act_right: "Moving right", act_up: "Moving up", act_down: "Moving down",
+    act_goto: "Going to the pose", act_waypoint: "Going to the waypoint", act_stop: "Stopping", act_resume: "Resuming automatic mode",
+    ptz_run: "{a}… step {i}{n}{eta}", ptz_run_eta: " (~{s} s)", ptz_run_wait: "{a}: waiting for the previous move to stop…",
+    ptz_busy_note: "A move is running: any button replaces it; “Stop” cancels it.",
+    ptz_replaced: "The camera was still moving; your command replaced the previous one.", ptz_done: "Done", ptz_fail: "Could not",
+    ptz_timeout: "The tracker did not answer in {s} s.", ptz_sent: "{a}: command sent…",
+  },
+};
+
+const H_I18N = {
+  es: {
+    tab_history: "Historial", tab_journal: "Bitácora técnica", tab_alerts: "Configurar alertas",
+    h_title: "Historial de alertas", h_sub: "Qué detectaron tus cámaras, quién era y el video.",
+    h_updated: "Actualizado hace {s} s", h_refresh: "Actualizar ahora", h_loading: "Cargando alertas…",
+    h_slow: "Sigue cargando… Esto puede tardar unos segundos la primera vez.", h_searching: "Buscando…",
+    h_today: "Hoy", h_yesterday: "Ayer", h_just_now: "hace un momento", h_min_ago: "hace {n} min",
+    h_range: "Rango", h_r_today: "Hoy", h_r_yesterday: "Ayer", h_r_7d: "Últimos 7 días", h_r_30d: "Últimos 30 días", h_r_custom: "Elegir fechas…",
+    h_from: "Desde", h_to: "Hasta", h_filters: "Filtros", h_filters_n: "Filtros ({n})",
+    h_camera: "Cámara", h_all_cams: "Todas las cámaras", h_alert: "Alerta", h_all_alerts: "Todas las alertas",
+    h_person: "Persona", h_all_people: "Todas", h_unknowns: "Desconocidos", h_unknown_only: "Solo desconocidos",
+    h_show_skipped: "Mostrar las que no sonaron", h_blur: "Difuminar fotos hasta tocar",
+    h_blur_help: "Si lo activas, las fotos de la lista se ven borrosas hasta que abres la alerta. Útil si miras el teléfono delante de otras personas. Se guarda solo en este dispositivo.",
+    h_clear: "Limpiar filtros", h_remove_filters: "Quitar filtros", h_count1: "1 alerta", h_count: "{n} alertas", h_count_more: "{n}+ alertas",
+    h_more: "Ver alertas anteriores", h_no_more: "No hay más alertas en este rango.",
+    h_new1: "1 alerta nueva · Ver", h_new: "{n} alertas nuevas · Ver", h_new_aria: "Nueva alerta: {who} en {place}.",
+    h_poll_err: "No se pudo actualizar", h_offline: "Sin conexión. Mostrando lo último que se cargó.",
+    h_empty_f_t: "No hay alertas con estos filtros", h_empty_f_b: "Prueba con un rango más largo o quita algún filtro.",
+    h_empty_t: "Todo tranquilo", h_empty_b: "No ha sonado ninguna alerta en este rango.", h_see_30: "Ver últimos 30 días",
+    h_err_t: "No se pudo cargar el historial", h_err_b: "El sistema no respondió a tiempo. Tus alertas no se perdieron.",
+    h_err_detail: "Detalle", h_unavail_t: "El historial no está activado",
+    h_unavail_b: "Falta activar el servicio de configuración del tracker. Pide a quien instaló el sistema que lo active.",
+    h_admin_t: "Solo administradores", h_admin_b: "Esta sección está disponible solo para usuarios administradores de Home Assistant.",
+    h_no_frigate: "Las fotos y los clips necesitan la integración de Frigate en Home Assistant.",
+    h_test: "Prueba", h_no_photo_test: "Sin foto: esta alerta no tiene un evento de Frigate asociado.",
+    h_no_photo: "Foto no disponible", h_photo_gone: "Frigate ya no guarda esta foto.", h_tap_photo: "Toca para ver la foto",
+    h_photo_alt: "Foto de la alerta: {what}, {when}",
+    h_known: "{name} · seguridad {c}", h_known_nc: "{name}", h_cand: "Posible {name} · sin confirmar", h_later: "Posible {name} · reconocido después",
+    h_unknown: "Desconocido", c_very_high: "muy alta", c_high: "alta", c_medium: "media",
+    h_known_long: "Es {name}. Seguridad {c} ({p}).", h_known_long_nc: "Es {name}.",
+    h_cand_long: "Parece {name}, pero el sistema no está seguro ({p}). Se trató como desconocido.",
+    h_cand_long_np: "Parece {name}, pero el sistema no está seguro. Se trató como desconocido.",
+    h_later_long: "Frigate reconoció a {name} después de que sonó la alerta; la alerta se trató como desconocido.",
+    h_unknown_long: "No coincide con ninguna persona registrada.",
+    h_played: "Sonó", h_played_n: "Sonó {n} veces", h_silenced: "En silencio", h_skipped: "No sonó: fuera de horario",
+    h_notified: "Aviso enviado", h_notify_fail: "No se pudo enviar el aviso", h_notify_pending: "Aviso pendiente",
+    h_clip_ready: "Clip listo · {d}", h_clip_ready_nd: "Clip listo", h_clip_pending: "Preparando clip…", h_clip_processing: "Procesando clip…",
+    h_clip_checking: "Comprobando clip…", h_clip_failed: "No se pudo crear el clip", h_clip_none: "Sin clip", h_clip_lost: "Clip no disponible",
+    h_clip_expired: "Clip ya no disponible",
+    h_d_pending: "Preparando el clip. Suele tardar unos minutos. Puedes salir: seguirá preparándose.", h_d_processing: "Frigate está terminando el video.",
+    h_d_checking: "Comprobando si el clip ya está listo…",
+    h_d_failed: "Frigate no pudo crear el clip.", h_d_norec: "Frigate no tenía grabación de ese momento.",
+    h_d_lost: "El clip no se generó. Puede deberse a un reinicio del sistema.", h_d_expired: "Frigate ya borró este clip por antigüedad.",
+    h_d_none: "Esta alerta no está configurada para guardar clips.", h_d_none_skipped: "La alerta no sonó (fuera de horario), así que no se guardó clip.",
+    h_play: "Ver clip", h_play_hint: "{n} s · se descarga al tocar", h_play_hint_nd: "se descarga al tocar",
+    h_event_clip: "Ver grabación del evento", h_event_clip_hint: "Grabación del evento: puede ser más larga o distinta del clip de la alarma.",
+    h_dl_clip: "Descargar clip", h_dl_photo: "Descargar foto", h_dl_help: "El archivo se guarda en tu dispositivo.",
+    h_dl_clip_off: "El clip todavía no está listo.", h_clip: "Clip", h_what_happened: "Qué pasó", h_more_details: "Más detalles", h_tech: "Ver detalles técnicos",
+    h_back: "‹ Atrás", h_prev: "‹ Anterior", h_next: "Siguiente ›", h_detail_aria: "Detalle de la alerta", h_also: "También: «{a}» ({t})",
+    h_tl_detected: "Detectado", h_tl_played: "Sonó en: {c}", h_tl_played_nc: "Sonó", h_tl_silenced: "En silencio (modo silencioso)",
+    h_tl_skipped: "No sonó: fuera de horario", h_tl_notified: "Aviso enviado", h_tl_notify_fail: "No se pudo enviar el aviso",
+    h_tl_sched: "Clip programado", h_tl_clip_ok: "Clip pedido a Frigate", h_tl_clip_fail: "No se pudo crear el clip",
+    h_f_camera: "Cámara", h_f_zone: "Zona", h_f_alert: "Alerta", h_f_object: "Objeto", h_f_det: "Frigate lo vio con {p} de certeza",
+    h_alert_q: "Alerta «{a}»", h_card_aria: "Alerta: {what}, {when}. {sound}. {clip}. Pulsa para ver el detalle.",
+    h_list_aria: "Lista de alertas", h_choose: "Elige una alerta de la lista para ver la foto y el clip.",
+    h_codec: "Este navegador no puede mostrar el video de este clip (formato H.265/HEVC): se oye pero no se ve. Descárgalo o ábrelo en el teléfono (la app de Home Assistant en iPhone y la mayoría de los Android sí lo reproducen).",
+    ev_alert_clip_scheduled: "Clip de «{a}» programado", ev_alert_clip_failed: "No se pudo crear el clip de «{a}»",
+  },
+  en: {
+    tab_history: "History", tab_journal: "Technical log", tab_alerts: "Alert settings",
+    h_title: "Alert history", h_sub: "What your cameras detected, who it was, and the video.",
+    h_updated: "Updated {s} s ago", h_refresh: "Refresh now", h_loading: "Loading alerts…",
+    h_slow: "Still loading… This can take a few seconds the first time.", h_searching: "Searching…",
+    h_today: "Today", h_yesterday: "Yesterday", h_just_now: "just now", h_min_ago: "{n} min ago",
+    h_range: "Range", h_r_today: "Today", h_r_yesterday: "Yesterday", h_r_7d: "Last 7 days", h_r_30d: "Last 30 days", h_r_custom: "Pick dates…",
+    h_from: "From", h_to: "To", h_filters: "Filters", h_filters_n: "Filters ({n})",
+    h_camera: "Camera", h_all_cams: "All cameras", h_alert: "Alert", h_all_alerts: "All alerts",
+    h_person: "Person", h_all_people: "Everyone", h_unknowns: "Unknown people", h_unknown_only: "Unknown people only",
+    h_show_skipped: "Show the ones that did not sound", h_blur: "Blur photos until tapped",
+    h_blur_help: "When on, list photos stay blurred until you open the alert. Useful when others can see your screen. Saved on this device only.",
+    h_clear: "Clear filters", h_remove_filters: "Remove filters", h_count1: "1 alert", h_count: "{n} alerts", h_count_more: "{n}+ alerts",
+    h_more: "Show older alerts", h_no_more: "No more alerts in this range.",
+    h_new1: "1 new alert · Show", h_new: "{n} new alerts · Show", h_new_aria: "New alert: {who} at {place}.",
+    h_poll_err: "Could not update", h_offline: "Offline. Showing what was last loaded.",
+    h_empty_f_t: "No alerts match these filters", h_empty_f_b: "Try a longer range or remove a filter.",
+    h_empty_t: "All quiet", h_empty_b: "No alert went off in this range.", h_see_30: "Show last 30 days",
+    h_err_t: "Could not load the history", h_err_b: "The system did not answer in time. Your alerts are not lost.",
+    h_err_detail: "Details", h_unavail_t: "The history is not enabled",
+    h_unavail_b: "The tracker config service is not enabled. Ask whoever installed the system to enable it.",
+    h_admin_t: "Administrators only", h_admin_b: "This section is only available to Home Assistant administrators.",
+    h_no_frigate: "Photos and clips need the Frigate integration in Home Assistant.",
+    h_test: "Test", h_no_photo_test: "No photo: this alert has no Frigate event.",
+    h_no_photo: "Photo not available", h_photo_gone: "Frigate no longer keeps this photo.", h_tap_photo: "Tap to see the photo",
+    h_photo_alt: "Alert photo: {what}, {when}",
+    h_known: "{name} · {c} confidence", h_known_nc: "{name}", h_cand: "Maybe {name} · not confirmed", h_later: "Maybe {name} · recognised later",
+    h_unknown: "Unknown", c_very_high: "very high", c_high: "high", c_medium: "medium",
+    h_known_long: "It is {name}. Confidence: {c} ({p}).", h_known_long_nc: "It is {name}.",
+    h_cand_long: "Looks like {name}, but the system is not sure ({p}). Treated as unknown.",
+    h_cand_long_np: "Looks like {name}, but the system is not sure. Treated as unknown.",
+    h_later_long: "Frigate recognised {name} after the alert went off; the alert treated the person as unknown.",
+    h_unknown_long: "Does not match anybody registered.",
+    h_played: "Sounded", h_played_n: "Sounded {n} times", h_silenced: "Silent", h_skipped: "Did not sound: outside its hours",
+    h_notified: "Message sent", h_notify_fail: "Message could not be sent", h_notify_pending: "Message pending",
+    h_clip_ready: "Clip ready · {d}", h_clip_ready_nd: "Clip ready", h_clip_pending: "Preparing clip…", h_clip_processing: "Processing clip…",
+    h_clip_checking: "Checking clip…", h_clip_failed: "Clip could not be created", h_clip_none: "No clip", h_clip_lost: "Clip not available",
+    h_clip_expired: "Clip no longer available",
+    h_d_pending: "Preparing the clip. It usually takes a few minutes. You can leave: it keeps going.", h_d_processing: "Frigate is finishing the video.",
+    h_d_checking: "Checking whether the clip is ready…",
+    h_d_failed: "Frigate could not create the clip.", h_d_norec: "Frigate had no recording of that moment.",
+    h_d_lost: "The clip was not created. The system may have restarted.", h_d_expired: "Frigate already deleted this clip (retention).",
+    h_d_none: "This alert is not set up to keep clips.", h_d_none_skipped: "The alert did not sound (outside its hours), so no clip was kept.",
+    h_play: "Play clip", h_play_hint: "{n} s · downloads when tapped", h_play_hint_nd: "downloads when tapped",
+    h_event_clip: "Play the event recording", h_event_clip_hint: "Event recording: may be longer or different from the alarm clip.",
+    h_dl_clip: "Download clip", h_dl_photo: "Download photo", h_dl_help: "The file is saved on your device.",
+    h_dl_clip_off: "The clip is not ready yet.", h_clip: "Clip", h_what_happened: "What happened", h_more_details: "More details", h_tech: "Technical details",
+    h_back: "‹ Back", h_prev: "‹ Previous", h_next: "Next ›", h_detail_aria: "Alert detail", h_also: "Also: “{a}” ({t})",
+    h_tl_detected: "Detected", h_tl_played: "Sounded on: {c}", h_tl_played_nc: "Sounded", h_tl_silenced: "Silent (silent mode)",
+    h_tl_skipped: "Did not sound: outside its hours", h_tl_notified: "Message sent", h_tl_notify_fail: "Message could not be sent",
+    h_tl_sched: "Clip scheduled", h_tl_clip_ok: "Clip requested from Frigate", h_tl_clip_fail: "Clip could not be created",
+    h_f_camera: "Camera", h_f_zone: "Zone", h_f_alert: "Alert", h_f_object: "Object", h_f_det: "Frigate saw it with {p} certainty",
+    h_alert_q: "Alert “{a}”", h_card_aria: "Alert: {what}, {when}. {sound}. {clip}. Press to see the detail.",
+    h_list_aria: "Alert list", h_choose: "Pick an alert from the list to see the photo and the clip.",
+    h_codec: "This browser cannot show this clip's video (H.265/HEVC format): you hear it but see nothing. Download it or open it on your phone (the Home Assistant app on iPhone and most Android phones play it).",
+    ev_alert_clip_scheduled: "Clip of “{a}” scheduled", ev_alert_clip_failed: "Clip of “{a}” could not be created",
+  },
+};
+Object.assign(I18N.es, H_I18N.es); Object.assign(I18N.en, H_I18N.en);
+
+// Frigate/COCO labels shown in plain words (the key itself stays visible as small text)
+const LABELS = {
+  es: { dog: "perro", cat: "gato", person: "persona", car: "auto", bicycle: "bicicleta", motorcycle: "moto", bird: "pájaro",
+    horse: "caballo", bear: "oso", deer: "venado", fox: "zorro", raccoon: "mapache", squirrel: "ardilla", rabbit: "conejo",
+    package: "paquete", truck: "camión", bus: "autobús", boat: "lancha", cow: "vaca", sheep: "borrego", face: "cara",
+    license_plate: "placa" },
+  en: {},
+};
+
+// human names of the most used config keys (others show the key itself)
+const FIELDS = {
+  es: { mode: "Modo configurado", allow_live: "Permitir mover la cámara", min_score: "Score mínimo", min_area: "Área mínima",
+    cooldown: "Espera entre movimientos (s)", home_after: "Volver a HOME tras (s)", privacy_pose: "Pose de privacidad",
+    assumed_pose: "Pose supuesta al arrancar", manual_step: "Paso manual", manual_hold_s: "Espera tras control manual (s)",
+    allow_manual_in_privacy: "Permitir control manual en privacidad", geofence: "Geocerca", waypoints: "Puntos de patrulla",
+    schedule: "Horario", person_policy: "Política con personas", profile: "Protocolos", targets: "Objetivos (lista completa)",
+    target_overrides: "Ajustes de objetivos", mode_windows: "Calendario de modos", allow_person_tracking: "Permitir seguir personas",
+    labels: "Etiquetas que disparan", dwell_s: "Tiempo dentro (s)", cooldown_s: "Espera entre alertas (s)",
+    exclude_sub_labels: "Personas reconocidas (no disparan)", exempt_scope: "Alcance de la exención", welcome_alert: "Alerta de bienvenida",
+    alert: "Alerta", enabled: "Activa", camera: "Cámara", template: "Plantilla", pan: "Rango horizontal (pan)", tilt: "Rango vertical (tilt)",
+    speakers: "Bocinas", notify: "Mensaje (WhatsApp u otro)", clip: "Clip de video", steps: "Pasos (sonidos/voz)",
+    max_seconds: "Duración máxima (s)", names: "Nombres para saludar", priority: "Prioridad", identity: "Identidad",
+    max_moves_per_min: "Movimientos máximos por minuto", patrol_dwell: "Tiempo en cada punto de patrulla (s)", note: "Nota",
+    frigate_zones: "Zonas de Frigate", days: "Días", dates: "Fechas", from: "Desde", to: "Hasta" },
+  en: { mode: "Configured mode", allow_live: "Allow moving the camera", min_score: "Min score", min_area: "Min area",
+    cooldown: "Gap between moves (s)", home_after: "Back to HOME after (s)", privacy_pose: "Privacy pose",
+    assumed_pose: "Assumed pose at start", manual_step: "Manual step", manual_hold_s: "Wait after manual control (s)",
+    allow_manual_in_privacy: "Allow manual control in privacy", geofence: "Geofence", waypoints: "Waypoints",
+    schedule: "Schedule", person_policy: "Person policy", profile: "Protocols", targets: "Targets (full list)",
+    target_overrides: "Target adjustments", mode_windows: "Mode calendar", allow_person_tracking: "Allow following people",
+    labels: "Labels that fire", dwell_s: "Time inside (s)", cooldown_s: "Gap between alerts (s)",
+    exclude_sub_labels: "Recognised people (never fire)", exempt_scope: "Exemption scope", welcome_alert: "Welcome alert",
+    alert: "Alert", enabled: "Enabled", camera: "Camera", template: "Template", pan: "Pan range", tilt: "Tilt range",
+    speakers: "Speakers", notify: "Message (WhatsApp or other)", clip: "Video clip", steps: "Steps (sounds/voice)",
+    max_seconds: "Max duration (s)", names: "Greeting names", priority: "Priority", identity: "Identity",
+    max_moves_per_min: "Max moves per minute", patrol_dwell: "Time at each waypoint (s)", note: "Note",
+    frigate_zones: "Frigate zones", days: "Days", dates: "Dates", from: "From", to: "To" },
+};
+
+const MODES = ["off", "dry_run", "live", "privacy", "silent"];
+const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const TABS = ["overview", "history", "protocols", "calendar", "camera", "zones", "alerts", "defaults", "backups", "journal", "raw"];
+const ALERT_KEYS = [
+  ["speakers", "string_list"], ["schedule", "time_list"], ["cooldown_s", "number"], ["max_seconds", "number"],
+  ["notify", "json"], ["clip", "json"], ["steps", "json"], ["names", "json"], ["lead_s", "number"], ["tail_s", "number"],
+];
+const TARGET_FIELDS = { priority: "integer", min_score: "number", min_area: "number", identity: "string_list" };
+const J_EVENTS = {
+  alerts: ["alert_played", "alert_notified", "alert_clip_scheduled", "alert_clip", "alert_silenced", "alert_skipped", "silent_on", "silent_off", "config_reload"],
+  decisions: ["decision", "zone_hit", "manual_ptz", "mode_set", "pause_set", "config_write", "home_reached", "search_episode",
+    "patrol_step", "executed", "alert", "start"],
+};
+
+const esc = (v) => String(v === undefined || v === null ? "" : v).replace(/[&<>"']/g, (c) => (
+  { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)));
+const show = (v) => (v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v));
+const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
+const fmtScore = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v)) ? "?" : Number(v).toFixed(2));
+
+function tr(lang, key, vars) {
+  const d = I18N[lang] || I18N.es;
+  let s = d[key] !== undefined ? d[key] : I18N.en[key] !== undefined ? I18N.en[key] : key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] === undefined ? m : String(vars[k])));
+  return s;
+}
+const labelName = (lang, l) => (LABELS[lang] && LABELS[lang][l]) || l;
+const fieldName = (lang, k) => (FIELDS[lang] && FIELDS[lang][k]) || null;
+
+function langOf(hass) {
+  let pref = null;
+  try { pref = globalThis.localStorage && globalThis.localStorage.getItem("ptz_tracker_lang"); } catch (e) { pref = null; }
+  if (pref === "es" || pref === "en") return pref;
+  const l = String((hass && ((hass.locale && hass.locale.language) || hass.language)) || "es").toLowerCase();
+  return l.startsWith("en") ? "en" : "es";
+}
+
+function err(key, v) { const e = new Error(tr("en", key, { v })); e.key = key; e.v = v; return e; }
+
+function toInput(widget, v) {
+  if (v === undefined || v === null) return "";
+  if (widget === "pose" || widget === "range") return Array.isArray(v) ? v.join(", ") : show(v);
+  if (widget === "string_list" || widget === "time_list") return Array.isArray(v) ? v.join(", ") : show(v);
+  if (widget === "json") return JSON.stringify(v, null, 1);
+  return String(v);
+}
+
+// mirror of protocol.parse_field (the tracker dry run validates again)
+function parseInput(widget, raw) {
+  const s = (raw || "").trim();
+  if (s === "" || s === "null" || s === "none") return null;
+  switch (widget) {
+    case "boolean": if (/^(true|1|on|yes|s[ií])$/i.test(s)) return true; if (/^(false|0|off|no)$/i.test(s)) return false;
+      throw err("err_bool");
+    case "integer": { const n = Number(s); if (!Number.isInteger(n)) throw err("err_int"); return n; }
+    case "number": { const n = Number(s.replace(",", ".")); if (Number.isNaN(n)) throw err("err_num"); return n; }
+    case "pose": { const p = s.replace(/[[\]()]/g, "").split(/[,\s]+/).filter(Boolean).map(Number);
+      if (p.length !== 2 || p.some(Number.isNaN)) throw err("err_pose"); return p; }
+    case "range": { const p = s.replace(/[[\]()]/g, "").split(/[,\s]+/).filter(Boolean).map(Number);
+      if (p.length !== 2 || p.some(Number.isNaN) || p[0] > p[1]) throw err("e_range"); return p; }
+    case "string_list": return s.split(",").map((x) => x.trim()).filter(Boolean);
+    case "time_list": { const l = s.split(",").map((x) => x.trim()).filter(Boolean);
+      for (const r of l) if (!/^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-4]):[0-5]\d$/.test(r)) throw err("err_range", r);
+      return l; }
+    case "json": try { return JSON.parse(s); } catch (e) { throw err("err_json", e.message); }
+    default: return s;
+  }
+}
+
+// ---------------------------------------------------------------------------------------- protocol mirrors
+function profileBody(entry) {   // mirror of protocol._profile_body
+  if (!isObj(entry)) return {};
+  const body = isObj(entry.camera) ? entry.camera : entry;
+  const out = {};
+  for (const [k, v] of Object.entries(body)) if (!["_comment", "comment", "why", "description", "name"].includes(k)) out[k] = v;
+  return out;
+}
+const profileNames = (v) => (typeof v === "string" ? (v ? [v] : []) : Array.isArray(v) ? v.filter((x) => typeof x === "string") : []);
+function catalogOf(cur) {
+  const c = cur && cur.profiles;
+  if (Array.isArray(c)) return Object.fromEntries(c.map((x) => (typeof x === "string" ? [x, {}] : [x.name, x])));
+  return isObj(c) ? c : {};
+}
+// mirror of protocol.compose_profiles: first = base, the rest only add targets (with their min_score/min_area)
+function composeProfiles(names, catalog) {
+  if (!names.length) return {};
+  const base = { ...profileBody(catalog[names[0]]) };
+  const targets = (base.targets || []).map((t) => (typeof t === "string" ? { label: t } : { ...t }));
+  const src = Object.fromEntries(targets.map((t) => [t.label, names[0]]));
+  for (const n of names.slice(1)) {
+    const extra = profileBody(catalog[n]);
+    for (let t of extra.targets || []) {
+      t = typeof t === "string" ? { label: t } : { ...t };
+      if (t.label in src) continue;
+      for (const k of ["min_score", "min_area"]) if ((t[k] === undefined || t[k] === null) && extra[k] !== undefined && extra[k] !== null) t[k] = extra[k];
+      targets.push(t); src[t.label] = n;
+    }
+    if (extra.person_policy === "follow") base.person_policy = "follow";
+  }
+  base.targets = targets; base._src = src;
+  return base;
+}
+
+// mirror of protocol.json_diff (named lists diff by name)
+function jsonDiff(a, b, path = "") {
+  const named = (l) => Array.isArray(l) && l.every((x) => isObj(x) && typeof x.name === "string") &&
+    new Set(l.map((x) => x.name)).size === l.length;
+  if (isObj(a) && isObj(b)) {
+    const out = [];
+    for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
+      const p = path ? `${path}.${k}` : k;
+      if (!(k in a)) out.push({ path: p, op: "add", new: b[k] });
+      else if (!(k in b)) out.push({ path: p, op: "remove", old: a[k] });
+      else out.push(...jsonDiff(a[k], b[k], p));
+    }
+    return out;
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (named(a) && named(b)) return jsonDiff(Object.fromEntries(a.map((x) => [x.name, x])), Object.fromEntries(b.map((x) => [x.name, x])), path);
+    if (a.length === b.length && [...a, ...b].every((x) => typeof x === "object" && x !== null)) {
+      const out = []; a.forEach((x, i) => out.push(...jsonDiff(x, b[i], `${path}[${i}]`))); return out;
+    }
+  }
+  if (JSON.stringify(a) === JSON.stringify(b)) return [];
+  return [{ path, op: "change", old: a, new: b }];
+}
+
+// "Monday, Tuesday 09:00–12:00: silent surveillance"
+function windowText(lang, w) {
+  const days = (w.days || []).filter((d) => DAYS.includes(d));
+  let when;
+  if (days.length === 7 || (!days.length && !(w.dates || []).length)) when = tr(lang, "every_day");
+  else if (days.length) when = days.map((d) => tr(lang, `day_${d}`)).join(", ");
+  else when = "";
+  if ((w.dates || []).length) when = `${when ? `${when}, ` : ""}${tr(lang, "cal_on_dates", { d: w.dates.join(", ") })}`;
+  const wraps = w.from && w.to && w.to <= w.from && w.to !== "24:00";
+  const mode = tr(lang, `mode_${w.mode}`);
+  return `${when} ${w.from || "?"}–${w.to || "?"}${wraps ? ` ${tr(lang, "cal_next_day")}` : ""}: ${lang === "es" ? mode.toLowerCase() : mode}`;
+}
+function windowErrors(w) {
+  const errs = []; const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!w.from || !w.to) errs.push(["cal_err_need"]);
+  else if (!hhmm.test(w.from || "") || !(hhmm.test(w.to || "") || w.to === "24:00")) errs.push(["cal_err_time"]);
+  else if (w.from === w.to) errs.push(["cal_err_same"]);
+  for (const d of w.dates || []) if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) errs.push(["cal_err_date", d]);
+  return errs;
+}
+
+// "tracker.json.bak-20260101-120000-panel" -> {file, date, origin}
+function backupInfo(name) {
+  const m = /^(tracker|alerts)\.json\.bak-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})(?:-(.+))?$/.exec(name || "");
+  if (!m) return { file: null, date: null, origin: null };
+  return { file: m[1], date: new Date(+m[2], +m[3] - 1, +m[4], +m[5], +m[6], +m[7]), origin: m[8] || "" };
+}
+function fmtDate(lang, d) {
+  if (!(d instanceof Date) || Number.isNaN(d.getTime())) return "";
+  try {
+    return d.toLocaleString(lang === "es" ? "es-MX" : "en-US", { weekday: "short", day: "numeric", month: "short", year: "numeric",
+      hour: "2-digit", minute: "2-digit" });
+  } catch (e) { return d.toISOString(); }
+}
+const fmtTime = (lang, epoch) => (epoch ? new Date(epoch * 1000).toLocaleTimeString(lang === "es" ? "es-MX" : "en-US", { hour: "2-digit", minute: "2-digit" }) : "");
+
+// one human sentence per journal row
+function journalText(lang, it) {
+  const T = (k, v) => tr(lang, k, v);
+  const hit = it.hit || {};
+  const a = it.alert || hit.alert || "";
+  switch (it.event) {
+    case "alert_played": case "alert_notified": case "alert_clip": case "alert_silenced": case "alert_clip_scheduled":
+      // a failed export must never read as "exported"
+      return T(it.event === "alert_clip" && !((it.http === 200 || it.http === 202) && it.export_id) ? "ev_alert_clip_failed" : `ev_${it.event}`, { a }) + (hit.zone ? ` · ${T("zone").toLowerCase()} ${hit.zone}` : "") +
+        (hit.label ? ` · ${labelName(lang, hit.label)}${hit.score ? ` ${fmtScore(hit.score)}` : ""}` : "") +
+        (it.identity ? ` · ${it.identity}` : "");
+    case "alert_skipped": return T("ev_alert_skipped", { a, r: it.reason || "" });
+    case "config_write": return T("ev_config_write", { r: it.reason ? `(${it.reason})` : "" });
+    case "zone_hit": return T("ev_zone_hit", { z: it.zone || "", l: labelName(lang, it.label || ""), s: it.score ? fmtScore(it.score) : "" });
+    case "manual_ptz": return T("ev_manual_ptz", { a: it.action || "", r: it.ok ? T("ptz_ok") : `${T("ptz_refused")} ${it.reason || ""}` });
+    case "manual_hold_end": return T("ev_manual_hold_end", { r: it.reason || "" });
+    case "mode_set": return T("ev_mode_set", { m: T(`mode_${it.requested || it.mode}`) });
+    case "mode": return T("ev_mode", { m: T(`mode_${it.mode}`) });
+    case "pause_set": return T("ev_pause_set", { v: it.paused ? T("on") : T("off") });
+    case "wp_reached": return T("ev_wp_reached", { d: show(it.dest) });
+    case "executed": return T("ev_executed", { a: show(it.action) });
+    case "search_episode": return T("ev_search_episode", { o: show(it.outcome) });
+    case "patrol_interrupted": return T("ev_patrol_interrupted", { r: it.reason || "" });
+    case "alert": return T("ev_alert", { a: show(it.alert) });
+    case "decision": { const d = it.decision || {};
+      return T("ev_decision", { s: d.state ? tr(lang, `st_${d.state}`) : "", r: d.reason || d.action || "" }); }
+    default: {
+      const k = `ev_${it.event}`; const s = tr(lang, k);
+      return s === k ? String(it.event || "") : s;
+    }
+  }
+}
+
+// ---- paths of jsonDiff ("tracker.cameras.cam1.mode_windows[0].note"; named lists are addressed by `name`)
+function pathTokens(path) {
+  const out = [];
+  for (const part of String(path).split(".")) {
+    const m = /^(.*?)((?:\[\d+\])*)$/.exec(part);
+    if (m[1] !== "") out.push(m[1]);
+    for (const ix of (m[2].match(/\d+/g) || [])) out.push(Number(ix));
+  }
+  return out;
+}
+function childOf(o, k) {
+  if (o === undefined || o === null || typeof o !== "object") return undefined;
+  if (Array.isArray(o) && typeof k === "string") return o.find((x) => isObj(x) && x.name === k);
+  return o[k];
+}
+function getPath(o, path) { let x = o; for (const k of pathTokens(path)) { x = childOf(x, k); if (x === undefined) return undefined; } return x; }
+function setPath(o, path, v, remove = false) {
+  const ks = pathTokens(path); let x = o;
+  for (let i = 0; i < ks.length - 1; i++) {
+    let n = childOf(x, ks[i]);
+    if (n === undefined) { if (Array.isArray(x) && typeof ks[i] === "string") return false; n = typeof ks[i + 1] === "number" ? [] : {}; x[ks[i]] = n; }
+    x = n;
+  }
+  const k = ks[ks.length - 1];
+  if (Array.isArray(x) && typeof k === "string") {
+    const idx = x.findIndex((e) => isObj(e) && e.name === k);
+    if (remove) { if (idx >= 0) x.splice(idx, 1); } else if (idx >= 0) x[idx] = clone(v); else x.push(clone(v));
+    return true;
+  }
+  if (remove) { if (Array.isArray(x)) x.splice(k, 1); else delete x[k]; } else x[k] = clone(v);
+  return true;
+}
+// A draft made on an older config version, against the new one. With its base: re-apply only MY edits (ops of
+// base -> draft) that the new version does not already contain. Without a base (older panel): "applied" when the
+// new version only ADDS to the draft (somebody saved the same change, maybe with extras).
+function staleDraft(base, draft, cur) {
+  if (base) {
+    const ops = jsonDiff(base, draft); const work = clone(cur); let pending = 0;
+    for (const op of ops) {
+      const now = getPath(cur, op.path);
+      const done = op.op === "remove" ? now === undefined : JSON.stringify(now) === JSON.stringify(op.new);
+      if (done) continue;
+      pending += 1; setPath(work, op.path, op.new, op.op === "remove");
+    }
+    return { kind: pending ? "partial" : "applied", ops, pending, work };
+  }
+  const ops = jsonDiff(cur, draft);
+  if (!ops.length || jsonDiff(draft, cur).every((d) => d.op === "add")) return { kind: "applied", ops: [], pending: 0, work: clone(cur) };
+  return { kind: "legacy", ops, pending: ops.length, work: clone(draft) };
+}
+
+// tracker / hub messages in plain Spanish (English UI shows them as they are)
+const ERR_ES = [
+  [/config changed (?:elsewhere|meanwhile)/i, () => "la configuración cambió en otro lado: tu borrador es de una versión anterior"],
+  [/conflict/i, () => "la configuración cambió en otro lado mientras revisabas"],
+  [/preview this exact change/i, () => "primero pulsa «Revisar» con estos mismos cambios"],
+  [/mode_windows\[(\d+)\]: from and to are equal/i, (m) => `horario ${+m[1] + 1}: «Desde» y «Hasta» son iguales`],
+  [/mode_windows\[(\d+)\]: (from|to) must be HH:MM/i, (m) => `horario ${+m[1] + 1}: hora inválida (usa HH:MM)`],
+  [/mode_windows\[(\d+)\]: days must be/i, (m) => `horario ${+m[1] + 1}: días inválidos`],
+  [/zone (\S+): give both pan and tilt/i, (m) => `zona ${m[1]}: da pan y tilt juntos, o ninguno (toda la imagen)`],
+  [/zone (\S+): camera '?([^' ]+)'? has no calibration/i, (m) => `zona ${m[1]}: la cámara ${m[2]} no tiene calibración (elige «Toda la imagen» o calibra la cámara)`],
+  [/zone (\S+): unknown camera '?([^' ]+)'?/i, (m) => `zona ${m[1]}: cámara desconocida ${m[2]}`],
+  [/zone (\S+): unknown template '?([^' ]+)'?/i, (m) => `zona ${m[1]}: plantilla desconocida ${m[2]}`],
+  [/zone (\S+): unknown keys (.*)/i, (m) => `zona ${m[1]}: claves desconocidas ${m[2]}`],
+  [/zone (\S+): frigate_zones must be/i, (m) => `zona ${m[1]}: «zonas de Frigate» debe ser una lista de nombres`],
+  [/duplicate zone names/i, () => "hay dos zonas con el mismo nombre"],
+  [/did not answer|timed out|timeout/i, () => "el tracker no respondió a tiempo"],
+  [/writes disabled|read-only/i, () => "el servicio de configuración es de solo lectura (config_service.allow_write)"],
+];
+function humanErr(lang, msg) {
+  const s = show(msg);
+  if (lang !== "es") return s;
+  for (const [rx, f] of ERR_ES) { const m = rx.exec(s); if (m) return `${f(m)} (${s})`; }
+  return s;
+}
+const PTZ_ES = [
+  [/^at HOME$/i, () => "en HOME"], [/^moved (\d+) command/i, (m) => `se movió ${m[1]} paso(s)`], [/^moved$/i, () => "se movió"],
+  [/^stop sent; running '(\w+)' cancelled/i, () => "detenida; se canceló el movimiento en curso"], [/^stop sent/i, () => "detenida"],
+  [/hold ended/i, () => "vuelve al modo automático"], [/no manual hold active/i, () => "no había control manual activo"],
+  [/replaced by a newer (?:manual )?command/i, () => "reemplazada por tu orden nueva"],
+  [/mode privacy: privacy wins/i, () => "se activó el modo privacidad: gana la privacidad"],
+  [/mode privacy/i, () => "la cámara está en modo privacidad"], [/camera paused/i, () => "la cámara está en pausa"],
+  [/mode dry_run/i, () => "modo prueba: no mueve el motor"], [/mode off/i, () => "modo apagado"],
+  [/already at target/i, () => "ya estaba en esa pose"], [/^at target/i, () => "en la pose pedida"],
+  [/as close as the geofence allows/i, () => "lo más cerca que permite la geocerca"],
+  [/forbidden/i, () => "cae en una zona prohibida"], [/refused by the geofence|geofence/i, () => "fuera de la geocerca (zona permitida)"],
+  [/unknown waypoint/i, () => "punto de patrulla desconocido"], [/camera busy/i, () => "la cámara estaba ocupada con un movimiento automático"],
+  [/pose unknown/i, () => "no se conoce la pose de la cámara"], [/motor error/i, () => "error del motor"],
+  [/no answer|did not answer|timeout/i, () => "el tracker no respondió"],
+];
+function ptzReason(lang, r) {
+  let s = show(r);
+  if (lang !== "es" || !s) return s;
+  let pre = "";
+  const hm = /^HOME not reached: (.*)$/i.exec(s); if (hm) { pre = "no llegó a HOME: "; s = hm[1]; }
+  const clamp = /clamped/i.test(s) && !/forbidden|refused/i.test(s) ? "; limitado por la geocerca" : "";
+  for (const [rx, f] of PTZ_ES) { const m = rx.exec(s); if (m) return `${pre}${f(m)}${clamp}`; }
+  return pre + s;
+}
+const ZONE_NAME_RX = /^[A-Za-z0-9_-]+$/;
+const TIME_RANGE_RX = /^([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-4]):[0-5]\d$/;
+function rangeErr(v) {
+  if (v === undefined || v === null) return null;
+  if (!Array.isArray(v) || v.length !== 2 || v.some((x) => typeof x !== "number" || Number.isNaN(x)) || v[0] > v[1]) return "e_range";
+  return null;
+}
+
+// ==================================================================================================== alert history
+// The "History" tab: one card per INCIDENT (Frigate object + alert), built from the alert journal rows
+// (alert_played / alert_silenced / alert_skipped / alert_notified / alert_clip_scheduled / alert_clip). Pure functions
+// (no DOM) so the Node tests exercise them directly. Design reference: docs/alert-history.es.md.
+const H_MERGE_S = 900;                 // same object + same alert within 15 min = one incident ("Sonó 3 veces")
+const H_TEST_MERGE_S = 60;             // rows without a Frigate object (manual tests) merge within 1 min
+// identity wording, calibrated on a real journal: named identities scored 0.90-1.00 (median 0.93), anonymous
+// candidates 0.85-0.89 (Frigate never sub-labels below its recognition_threshold, here 0.85), so bands under 0.85
+// never occur. Known: >= 0.95 "muy alta", >= 0.90 "alta", below (a zone with a lower welcome_named_min) "media";
+// a candidate is never presented as known: "sin confirmar". One place to tune.
+const H_CONF_VERY_HIGH = 0.95, H_CONF_HIGH = 0.90;
+const H_PAGE_ROWS = 150, H_POLL_ROWS = 100, H_MIN_RESULTS = 10, H_AUTO_PAGES = 5;
+const H_EVENTS = new Set(["alert_played", "alert_silenced", "alert_skipped", "alert_notified", "alert_clip_scheduled", "alert_clip"]);
+const H_TRIGGERS = new Set(["alert_played", "alert_silenced", "alert_skipped"]);
+const H_SIGN_MARGIN_MS = 30000;        // re-sign a media link this long before it expires
+
+const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+function hRowTs(r) { const h = r.hit || {}; return num(r.ts) !== null ? r.ts : num(h.ts) !== null ? h.ts : num(r.end); }
+function hEventTs(r) { const h = r.hit || {}; return num(h.ts) !== null ? h.ts : hRowTs(r); }
+function hRowId(r) {
+  const h = r.hit || {};
+  return [r.event, r.ts !== undefined ? r.ts : "", h.obj_id || "", r.export_id || "", r.message_id || "", r.alert || "", r.start || ""].join("|");
+}
+function humanName(s) { s = String(s || "").replace(/[_-]+/g, " ").trim(); return s ? s[0].toUpperCase() + s.slice(1) : ""; }
+const capName = (s) => { s = String(s || "").trim(); return s ? s[0].toUpperCase() + s.slice(1) : ""; };
+
+// the alert's effective notify / clip (alert_defaults merged one level deep, like the alert player does)
+function alertInfo(alertsDoc, name) {
+  const a = (alertsDoc && alertsDoc.alerts && alertsDoc.alerts[name]) || null;
+  const d = (alertsDoc && alertsDoc.alert_defaults) || {};
+  if (!a) return { known: false, clip: isObj(d.clip) ? d.clip : null, notify: isObj(d.notify) ? d.notify : null, title: "" };
+  const merge = (k) => (a[k] === null || a[k] === false ? null : isObj(a[k]) || isObj(d[k]) ? { ...(isObj(d[k]) ? d[k] : {}), ...(isObj(a[k]) ? a[k] : {}) } : null);
+  const notify = merge("notify");
+  return { known: true, clip: merge("clip"), notify, title: (notify && notify.title) || "" };
+}
+function clipWaitS(clip) {
+  const c = clip || {};
+  const f = (k, dflt) => (num(Number(c[k])) !== null && c[k] !== undefined && c[k] !== null ? Number(c[k]) : dflt);
+  return f("delay_s", 60) + f("post_s", 10) + f("retries", 3) * (f("retry_s", 30) + 20);
+}
+
+// rows (any order, may repeat) -> incidents (oldest first; callers sort)
+function groupIncidents(rows) {
+  const seen = new Set(); const list = [];
+  for (const r of rows || []) {
+    if (!r || !H_EVENTS.has(r.event)) continue;
+    const id = hRowId(r); if (seen.has(id)) continue; seen.add(id);
+    const t = hEventTs(r); if (t === null) continue;
+    list.push({ r, t });
+  }
+  list.sort((a, b) => a.t - b.t);
+  const open = new Map(); const out = []; const count = new Map();
+  for (const { r, t } of list) {
+    const h = r.hit || {}; const oid = h.obj_id || ""; const alert = r.alert || h.alert || "";
+    const cam = h.camera || r.camera || "";
+    const base = oid ? `${oid}|${alert}` : `t|${alert}|${cam}`;
+    let inc = open.get(base);
+    const gap = oid ? H_MERGE_S : H_TEST_MERGE_S;
+    if (inc && H_TRIGGERS.has(r.event) && t - inc.last > gap) inc = null;
+    if (inc && !oid && !H_TRIGGERS.has(r.event) && t - inc.last > H_MERGE_S) inc = null;
+    if (!inc) {
+      const n = (count.get(base) || 0) + 1; count.set(base, n);
+      inc = { key: n > 1 ? `${base}#${n}` : base, obj_id: oid, alert, camera: cam, first: t, last: t, rows: [] };
+      open.set(base, inc); out.push(inc);
+    }
+    inc.rows.push(r); inc.last = Math.max(inc.last, t);
+    if (!inc.camera && cam) inc.camera = cam;
+  }
+  return out;
+}
+
+function identityOf(rows, label) {
+  let known = null, cand = null, later = null;
+  for (const r of rows) {
+    const h = r.hit || {};
+    if (h.identity && !known) known = { name: String(h.identity), score: num(h.identity_score) };
+    else if (h.candidate && !cand) cand = { name: String(h.candidate), score: num(h.identity_score) };
+    if (r.event === "alert_notified" && typeof r.identity === "string" && r.identity && !later) later = r.identity;
+  }
+  if (known) return { kind: "known", ...known };
+  if (cand) return { kind: "candidate", ...cand };
+  if (label && label !== "person") return { kind: "na" };
+  if (later) { const nm = later.replace(/\?.*$/, "").trim(); if (nm) return { kind: "later", name: nm, score: null }; }
+  return { kind: "unknown" };
+}
+function confWord(score) {
+  if (score === null || score === undefined) return "";
+  return score >= H_CONF_VERY_HIGH ? "very_high" : score >= H_CONF_HIGH ? "high" : "medium";
+}
+
+// clip of an incident: none | pending | checking | processing | ready | failed | lost | expired
+function clipState(rows, ctx) {
+  const now = ctx.now; const info = ctx.info || {};
+  const sounded = rows.some((r) => r.event === "alert_played" || r.event === "alert_silenced");
+  const clips = rows.filter((r) => r.event === "alert_clip");
+  const sched = rows.filter((r) => r.event === "alert_clip_scheduled");
+  const ok = clips.filter((c) => (c.http === 200 || c.http === 202) && c.export_id);
+  if (ok.length) {
+    const c = ok[ok.length - 1]; const st = (ctx.exportStates || {})[c.export_id];
+    const dur = num(c.end) !== null && num(c.start) !== null ? Math.round(c.end - c.start) : null;
+    const state = st === "ready" ? "ready" : st === "processing" ? "processing" : st === "expired" ? "expired" : "checking";
+    return { state, export_id: c.export_id, dur, start: c.start, end: c.end };
+  }
+  if (clips.length) {
+    const c = clips[clips.length - 1];
+    return { state: "failed", reason: /no recordings/i.test(String(c.message || "")) ? "norec" : "error" };
+  }
+  if (!sounded && !sched.length) return { state: "none", why: rows.some((r) => r.event === "alert_skipped") ? "skipped" : "noclip" };
+  if (!sched.length && !info.clip) return { state: "none", why: "noclip" };
+  const t0 = Math.min(...rows.map((r) => hEventTs(r)).filter((x) => x !== null));
+  const due = sched.length ? Math.max(...sched.map((s) => num(s.due) || (hRowTs(s) || t0) + clipWaitS(info.clip))) : t0 + 2 * clipWaitS(info.clip);
+  return now <= due + 60 ? { state: "pending", due } : { state: "lost" };
+}
+
+function deriveIncident(inc, ctx) {
+  const rows = inc.rows; const trig = rows.find((r) => H_TRIGGERS.has(r.event)) || rows[0];
+  const h = trig.hit || rows.map((r) => r.hit).find(Boolean) || {};
+  const info = alertInfo(ctx.alerts, inc.alert);
+  const label = h.label || "";
+  const sound = { played: 0, silenced: 0, skipped: 0, speakers: [] };
+  for (const r of rows) {
+    if (r.event === "alert_played") { sound.played++; for (const x of r.results || []) if (x && x.camera && !sound.speakers.includes(x.camera)) sound.speakers.push(x.camera); }
+    if (r.event === "alert_silenced") sound.silenced++;
+    if (r.event === "alert_skipped") sound.skipped++;
+  }
+  const sounded = sound.played + sound.silenced > 0;
+  const nrows = rows.filter((r) => r.event === "alert_notified");
+  let notify = "none";
+  if (nrows.length) notify = nrows.some((n) => n.http === 200 || n.http === 201) ? "sent" : "failed";
+  else if (sounded && info.notify && ctx.now - inc.first < 180) notify = "pending";
+  const detected = inc.obj_id && num(parseFloat(inc.obj_id)) !== null && parseFloat(inc.obj_id) > 1e9 ? parseFloat(inc.obj_id) : null;
+  return { key: inc.key, obj_id: inc.obj_id, alert: inc.alert, camera: inc.camera || h.camera || "", zone: h.zone || "", label,
+    score: num(h.score), ts: inc.first, last: inc.last, detected, test: !inc.obj_id || !!h.test, rows,
+    identity: identityOf(rows, label), sound, sounded, notify, clip: clipState(rows, { ...ctx, info }), info };
+}
+
+function buildIncidents(rows, ctx) {
+  const list = groupIncidents(rows).map((i) => deriveIncident(i, ctx));
+  const byObj = new Map();
+  for (const i of list) if (i.obj_id) byObj.set(i.obj_id, [...(byObj.get(i.obj_id) || []), i.key]);
+  for (const i of list) i.also = i.obj_id ? byObj.get(i.obj_id).filter((k) => k !== i.key) : [];
+  return list.sort((a, b) => b.ts - a.ts || String(a.obj_id).localeCompare(String(b.obj_id)));
+}
+
+const hIsUnknown = (i) => i.label === "person" && i.identity.kind !== "known";
+function filterIncidents(list, f) {
+  f = f || {};
+  return list.filter((i) => (!f.camera || i.camera === f.camera) && (!f.alert || i.alert === f.alert)
+    && (!f.person || (f.person === "__unknown" ? hIsUnknown(i) : i.identity.kind === "known" && i.identity.name === f.person))
+    && (!f.unknownOnly || hIsUnknown(i)) && (f.showSkipped || i.sounded)
+    && (f.from === null || f.from === undefined || i.ts >= f.from) && (f.to === null || f.to === undefined || i.ts < f.to));
+}
+// range preset -> {from, to} epoch seconds (local days)
+function hRange(f, nowMs) {
+  const d0 = new Date(nowMs); d0.setHours(0, 0, 0, 0); const mid = d0.getTime() / 1000;
+  switch (f.range) {
+    case "today": return { from: mid, to: null };
+    case "yesterday": { const y = new Date(d0); y.setDate(y.getDate() - 1); return { from: y.getTime() / 1000, to: mid }; }
+    case "30d": return { from: nowMs / 1000 - 30 * 86400, to: null };
+    case "custom": {
+      const p = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? new Date(+m[1], +m[2] - 1, +m[3]).getTime() / 1000 : null; };
+      const a = p(f.dateFrom), b = p(f.dateTo);
+      return { from: a !== null ? a : nowMs / 1000 - 7 * 86400, to: b !== null ? b + 86400 : null };
+    }
+    default: return { from: nowMs / 1000 - 7 * 86400, to: null };
+  }
+}
+function hClientFilterCount(f) {
+  return ["camera", "alert", "person"].filter((k) => f[k]).length + (f.unknownOnly ? 1 : 0) + (f.showSkipped ? 1 : 0);
+}
+function hTime(lang, epoch) {
+  return new Date(epoch * 1000).toLocaleTimeString(lang === "es" ? "es-MX" : "en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+}
+function hDayLabel(lang, epoch, nowMs) {
+  const d = new Date(epoch * 1000); const t = new Date(nowMs); t.setHours(0, 0, 0, 0);
+  const dd = new Date(d); dd.setHours(0, 0, 0, 0);
+  const days = Math.round((t - dd) / 86400000);
+  if (days === 0) return tr(lang, "h_today");
+  if (days === 1) return tr(lang, "h_yesterday");
+  return d.toLocaleDateString(lang === "es" ? "es-MX" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+}
+function hWhen(lang, epoch, nowMs) {
+  const age = nowMs / 1000 - epoch;
+  const rel = age < 60 ? tr(lang, "h_just_now") : age < 3600 ? tr(lang, "h_min_ago", { n: Math.floor(age / 60) }) : "";
+  const abs = `${hDayLabel(lang, epoch, nowMs)} ${hTime(lang, epoch)}`;
+  return rel ? `${abs} · ${rel}` : abs;
+}
+function hAbs(lang, epoch) {
+  try {
+    return new Date(epoch * 1000).toLocaleString(lang === "es" ? "es-MX" : "en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+  } catch (e) { return new Date(epoch * 1000).toISOString(); }
+}
+const pct = (s) => `${Math.round(s * 100)} %`;
+
+class PtzTrackerPanel extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: "open" });
+    this.tab = "overview";
+    this.ov = null; this.cur = null; this.work = null; this.unavailable = null; this.frigate = null;
+    this.preview = null; this.msg = ""; this.err = ""; this.sel = {}; this.forms = {}; this.journal = null;
+    this.reason = ""; this.fieldErr = {}; this.filter = {}; this.onlyOwn = {};
+    this.phase = null; this.stale = null; this.srvErr = {}; this.toast = ""; this.wz = null; this.ptzRun = null;
+    this.advOpen = {}; this.snapTs = 0;
+  }
+
+  set hass(h) {
+    this._hass = h;
+    const l = langOf(h);
+    if (!this._booted) { this._booted = true; this.lang = l; this.boot(); } else if (l !== this.lang && !this._langForced) { this.lang = l; this.render(); }
+  }
+  get hass() { return this._hass; }
+  set panel(p) { this._panel = p; }
+  set narrow(n) { this._narrow = n; }
+  t(k, v) { return tr(this.lang || "es", k, v); }
+  L(l) { return labelName(this.lang, l); }
+
+  // every websocket call has a visible timeout (default 30 s): a silent hang is what makes a button look broken
+  ws(type, extra = {}, timeoutMs = 30000) {
+    const entry = this._panel && this._panel.config && this._panel.config.entry_id;
+    const p = this._hass.callWS({ type: `ptz_tracker/${type}`, ...(entry ? { entry_id: entry } : {}), ...extra });
+    if (!timeoutMs) return p;
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => { const e = new Error(this.t("ws_timeout", { s: Math.round(timeoutMs / 1000) })); e.timeout = true; reject(e); }, timeoutMs);
+      p.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
+    });
+  }
+
+  async boot() {
+    this.shadowRoot.addEventListener("click", (e) => this.onClick(e));
+    this.shadowRoot.addEventListener("change", (e) => this.onChange(e));
+    this.shadowRoot.addEventListener("input", (e) => this.onInput(e));
+    this.shadowRoot.addEventListener("toggle", (e) => { const k = e.target && e.target.dataset && e.target.dataset.adv; if (k) this.advOpen[k] = e.target.open;
+      if (e.target && e.target.dataset && e.target.dataset.hfopen && this.h) this.h.fOpen = e.target.open; }, true);
+    this.shadowRoot.addEventListener("error", (e) => this.onMediaError(e), true);   // media errors do not bubble: capture
+    this.shadowRoot.addEventListener("loadedmetadata", (e) => this.onVideoMeta(e), true);
+    this.shadowRoot.addEventListener("keydown", (e) => { if (e.key === "Escape" && this.tab === "history" && this.h && this.h.sel) this.hClose(false); });
+    this.shadowRoot.addEventListener("pointerdown", (e) => this.onDraw(e, "down"));
+    this.shadowRoot.addEventListener("pointermove", (e) => this.onDraw(e, "move"));
+    this.shadowRoot.addEventListener("pointerup", (e) => this.onDraw(e, "up"));
+    if (typeof window !== "undefined" && window.addEventListener) {
+      this._bu = (e) => { if (this.dirty) { e.preventDefault(); e.returnValue = ""; } };
+      window.addEventListener("beforeunload", this._bu);
+      // the phone's back button closes the alert detail instead of leaving the panel
+      this._pop = () => { if (this._hIgnorePop) { this._hIgnorePop = false; return; } if (this.h && this.h.sel && this.h.pushed) { this.h.pushed = false; this.hClose(true); } };
+      window.addEventListener("popstate", this._pop);
+    }
+    await this.refresh();
+    this.loadFrigate();
+    this._timer = setInterval(() => { this.refreshOverview(); if (this.tab === "history") this.hPoll(); }, 10000);
+  }
+
+  disconnectedCallback() {
+    clearInterval(this._timer); this.saveDraft();
+    if (this.h) this.hStopVideo();
+    if (this._hio) { this._hio.disconnect(); this._hio = null; }
+    if (this._bu && typeof window !== "undefined") window.removeEventListener("beforeunload", this._bu);
+    if (this._pop && typeof window !== "undefined") window.removeEventListener("popstate", this._pop);
+  }
+
+  async loadFrigate() {
+    try { this.frigate = await this.ws("frigate_labels"); } catch (e) { this.frigate = { available: false }; }
+    if (this.tab === "protocols") this.render();
+  }
+
+  // working copy survives leaving the panel (HA navigation) in sessionStorage, keyed by entry + config rev
+  draftKey() { return `ptz_tracker_draft_${(this._panel && this._panel.config && this._panel.config.entry_id) || "x"}`; }
+  saveDraft() {
+    try {
+      const s = globalThis.sessionStorage; if (!s || !this.cur) return;
+      if (this.dirty) s.setItem(this.draftKey(), JSON.stringify({ rev: this.cur.rev, work: this.work, base: { tracker: this.cur.tracker, alerts: this.cur.alerts } }));
+      else s.removeItem(this.draftKey());
+    } catch (e) { /* storage full or blocked: drafts are best effort */ }
+  }
+  takeDraft() {
+    try {
+      const s = globalThis.sessionStorage; if (!s) return null;
+      const d = JSON.parse(s.getItem(this.draftKey()) || "null"); s.removeItem(this.draftKey());
+      return d && d.work ? d : null;
+    } catch (e) { return null; }
+  }
+
+  async refreshOverview(quiet = false) {
+    try { this.ov = await this.ws("overview", {}, 15000); } catch (e) { if (!quiet) this.err = e.message || String(e); }
+    if (this.ov && this.cur && this.ov.rev && this.ov.rev !== this.cur.rev && !this.phase) await this.onRevChange();
+    if (quiet) return;
+    if (this.tab === "overview") this.render();
+    else if (this.tab === "camera") this.renderPtz();
+  }
+
+  // The config changed elsewhere (another browser, the config service, a restore): without unsaved changes just
+  // load it; with a draft, keep the draft aside and let the user choose (never a silent overwrite either way).
+  async onRevChange() {
+    if (this._revBusy) return;
+    this._revBusy = true;
+    try {
+      const old = this.cur; const dirty = this.dirty; const work = this.work;
+      const r = await this.ws("config");
+      if (!r || !r.ok || !r.current || r.current.rev === old.rev) return;
+      this.cur = r.current;
+      if (!dirty) {
+        this.work = { tracker: clone(this.cur.tracker), alerts: clone(this.cur.alerts) }; this.preview = null;
+        this.msg = this.t("auto_reloaded"); this.render(); if (["camera", "zones", "alerts"].includes(this.tab)) this.loadForm();
+        return;
+      }
+      this.setStale({ tracker: old.tracker, alerts: old.alerts }, work, old.rev);
+    } catch (e) { /* next poll retries */ } finally { this._revBusy = false; }
+  }
+  setStale(base, draft, draftRev) {
+    const st = staleDraft(base, draft, { tracker: this.cur.tracker, alerts: this.cur.alerts });
+    this.stale = { ...st, draftRev, draft };
+    this.work = { tracker: clone(this.cur.tracker), alerts: clone(this.cur.alerts) };
+    this.preview = null; this.saveDraft(); this.render();
+  }
+  resolveStale(how) {
+    const s = this.stale; if (!s) return;
+    this.stale = null;
+    if (how === "rebase") this.work = clone(s.work);
+    else if (how === "keep") this.work = clone(s.draft);
+    else this.work = { tracker: clone(this.cur.tracker), alerts: clone(this.cur.alerts) };
+    this.changed(); if (["camera", "zones", "alerts"].includes(this.tab)) this.loadForm();
+  }
+
+  async refresh(keepWork = false) {
+    this.phase = "loading";
+    try { await this.refreshOverview(true); } finally { this.phase = null; }
+    try {
+      const r = await this.ws("config");
+      if (r.ok) {
+        this.cur = r.current; this.unavailable = null;
+        if (!keepWork || !this.work) {
+          this.work = { tracker: clone(r.current.tracker), alerts: clone(r.current.alerts) };
+          const d = this._draftChecked ? null : this.takeDraft(); this._draftChecked = true;
+          if (d && d.rev !== r.current.rev) this.setStale(d.base || null, d.work, d.rev);
+          else if (d && (JSON.stringify(d.work.tracker) !== JSON.stringify(this.work.tracker) || JSON.stringify(d.work.alerts) !== JSON.stringify(this.work.alerts))) {
+            this.work = d.work; this.msg = this.t("draft_restored");
+          }
+        }
+      } else { this.unavailable = (r.errors || []).join("; ") || "config service unavailable"; }
+    } catch (e) { this.unavailable = e.message || String(e); }
+    this.render();
+  }
+
+  // ------------------------------------------------------------------ working copy helpers
+  get dirty() {
+    if (!this.cur || !this.work) return false;
+    return JSON.stringify(this.work.tracker) !== JSON.stringify(this.cur.tracker) ||
+      JSON.stringify(this.work.alerts) !== JSON.stringify(this.cur.alerts);
+  }
+  localChanges() {
+    if (!this.cur || !this.work) return [];
+    return [...jsonDiff(this.cur.tracker || {}, this.work.tracker || {}).map((d) => ({ ...d, path: `tracker.${d.path}` })),
+      ...jsonDiff(this.cur.alerts || {}, this.work.alerts || {}).map((d) => ({ ...d, path: `alerts.${d.path}` }))];
+  }
+  cameras() { return ((this.work && this.work.tracker && this.work.tracker.cameras) || []).map((c) => c.name); }
+  camObj(name) { return (this.work.tracker.cameras || []).find((c) => c.name === name); }
+  za() { const t = this.work.tracker; t.zone_alerts = t.zone_alerts || {}; return t.zone_alerts; }
+  target(ctx) {
+    const [kind, ...rest] = ctx.split(":"); const name = rest.join(":");
+    const t = this.work.tracker, a = this.work.alerts;
+    switch (kind) {
+      case "camera": return this.camObj(name);
+      case "defaults": t.defaults = t.defaults || {}; return t.defaults;
+      case "zone": return (this.za().zones || []).find((z) => z.name === name);
+      case "template": { const za = this.za(); za.templates = za.templates || {}; za.templates[name] = za.templates[name] || {}; return za.templates[name]; }
+      case "zdefaults": { const za = this.za(); za.defaults = za.defaults || {}; return za.defaults; }
+      case "alert": a.alerts = a.alerts || {}; return a.alerts[name];
+      case "adefaults": a.alert_defaults = a.alert_defaults || {}; return a.alert_defaults;
+      case "atop": return a;
+      case "zcal": { const za = this.za(); return { set calibration(v) { za.calibration = v; }, get calibration() { return za.calibration; } }; }
+      case "speakers": a.speakers = a.speakers || {}; return a.speakers;
+      default: return null;
+    }
+  }
+  changed() { this.preview = null; this.forms = {}; this.saveDraft(); this.render(); }
+  schema(sec) { return ((this.cur && this.cur.schema) || {})[sec] || {}; }
+
+  // ------------------------------------------------------------------ targets (protocols + overrides), deterministic
+  camBase(cam) {
+    const c = this.camObj(cam) || {}; const d = (this.work.tracker.defaults) || {};
+    const catalog = catalogOf(this.cur);
+    const names = profileNames(c.profile !== undefined ? c.profile : d.profile);
+    const comp = composeProfiles(names, catalog);
+    const own = c.targets !== undefined ? "camera" : d.targets !== undefined ? "defaults" : null;
+    const raw = c.targets !== undefined ? c.targets : d.targets !== undefined ? d.targets : comp.targets || [];
+    const targets = raw.map((t) => (typeof t === "string" ? { label: t } : { ...t }));
+    const pick = (k) => { for (const o of [c, d, comp]) if (o && o[k] !== undefined && o[k] !== null) return o[k];
+      const s = this.schema("camera")[k]; return s ? s.default : null; };
+    return { names, comp, targets, own, src: comp._src || {}, minScore: pick("min_score"), minArea: pick("min_area"),
+      catalog, allowPerson: !!c.allow_person_tracking };
+  }
+  targetRows(cam) {
+    const c = this.camObj(cam) || {}; const ov = c.target_overrides || {}; const b = this.camBase(cam);
+    const rows = b.targets.map((t) => {
+      const has = Object.prototype.hasOwnProperty.call(ov, t.label); const o = has ? ov[t.label] : undefined;
+      const follow = o !== null;
+      const eff = { ...t, ...(isObj(o) ? o : {}) };
+      return { label: t.label, base: t, ov: o, has, follow, orphan: false,
+        src: b.own ? null : b.src[t.label], ownList: !!b.own,
+        priority: eff.priority !== undefined && eff.priority !== null ? eff.priority : 0,
+        minScore: eff.min_score !== undefined && eff.min_score !== null ? eff.min_score : b.minScore,
+        inhScore: t.min_score !== undefined && t.min_score !== null ? t.min_score : b.minScore,
+        inhArea: t.min_area !== undefined && t.min_area !== null ? t.min_area : b.minArea };
+    });
+    for (const l of Object.keys(ov)) if (!b.targets.some((t) => t.label === l)) rows.push({ label: l, ov: ov[l], has: true, follow: ov[l] !== null, orphan: true });
+    return { rows, base: b };
+  }
+  // "This camera follows: dog (priority 0, score ≥ 0.40), person (priority 5, score ≥ 0.55)"
+  summary(cam) {
+    const useEff = !this.dirty && this.cur && isObj(this.cur.effective) && isObj(this.cur.effective[cam]) && Array.isArray(this.cur.effective[cam].targets);
+    const { rows, base } = this.targetRows(cam);
+    let on;
+    if (useEff) on = this.cur.effective[cam].targets.map((t) => ({ label: t.label, priority: t.priority || 0,
+      minScore: t.min_score !== null && t.min_score !== undefined ? t.min_score : base.minScore }));
+    else on = rows.filter((r) => !r.orphan && r.follow);
+    const off = rows.filter((r) => !r.orphan && !r.follow).map((r) => this.L(r.label));
+    const list = on.map((r) => this.t("tgt_item", { label: this.L(r.label), p: r.priority, s: fmtScore(r.minScore) })).join(", ");
+    return { text: on.length ? this.t("summary_follows", { list }) : this.t("summary_nothing"),
+      off: off.length ? this.t("summary_not", { list: off.join(", ") }) : "", source: this.t(this.dirty ? "summary_draft" : "summary_saved") };
+  }
+  frigateLabels(cam) {
+    const f = this.frigate; if (!f || !f.available || !isObj(f.cameras) || !Array.isArray(f.cameras[cam])) return null;
+    return f.cameras[cam];
+  }
+  setOverride(cam, label, fn) {
+    const c = this.camObj(cam); c.target_overrides = c.target_overrides || {};
+    fn(c.target_overrides);
+    const o = c.target_overrides[label];
+    if (isObj(o) && !Object.keys(o).length) delete c.target_overrides[label];
+    if (!Object.keys(c.target_overrides).length) delete c.target_overrides;
+  }
+  addTarget(cam, label) {
+    label = (label || "").trim(); if (!label) return;
+    const { rows, base } = this.targetRows(cam);
+    if (rows.some((r) => r.label === label)) { this.msg = this.t("add_already", { l: this.L(label) }); this.render(); return; }
+    const prov = Object.entries(base.catalog).find(([, p]) => (profileBody(p).targets || []).some((t) => (typeof t === "string" ? t : t.label) === label));
+    const c = this.camObj(cam);
+    if (prov && !base.own) {
+      const p = prov[0];
+      const q = this.t("add_enable_protocol", { l: this.L(label), p }) + (label === "person" && !c.allow_person_tracking ? this.t("add_enable_people") : "");
+      if (!confirm(q)) return;
+      const names = base.names.includes(p) ? base.names : [...base.names, p];
+      c.profile = names.length === 1 ? names[0] : names;
+      this.changed(); this.msg = this.t("added_protocol", { p, l: this.L(label) }); this.render(); return;
+    }
+    if (!confirm(this.t("add_unknown", { l: label }))) return;
+    c.targets = [...base.targets.map((t) => clone(t)), { label, priority: 0 }];
+    this.changed(); this.msg = this.t("added_target", { l: this.L(label) }); this.render();
+  }
+
+  // ------------------------------------------------------------------ events
+  async onClick(e) {
+    const b = e.target.closest("[data-a]"); if (!b) return;
+    const a = b.dataset.a, d = b.dataset;
+    this.err = ""; this.msg = "";
+    try {
+      if (a.startsWith("h-")) return await this.onHistClick(a, d);
+      if (a === "tab") { const was = this.tab; if (was === "history" && d.v !== "history" && this.h) { this.hStopVideo(); if (this.h.sel) this.hClose(false); } this.tab = d.v; if (this.dirty && was !== d.v) this.msg = this.t("kept_changes");
+        this.render(); if (["camera", "zones", "alerts"].includes(d.v)) this.loadForm(); return; }
+      if (a === "lang") { this.lang = this.lang === "es" ? "en" : "es"; this._langForced = true;
+        try { globalThis.localStorage && globalThis.localStorage.setItem("ptz_tracker_lang", this.lang); } catch (ex) { /* ignore */ }
+        this.render(); return; }
+      if (a === "reload") { if (this.dirty && !confirm(this.t("discard_confirm"))) return; await this.refresh(false); this.msg = this.t("reloaded"); this.render(); return; }
+      if (a === "discard") { if (!confirm(this.t("discard_confirm"))) return; this.work = { tracker: clone(this.cur.tracker), alerts: clone(this.cur.alerts) }; this.fieldErr = {}; this.changed(); return; }
+      if (a === "mode") { await this.ws("set_mode", { camera: d.cam, mode: this.q(`#mode-${d.cam}`).value }); this.msg = this.t("mode_sent", { cam: d.cam }); setTimeout(() => this.refreshOverview(), 1500); this.render(); return; }
+      if (a === "silent") { await this.ws("set_mode", { camera: d.cam, mode: d.on === "1" ? "silent" : "default" }); this.msg = this.t("mode_sent", { cam: d.cam }); setTimeout(() => this.refreshOverview(), 1500); this.render(); return; }
+      if (a === "pause") { await this.ws("pause", { camera: d.cam, paused: d.on === "1" }); this.msg = this.t("pause_sent", { cam: d.cam }); setTimeout(() => this.refreshOverview(), 1500); this.render(); return; }
+      if (a === "goto-cam") { this.sel.cam = d.cam; this.tab = "camera"; this.render(); this.loadForm(); return; }
+      if (a === "stale") { this.resolveStale(d.how); return; }
+      if (a === "toast-x") { this.toast = ""; this.render(); return; }
+      if (a === "zone-new") { this.wz = { step: 1, name: "", camera: this.sel.zcam || this.cameras()[0], labels: [], min_score: "", dwell_s: "", alert: "", schedule: "", area: "whole", errs: {} }; this.render(); return; }
+      if (a === "wz-cancel") { this.wz = null; this.render(); return; }
+      if (a === "wz-back") { this.wz.step = Math.max(1, this.wz.step - 1); this.wz.errs = {}; this.render(); return; }
+      if (a === "wz-next") { this.wzNext(); return; }
+      if (a === "wz-label") { const l = new Set(this.wz.labels); l.has(d.l) ? l.delete(d.l) : l.add(d.l); this.wz.labels = [...l]; this.render(); return; }
+      if (a === "zl-toggle") { const z = this.zoneObj(d.z); const cur = this.zoneResolved(z).labels || []; const l = new Set(cur); l.has(d.l) ? l.delete(d.l) : l.add(d.l); z.labels = [...l]; this.changed(); this.loadForm(); return; }
+      if (a === "zf-reset") { const z = this.zoneObj(d.z); delete z[d.k]; this.changed(); this.loadForm(); return; }
+      if (a === "area-mode") { const z = this.zoneObj(d.z);
+        if (d.v === "whole") { const v = this.zoneResolved(z); this.areaMemo = { pan: v.pan, tilt: v.tilt }; delete z.pan; delete z.tilt; }
+        else { const m = this.areaMemo || {}; const st = this.camState(z.camera) || {}; const p = st.pose || [50, 50];
+          z.pan = m.pan || [Math.round(p[0] - 3), Math.round(p[0] + 3)]; z.tilt = m.tilt || [Math.round(p[1] - 10), Math.round(p[1] + 10)]; delete z.frigate_zones; }
+        this.changed(); this.loadForm(); return; }
+      if (a === "area-goto") { const z = this.zoneObj(d.z); const v = this.zoneResolved(z); return this.doPtz(z.camera, "goto", { pose: [(v.pan[0] + v.pan[1]) / 2, (v.tilt[0] + v.tilt[1]) / 2] }); }
+      if (a === "snap-refresh") { this.snapTs = Date.now(); this.render(); return; }
+      if (a === "preview") return this.doPreview();
+      if (a === "save") return this.doSave();
+      if (a === "set") return this.setField(d.ctx, d.key, d.w, d.id);
+      if (a === "reset") { const o = this.target(d.ctx); if (o) delete o[d.key]; delete this.fieldErr[d.id]; this.changed(); this.loadForm(); return; }
+      if (a === "usepose") { const st = this.camState(d.cam); if (st && st.pose) { this.q(`#in-${d.id}`).value = st.pose.join(", "); } return; }
+      if (a === "win-add") { const c = this.camObj(d.cam); c.mode_windows = c.mode_windows || []; c.mode_windows.push({ mode: "silent", from: "09:00", to: "12:00", days: ["mon"] }); this.changed(); return; }
+      if (a === "win-del") { const c = this.camObj(d.cam); c.mode_windows.splice(Number(d.i), 1); if (!c.mode_windows.length) delete c.mode_windows; this.changed(); return; }
+      if (a === "win-day" || a === "win-days") {
+        const w = this.camObj(d.cam).mode_windows[Number(d.i)];
+        let set = new Set(w.days || []);
+        if (a === "win-day") { set.has(d.day) ? set.delete(d.day) : set.add(d.day); }
+        else set = new Set(d.set === "work" ? DAYS.slice(0, 5) : d.set === "weekend" ? DAYS.slice(5) : []);
+        w.days = DAYS.filter((x) => set.has(x)); if (!w.days.length) delete w.days; this.changed(); return;
+      }
+      if (a === "prof-up" || a === "prof-down") { this.moveProfile(d.cam, d.p, a === "prof-up" ? -1 : 1); return; }
+      if (a === "tov-follow") { this.setOverride(d.cam, d.l, (ov) => { if (d.v === "0") ov[d.l] = null; else if (ov[d.l] === null) delete ov[d.l]; }); this.changed(); return; }
+      if (a === "tov-del") { this.setOverride(d.cam, d.l, (ov) => { delete ov[d.l]; }); this.changed(); return; }
+      if (a === "tov-add") { const free = this.q("#tov-free").value.trim(); const pick = this.q("#tov-new").value; this.addTarget(d.cam, free || pick); return; }
+      if (a === "zone-del") { if (!confirm(this.t("zone_del_confirm", { n: d.n }))) return; const za = this.za(); za.zones = za.zones.filter((z) => z.name !== d.n); if (this.sel.zone === d.n) this.sel.zone = null; this.changed(); return; }
+      if (a === "zone-pick") { this.sel.zone = this.sel.zone === d.n && d.toggle ? null : d.n; this.wz = null; this.forms = {}; this.render(); this.loadForm(); return; }
+      if (a === "tpl-add") { const n = this.q("#tpl-new").value.trim(); if (!n) return; this.target(`template:${n}`); this.sel.tpl = n; this.changed(); return; }
+      if (a === "tpl-del") { if (!confirm(this.t("tpl_del_confirm", { n: d.n }))) return; delete this.za().templates[d.n]; this.sel.tpl = null; this.changed(); return; }
+      if (a === "alert-add") { const n = this.q("#alert-new").value.trim(); if (!n) return; const al = this.work.alerts; al.alerts = al.alerts || {}; al.alerts[n] = { speakers: [], steps: [] }; this.sel.alert = n; this.changed(); this.loadForm(); return; }
+      if (a === "alert-del") { if (!confirm(this.t("alert_del_confirm", { n: d.n }))) return; delete this.work.alerts.alerts[d.n]; this.sel.alert = null; this.changed(); return; }
+      if (a === "alert-pick") { this.sel.alert = d.n; this.forms = {}; this.render(); this.loadForm(); return; }
+      if (a === "raw-apply") return this.rawApply();
+      if (a === "restore") return this.doRestore(d.n);
+      if (a === "journal") return this.loadJournal();
+      if (a === "retry") { await this.refresh(true); return; }
+      if (a === "ptz") return this.doPtz(d.cam, d.act);
+      if (a === "noop") return;
+    } catch (ex) { this.err = ex.key ? this.t(ex.key, { v: ex.v }) : ex.message || String(ex); this.render(); }
+  }
+
+  onChange(e) {
+    const el = e.target, d = el.dataset || {};
+    if (d.hf) { this.onHistChange(el); return; }
+    if (el.id === "reason") { this.reason = el.value; return; }
+    if (d.c === "wz") { this.wz[d.k] = el.type === "radio" ? el.value : el.value; if (d.k === "camera" || d.k === "area") this.render(); return; }
+    if (d.c === "zf") { this.zoneField(d.z, d.k, d.t, el); return; }
+    if (d.filter) { this.filter[d.filter] = el.value; this.render(); return; }
+    if (d.own) { this.onlyOwn[d.own] = el.checked; this.render(); return; }
+    if (d.sel) { this.sel[d.sel] = el.value; this.forms = {}; this.render(); this.loadForm(); return; }
+    if (!d.c) return;
+    try {
+      if (d.c === "win") {
+        const c = this.camObj(d.cam), w = c.mode_windows[Number(d.i)];
+        if (d.f === "dates") { const l = el.value.split(",").map((x) => x.trim()).filter(Boolean); if (l.length) w.dates = l; else delete w.dates; }
+        else if (d.f === "note") { if (el.value) w.note = el.value; else delete w.note; }
+        else w[d.f] = el.value;
+        this.changed(); return;
+      }
+      if (d.c === "prof") {
+        const c = this.camObj(d.cam); let l = Array.isArray(c.profile) ? [...c.profile] : c.profile ? [c.profile] : [];
+        l = el.checked ? [...l, d.p] : l.filter((x) => x !== d.p);
+        if (!l.length) delete c.profile; else c.profile = l.length === 1 ? l[0] : l;
+        this.changed(); return;
+      }
+      if (d.c === "apt") { const c = this.camObj(d.cam); c.allow_person_tracking = el.checked; this.changed(); return; }
+      if (d.c === "tov") {
+        const id = `tov-${d.l}-${d.f}`; delete this.fieldErr[id];
+        let v;
+        try { v = d.f === "identity_required" ? el.checked : parseInput(TARGET_FIELDS[d.f], el.value); }
+        catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
+        if (d.f === "min_score" && v !== null && (v < 0 || v > 1)) { this.fieldErr[id] = "0–1"; this.render(); return; }
+        this.setOverride(d.cam, d.l, (ov) => {
+          const o = isObj(ov[d.l]) ? ov[d.l] : (ov[d.l] = {});
+          if (v === null || v === false || (Array.isArray(v) && !v.length)) delete o[d.f]; else o[d.f] = v;
+        });
+        this.changed(); return;
+      }
+      if (d.c === "snotify") { this.work.alerts.silent_notify = el.checked; this.changed(); return; }
+    } catch (ex) { this.err = ex.key ? this.t(ex.key, { v: ex.v }) : ex.message; this.render(); }
+  }
+
+  isNarrow() { return !!this._narrow || (typeof window !== "undefined" && window.innerWidth && window.innerWidth < 700); }
+  zoneObj(name) { return (this.za().zones || []).find((z) => z.name === name); }
+  // parse one essential zone field; empty = remove the zone's own value (back to the inherited one)
+  parseZoneValue(t, el) {
+    const s = (el.value || "").trim();
+    if (t === "bool") return el.checked;
+    if (s === "") return undefined;
+    if (t === "num") { const n = Number(s.replace(",", ".")); return Number.isNaN(n) ? s : n; }
+    if (t === "list") return s.split(",").map((x) => x.trim()).filter(Boolean);
+    if (t === "range") { const p = s.replace(/[[\]()]/g, "").split(/[,\s]+/).filter(Boolean).map((x) => Number(x)); return p; }
+    return s;
+  }
+  zoneField(zn, k, t, el) {
+    const z = this.zoneObj(zn); if (!z) return;
+    const v = this.parseZoneValue(t, el);
+    if (k === "name") { if (!v) return; z.name = v; this.sel.zone = v; this.changed(); this.loadForm(); return; }
+    if (v === undefined || (Array.isArray(v) && !v.length && t !== "range")) delete z[k]; else z[k] = v;
+    this.changed(); this.loadForm();
+  }
+  // live preview sentence while typing (no full re-render: the cursor stays where it is)
+  onInput(e) {
+    const el = e.target, d = el.dataset || {};
+    if (d.c !== "zf") return;
+    const z = this.zoneObj(d.z); const box = this.q("#zone-preview"); if (!z || !box) return;
+    const tmp = { ...z }; const v = this.parseZoneValue(d.t, el);
+    if (v === undefined) delete tmp[d.k]; else tmp[d.k] = v;
+    box.textContent = this.zoneSentence(tmp);
+  }
+  // draw a rectangle on the snapshot -> absolute pan/tilt with the calibration and the current pose
+  onDraw(e, phase) {
+    const pad = e.target && e.target.closest && e.target.closest("#area-draw");
+    if (!pad && phase !== "up") return;
+    if (!pad && phase === "up" && !this._draw) return;
+    const el = pad || this._draw.el; const r = el.getBoundingClientRect();
+    const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+    if (phase === "down") { this._draw = { el, x0: x, y0: y, x1: x, y1: y }; if (el.setPointerCapture && e.pointerId !== undefined) try { el.setPointerCapture(e.pointerId); } catch (ex) { /* ignore */ } e.preventDefault(); return; }
+    if (!this._draw) return;
+    this._draw.x1 = x; this._draw.y1 = y;
+    const rect = el.querySelector(".drawrect");
+    const [ax, bx] = [this._draw.x0, x].sort((p, q) => p - q), [ay, by] = [this._draw.y0, y].sort((p, q) => p - q);
+    if (rect) Object.assign(rect.style, { left: `${ax * 100}%`, top: `${ay * 100}%`, width: `${(bx - ax) * 100}%`, height: `${(by - ay) * 100}%`, display: "block" });
+    if (phase !== "up") return;
+    const dr = this._draw; this._draw = null;
+    if (Math.abs(dr.x1 - dr.x0) < 0.02 || Math.abs(dr.y1 - dr.y0) < 0.02) return;   // a click, not a drag
+    this.applyDrawn(el.dataset.z, dr);
+  }
+  applyDrawn(zn, dr) {
+    const z = this.zoneObj(zn); if (!z) return;
+    const g = this.areaGeom(z); if (!g.cal || !g.pose) return;
+    const pans = [g.panAt(dr.x0), g.panAt(dr.x1)].sort((p, q) => p - q), tilts = [g.tiltAt(dr.y0), g.tiltAt(dr.y1)].sort((p, q) => p - q);
+    const r1 = (v) => Math.round(v * 2) / 2;
+    z.pan = pans.map(r1); z.tilt = tilts.map(r1); delete z.frigate_zones;
+    this.changed(); this.loadForm();
+  }
+  areaGeom(z) {
+    const cal = (this.za().calibration || {})[z.camera]; const st = this.camState(z.camera) || {}; const pose = st.pose;
+    const g = { cal, pose, st };
+    if (cal && pose) {
+      const pu = Number(cal.pan_units_per_frame), tu = Number(cal.tilt_units_per_frame);
+      const ps = cal.pan_sign === undefined ? -1 : Number(cal.pan_sign), ts = cal.tilt_sign === undefined ? 1 : Number(cal.tilt_sign);
+      Object.assign(g, { pu, tu, ps, ts,
+        panAt: (x) => pose[0] + ps * (x - 0.5) * pu, tiltAt: (y) => pose[1] + ts * (0.5 - y) * tu,
+        xOf: (pan) => 0.5 + (pan - pose[0]) / (ps * pu), yOf: (tilt) => 0.5 - (tilt - pose[1]) / (ts * tu) });
+    }
+    return g;
+  }
+  wzNext() {
+    const w = this.wz; const e = {};
+    if (w.step === 1) {
+      const n = (w.name || "").trim();
+      if (!n) e.name = this.t("e_name_req"); else if (!ZONE_NAME_RX.test(n)) e.name = this.t("e_name_fmt");
+      else if ((this.za().zones || []).some((z) => z.name === n)) e.name = this.t("e_name_dup");
+      if (!this.cameras().includes(w.camera)) e.camera = this.t("e_camera");
+    }
+    if (w.step === 2) {
+      if (!w.labels.length) e.labels = this.t("e_labels");
+      if (w.min_score !== "" && !(Number(w.min_score) >= 0 && Number(w.min_score) <= 1)) e.min_score = this.t("e_score");
+    }
+    if (w.step === 3 && w.dwell_s !== "" && !(Number(w.dwell_s) > 0)) e.dwell_s = this.t("e_dwell");
+    if (w.step === 5) {
+      const l = (w.schedule || "").split(",").map((x) => x.trim()).filter(Boolean);
+      if (l.some((r) => !TIME_RANGE_RX.test(r))) e.schedule = this.t("e_time_list");
+    }
+    w.errs = e;
+    if (Object.keys(e).length) { this.render(); return; }
+    if (w.step < 5) { w.step += 1; this.render(); return; }
+    const z = { name: w.name.trim(), camera: w.camera, labels: [...w.labels] };
+    if (w.min_score !== "") z.min_score = Number(w.min_score);
+    if (w.dwell_s !== "") z.dwell_s = Number(w.dwell_s);
+    if (w.alert) z.alert = w.alert;
+    const sch = (w.schedule || "").split(",").map((x) => x.trim()).filter(Boolean); if (sch.length) z.schedule = sch;
+    if (w.area === "rect") { const st = this.camState(w.camera) || {}; const p = st.pose || [50, 50]; z.pan = [Math.round(p[0] - 3), Math.round(p[0] + 3)]; z.tilt = [Math.round(p[1] - 10), Math.round(p[1] + 10)]; }
+    const za = this.za(); za.zones = za.zones || []; za.zones.push(z);
+    this.wz = null; this.sel.zone = z.name; this.changed(); this.msg = this.t("wz_created", { n: z.name }); this.render(); this.loadForm();
+  }
+
+  q(sel) { return this.shadowRoot.querySelector(sel); }
+  camState(cam) { return this.ov && this.ov.cameras && this.ov.cameras[cam] && this.ov.cameras[cam].state; }
+
+  setField(ctx, key, widget, id) {
+    const el = this.q(`#in-${id}`);
+    const raw = el.type === "checkbox" ? String(el.checked) : el.value;
+    let v;
+    delete this.fieldErr[id];
+    try { v = parseInput(widget, raw); } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_json", { v: ex.v || ex.message }); this.render(); return; }
+    const o = this.target(ctx); if (!o) { this.err = this.t("nothing_selected"); this.render(); return; }
+    if (key === "name" && ctx.startsWith("zone:")) this.sel.zone = v;
+    o[key] = v; this.changed(); this.loadForm();
+  }
+
+  moveProfile(cam, p, delta) {
+    const c = this.camObj(cam); const l = Array.isArray(c.profile) ? [...c.profile] : [c.profile];
+    const i = l.indexOf(p), j = i + delta; if (i < 0 || j < 0 || j >= l.length) return;
+    [l[i], l[j]] = [l[j], l[i]]; c.profile = l; this.changed();
+  }
+
+  async loadForm() {
+    if (!this.work) return;
+    try {
+      if (this.tab === "camera") {
+        const cam = this.sel.cam || this.cameras()[0]; if (!cam) return; this.sel.cam = cam;
+        const r = await this.ws("form", { kind: "camera", name: cam, tracker: this.work.tracker });
+        this.forms.camera = r.fields;
+      } else if (this.tab === "zones" && this.sel.zone) {
+        const r = await this.ws("form", { kind: "zone", name: this.sel.zone, tracker: this.work.tracker });
+        this.forms.zone = r.fields; this.forms.zoneWarn = r.warnings || [];
+      } else if (this.tab === "alerts" && this.sel.alert) {
+        const r = await this.ws("form", { kind: "alert", name: this.sel.alert, alerts: this.work.alerts });
+        this.forms.alert = r.fields;
+      }
+    } catch (ex) { this.err = ex.message || String(ex); }
+    this.render();
+  }
+
+  payload() {
+    const p = {};
+    if (JSON.stringify(this.work.tracker) !== JSON.stringify(this.cur.tracker)) p.tracker = this.work.tracker;
+    if (JSON.stringify(this.work.alerts) !== JSON.stringify(this.cur.alerts)) p.alerts = this.work.alerts;
+    return p;
+  }
+
+  // ------------------------------------------------------------------ validation (client side, before any request)
+  zoneResolved(z) {
+    const za = this.za(); const tpl = (za.templates || {})[z.template] || {};
+    const sch = this.schema("zone"); const builtin = {};
+    for (const [k, v] of Object.entries(sch)) if (v && v.default !== undefined && v.default !== null) builtin[k] = v.default;
+    return { ...builtin, ...(za.defaults || {}), ...tpl, ...Object.fromEntries(Object.entries(z).filter(([, x]) => x !== null && x !== undefined)) };
+  }
+  knownLabels() {
+    const s = new Set(Object.keys(LABELS.es));
+    const f = this.frigate; if (f && f.available && isObj(f.cameras)) for (const l of Object.values(f.cameras)) for (const x of l || []) s.add(x);
+    return s;
+  }
+  zoneErrors(z) {   // {field: [key, var]}
+    const e = {}; const v = this.zoneResolved(z); const za = this.za();
+    if (!z.name) e.name = ["e_name_req"];
+    else if ((za.zones || []).filter((x) => x.name === z.name).length > 1) e.name = ["e_name_dup"];
+    if (!z.camera || !this.cameras().includes(z.camera)) e.camera = ["e_camera"];
+    const labels = Array.isArray(v.labels) ? v.labels : [];
+    if (!labels.length) e.labels = ["e_labels"];
+    else { const known = this.knownLabels(); const bad = labels.filter((l) => !known.has(l)); if (bad.length) e.labels = ["e_label_unknown", bad.join(", ")]; }
+    if (v.min_score !== undefined && v.min_score !== null && !(Number(v.min_score) >= 0 && Number(v.min_score) <= 1)) e.min_score = ["e_score"];
+    if (v.dwell_s !== undefined && v.dwell_s !== null && !(Number(v.dwell_s) > 0)) e.dwell_s = ["e_dwell"];
+    for (const k of ["pan", "tilt"]) if (rangeErr(v[k])) e[k] = ["e_range"];
+    const hasP = v.pan !== undefined && v.pan !== null, hasT = v.tilt !== undefined && v.tilt !== null;
+    if (hasP !== hasT) e.area = ["e_pan_tilt_both"];
+    else if (hasP && !(za.calibration || {})[z.camera]) e.area = ["e_nocal", z.camera];
+    for (const k of ["schedule"]) if (v[k] !== undefined && v[k] !== null && (!Array.isArray(v[k]) || v[k].some((r) => !TIME_RANGE_RX.test(r)))) e[k] = ["e_time_list"];
+    return e;
+  }
+  clientErrors() {   // [{where, text}] — anything here disables "Review" (with the reason shown)
+    if (!this.work) return [];
+    const out = [];
+    for (const c of this.work.tracker.cameras || []) for (const [i, w] of (c.mode_windows || []).entries()) for (const [k, v] of windowErrors(w)) out.push({ where: `${c.name} · ${this.t("d_windows")} ${i + 1}`, text: this.t(k, { v }) });
+    const before = Object.fromEntries((((this.cur && this.cur.tracker && this.cur.tracker.zone_alerts) || {}).zones || []).map((z) => [z.name, JSON.stringify(z)]));
+    for (const z of this.za().zones || []) {
+      if (before[z.name] === JSON.stringify(z)) continue;   // only zones you added or edited can block your save
+      for (const [, [k, v]] of Object.entries(this.zoneErrors(z))) out.push({ where: `${this.t("zone")} ${z.name || "?"}`, text: this.t(k, { v, c: v }) });
+    }
+    for (const [id, t] of Object.entries(this.fieldErr)) out.push({ where: id, text: t });
+    return out;
+  }
+  // server errors -> the field / card they belong to (shown there and in the save bar)
+  mapServerErrors(errors) {
+    this.srvErr = {};
+    const add = (k, m) => { (this.srvErr[k] = this.srvErr[k] || []).push(humanErr(this.lang, m)); };
+    for (const raw of errors || []) {
+      const m = show(raw);
+      let x = /zone (\S+?):/.exec(m); if (x) { add(`zone:${x[1]}`, m); continue; }
+      x = /(?:^|: )([\w.-]+): mode_windows\[(\d+)\]/.exec(m); if (x) { add(`win:${x[1]}:${x[2]}`, m); continue; }
+      x = /^(?:tracker: )?([\w.-]+):/.exec(m); if (x && this.cameras().includes(x[1])) { add(`cam:${x[1]}`, m); continue; }
+      add("general", m);
+    }
+  }
+  srvLines(key) { return (this.srvErr[key] || []).map((m) => `<div class="err" role="alert">⚠ ${esc(this.t("srv_err_at", { m }))}</div>`).join(""); }
+
+  async doPreview() {
+    const p = this.payload(); if (!Object.keys(p).length) { this.msg = this.t("no_changes"); this.render(); return; }
+    const ce = this.clientErrors(); if (ce.length) { this.err = this.t("err_fields", { n: ce.length }); this.render(); return; }
+    this.phase = "reviewing"; this.preview = { pending: true }; this.srvErr = {}; this.toast = ""; this.render();
+    let r;
+    try { r = await this.ws("preview", { ...p, reason: this.reason, base_rev: this.cur.rev }); }
+    catch (e) { r = { ok: false, timeout: !!e.timeout, errors: [e.message || String(e)] }; }
+    this.phase = null;
+    if (r && (r.stale || r.conflict)) { this.preview = null; await this.reloadAsStale(); return; }
+    this.preview = { ...r, sent: JSON.stringify(p) }; this.mapServerErrors(r.ok ? [] : r.errors); this.render();
+  }
+
+  async reloadAsStale() {
+    const old = this.cur; const work = this.work;
+    try {
+      const r = await this.ws("config");
+      if (r && r.ok && r.current) { this.cur = r.current; if (r.current.rev !== old.rev) { this.setStale({ tracker: old.tracker, alerts: old.alerts }, work, old.rev); return; } }
+    } catch (e) { this.err = e.message || String(e); }
+    this.render();
+  }
+
+  async doSave() {
+    const p = this.payload();
+    if (!this.preview || !this.preview.ok || this.preview.sent !== JSON.stringify(p)) { this.err = this.t("why_review_first"); this.render(); return; }
+    this.phase = "saving"; this.toast = ""; this.render();
+    let r;
+    try { r = await this.ws("save", { ...p, base_rev: this.preview.base_rev, fingerprint: this.preview.fingerprint, reason: this.reason }); }
+    catch (e) { r = { ok: false, timeout: !!e.timeout, errors: [e.message || String(e)] }; }
+    this.phase = null;
+    if (r.ok) {
+      const bk = (r.backups || [])[0] || "—";
+      const def = ((r.reload || {}).deferred || []).map((c) => this.t("saved_deferred", { c })).join("");
+      this.toast = this.t("saved_toast", { b: bk }) + def; this.preview = null; this.reason = ""; this.srvErr = {};
+      try { globalThis.sessionStorage && globalThis.sessionStorage.removeItem(this.draftKey()); } catch (e) { /* ignore */ }
+      await this.refresh(false);
+      return;
+    }
+    if (r.conflict) { this.preview = null; await this.reloadAsStale(); return; }
+    this.mapServerErrors(r.errors); this.err = `${this.t("save_failed")}: ${(r.errors || []).map((x) => humanErr(this.lang, x)).join("; ")}`;
+    this.render();
+  }
+
+  async doRestore(name) {
+    if (this.dirty && !confirm(this.t("bk_discard_confirm"))) return;
+    const bi = backupInfo(name);
+    if (!confirm(this.t("bk_restore_confirm", { d: bi.date ? fmtDate(this.lang, bi.date) : name, f: bi.file ? `${bi.file}.json` : name }))) return;
+    const r = await this.ws("restore", { name });
+    if (r.ok) { this.msg = this.t("restored", { rev: String(r.rev ?? "?").slice(0, 10) }); setTimeout(() => this.refresh(false), 1500); }
+    else this.err = `${this.t("restore_failed")}: ${(r.errors || []).join("; ")}`;
+    this.render();
+  }
+
+  rawApply() {
+    try {
+      const t = JSON.parse(this.q("#raw-tracker").value), a = JSON.parse(this.q("#raw-alerts").value);
+      this.work = { tracker: t, alerts: a }; this.changed(); this.msg = this.t("raw_applied"); this.render();
+    } catch (ex) { this.err = this.t("raw_bad", { v: ex.message }); this.render(); }
+  }
+
+  // manual PTZ pad: every command goes to the tracker, which clamps it to the geofence. The request returns at once
+  // (wait=false); the live progress comes from the camera state (manual_progress, pose every step) and the final
+  // answer from the hub's recent ptz results. A command while another one runs REPLACES it (the tracker preempts).
+  async doPtz(cam, act, extra = {}) {
+    const args = { camera: cam, action: act };
+    const stepEl = this.q("#ptz-step"); const step = stepEl ? Number(stepEl.value) : 0;
+    if (["left", "right", "up", "down"].includes(act) && step > 0) args.step = step;
+    if (act === "goto") { args.pose = extra.pose || parseInput("pose", (this.q("#ptz-pose") || {}).value); if (!args.pose) throw new Error(this.t("ptz_need_pose")); }
+    if (act === "waypoint") { args.waypoint = (this.q("#ptz-wp") || {}).value; if (!args.waypoint) throw new Error(this.t("ptz_need_wp")); }
+    if (args.pose) args.pose = args.pose.map((x) => Math.round(x * 10) / 10);
+    this.ptzRun = { cam, act, req: null, started: Date.now() }; this.ptzMsg = null; this.renderPtz();
+    let r;
+    try { r = await this.ws("ptz", { ...args, wait: false }, 15000); }
+    catch (e) { this.ptzRun = null; this.ptzMsg = { ok: false, act, reason: e.message || String(e), local: true }; this.renderPtz(); return; }
+    if (!r || !r.req) {   // an older integration answers with the final result directly
+      this.ptzRun = null; this.ptzMsg = { ...(r || {}), act }; this.snapTs = Date.now(); await this.refreshOverview(true); this.renderPtz(); return;
+    }
+    if (this.ptzRun && this.ptzRun.cam === cam && this.ptzRun.act === act && !this.ptzRun.req) this.ptzRun.req = r.req;
+    this.pollPtz();
+  }
+  ptzResultFor(cam, req) {
+    const c = this.ov && this.ov.cameras && this.ov.cameras[cam]; if (!c) return null;
+    return [...(c.ptz_recent || []), c.ptz_result].find((x) => x && x.req === req) || null;
+  }
+  pollPtz() {
+    clearTimeout(this._ptzT);
+    const run = this.ptzRun; if (!run || !run.req) return;
+    this._ptzT = setTimeout(async () => {
+      await this.refreshOverview(true);
+      if (this.ptzRun !== run) return;
+      const res = this.ptzResultFor(run.cam, run.req);
+      if (res) { this.ptzRun = null; this.ptzMsg = { ...res, act: run.act }; this.snapTs = Date.now(); this.renderPtz(); return; }
+      if (Date.now() - run.started > 150000) { this.ptzRun = null; this.ptzMsg = { ok: false, act: run.act, reason: this.t("ptz_timeout", { s: 150 }), local: true }; this.renderPtz(); return; }
+      this.renderPtz(); this.pollPtz();
+    }, 1200);
+  }
+  // re-render only the PTZ box (camera tab) / the zone-area status: forms elsewhere keep focus and typed text
+  renderPtz() {
+    const box = this.q("#ptzbox"); const ab = this.q("#area-ptz");
+    if (this.tab === "camera" && box) {
+      const ae = this.shadowRoot.activeElement; const st = this.q("#ptzstatus");
+      if (ae && box.contains(ae) && ["INPUT", "SELECT"].includes(ae.tagName) && st) { st.innerHTML = this.ptzStatus(this.sel.cam); return; }
+      box.innerHTML = this.rPtzInner(this.sel.cam); return;
+    }
+    if (this.tab === "zones" && ab) { ab.innerHTML = this.ptzStatus(ab.dataset.cam); return; }
+    if (this.tab === "camera" || this.tab === "zones") this.render();
+  }
+
+  async loadJournal() {
+    const args = { kind: this.q("#j-kind").value || "alerts", limit: Number(this.q("#j-limit").value) || 100 };
+    const cam = this.q("#j-cam").value, ev = (this.q("#j-event").value || "").trim(), since = (this.q("#j-since").value || "").trim();
+    if (cam) args.camera = cam; if (ev) args.event = ev;
+    if (since) { const ms = Date.parse(since); args.since = Number.isNaN(ms) ? since : Math.floor(ms / 1000); }
+    this.jf = { kind: args.kind, cam, ev, since, limit: args.limit };
+    this.journal = { pending: true }; this.render();
+    this.journal = await this.ws("journal", args); this.render();
+  }
+
+  // ------------------------------------------------------------------ rendering
+  render() {
+    const T = (k, v) => this.t(k, v);
+    const tabs = TABS.map((k) => `<button role="tab" aria-selected="${this.tab === k}" class="tab ${this.tab === k ? "on" : ""}" data-a="tab" data-v="${k}">${esc(T(`tab_${k}`))}</button>`).join("");
+    let body;
+    if (this.tab === "overview") body = this.rOverview();
+    else if (this.tab === "history") body = this.r_history();
+    else if (!this.cur || !this.work) body = this.rUnavailable();
+    else body = this[`r_${this.tab}`]();
+    const n = this.dirty ? this.localChanges().length : 0;
+    const online = this.ov ? (this.ov.online === null ? T("unknown") : this.ov.online ? T("online") : T("offline")) : "…";
+    const oldPl = this.tab === "history" ? this.q("#hplayer") : null;   // a playing clip survives a global re-render
+    this.shadowRoot.innerHTML = `<style>${CSS}</style>
+      <div class="top"><h1>${esc(T("title"))} <small>${esc(this.ov ? this.ov.prefix : "")}</small></h1>
+        <span class="pill ${this.ov && this.ov.online ? "ok" : "bad"}">${esc(T("tracker"))} ${esc(online)}</span>
+        <span class="pill ${this.cur ? "ok" : "warn"}" title="rev">${this.cur ? esc(T("config_rev", { rev: String(this.cur.rev).slice(0, 10) })) : esc(T("config_unavailable"))}</span>
+        ${this.cur && this.cur.allow_write === false ? `<span class="pill warn">${esc(T("read_only"))}</span>` : ""}
+        ${n ? `<span class="pill warn" role="status">● ${esc(T("unsaved", { n }))}</span>` : ""}
+        <span class="grow"></span>
+        <button data-a="lang" aria-label="${esc(T("lang_toggle_aria"))}" lang="${this.lang === "es" ? "en" : "es"}">${esc(T("lang_toggle"))}</button>
+        <button data-a="reload">${esc(T("reload"))}</button></div>
+      <nav class="tabs" role="tablist" aria-label="${esc(T("tabs_aria"))}">${tabs}</nav>
+      ${this.rStale()}
+      <div aria-live="polite">${this.toast ? `<div class="toast" role="status">✓ ${esc(this.toast)} <button class="icon" data-a="toast-x" aria-label="OK">✕</button></div>` : ""}${this.err ? `<div class="err" role="alert">${esc(this.err)}</div>` : ""}${this.msg ? `<div class="msg">${esc(this.msg)}</div>` : ""}</div>
+      <main class="body">${body}</main>
+      ${this.cur && this.work && this.tab !== "history" ? this.rSaveBar() : ""}`;
+    if (this.tab === "history") {
+      const np = this.q("#hplayer");
+      if (oldPl && np && typeof np.replaceWith === "function" && oldPl.dataset && np.dataset && oldPl.dataset.k === np.dataset.k && oldPl.querySelector("video")) np.replaceWith(oldPl);
+      this.hObserve();
+    }
+  }
+
+  rUnavailable() {
+    return `<div class="card warnbox"><b>${esc(this.t("unavail_title"))}</b> ${esc(this.unavailable || "")}<br>
+      ${esc(this.t("unavail_body", { t: `${this.ov ? this.ov.prefix : "<prefix>"}/config/current` }))}
+      <br><button data-a="retry">${esc(this.t("retry"))}</button></div>`;
+  }
+
+  humanPath(path) {   // tracker.cameras.cam1.target_overrides.person.min_score -> ["cam1", "Target adjustments", "person", "Min score"]
+    const T = (k, v) => this.t(k, v);
+    const tok = path.split(".");
+    const out = []; let i = 0; let ctx = "";
+    const file = tok[i++];
+    if (file === "tracker") {
+      if (tok[i] === "cameras") { i++; if (tok[i] !== undefined) out.push(tok[i++]); ctx = "camera"; }
+      else if (tok[i] === "defaults") { i++; out.push(T("d_defaults")); ctx = "camera"; }
+      else if (tok[i] === "zone_alerts") {
+        i++;
+        if (tok[i] === "zones") { i++; if (tok[i] !== undefined) out.push(T("d_zone", { n: tok[i++] })); }
+        else if (tok[i] === "templates") { i++; if (tok[i] !== undefined) out.push(T("d_tpl", { n: tok[i++] })); }
+        else if (tok[i] === "defaults") { i++; out.push(T("d_zdefaults")); }
+      }
+    } else if (file === "alerts") {
+      if (tok[i] === "alerts") { i++; if (tok[i] !== undefined) out.push(T("d_alert", { n: tok[i++] })); }
+      else if (tok[i] === "alert_defaults") { i++; out.push(T("d_adefaults")); }
+      else if (tok[i] === "speakers") { i++; out.push(T("d_speakers")); }
+    }
+    for (; i < tok.length; i++) {
+      const k = tok[i]; const m = /^(\w+)\[(\d+)\]$/.exec(k);
+      if (k === "target_overrides") { out.push(T("d_overrides")); ctx = "tov"; continue; }
+      if (ctx === "tov") { out.push(this.L(k)); ctx = "tovl"; continue; }
+      if (m && m[1] === "mode_windows") { out.push(`${T("d_windows")} (${T("d_window_n", { n: +m[2] + 1 })})`); continue; }
+      if (k === "mode_windows") { out.push(T("d_windows")); continue; }
+      out.push(fieldName(this.lang, k) || k);
+    }
+    return { parts: out, tov: ctx === "tov" || ctx === "tovl" };
+  }
+  fmtVal(v, tov) {
+    if (v === null && tov) return this.t("d_nofollow");
+    if (v === undefined || v === null || v === "") return this.t("empty_value");
+    if (typeof v === "boolean") return v ? this.t("yes") : this.t("no");
+    if (typeof v === "string") return MODES.includes(v) ? `${this.t(`mode_${v}`)}` : v;
+    if (Array.isArray(v) && v.every((x) => typeof x !== "object")) return v.join(", ");
+    if (isObj(v) && "mode" in v && "from" in v) return windowText(this.lang, v) + (v.note ? ` («${v.note}»)` : "");
+    if (Array.isArray(v) && v.length && v.every((x) => isObj(x) && "mode" in x && "from" in x)) return v.map((x) => this.fmtVal(x)).join("; ");
+    return JSON.stringify(v);
+  }
+  humanChange(d) {
+    const h = this.humanPath(d.path);
+    const what = d.op === "add" ? this.t("d_add", { v: this.fmtVal(d.new, h.tov) }) :
+      d.op === "remove" ? this.t("d_remove") : this.t("d_change", { o: this.fmtVal(d.old, h.tov), n: this.fmtVal(d.new, h.tov) });
+    return { text: `${h.parts.join(" · ")}: ${what}`, path: d.path };
+  }
+  effLines(diff) {   // config service diff: {camera: {key: {old, new}} | {_added|_removed: true}}
+    if (!diff) return [];
+    if (Array.isArray(diff)) return diff.map(show);
+    if (typeof diff !== "object") return [show(diff)];
+    const out = [];
+    for (const [cam, ch] of Object.entries(diff)) {
+      if (ch && ch._added) { out.push(`${cam}: ${this.t("d_cam_added")}`); continue; }
+      if (ch && ch._removed) { out.push(`${cam}: ${this.t("d_cam_removed")}`); continue; }
+      for (const [k, v] of Object.entries(ch || {})) {
+        const name = fieldName(this.lang, k) || k;
+        const camMin = this.work && this.camObj(cam) ? this.camBase(cam).minScore : null;
+        const f = (x) => (k === "targets" && Array.isArray(x) ? x.map((t) => this.t("tgt_item", { label: this.L(t.label), p: t.priority || 0,
+          s: fmtScore(t.min_score !== null && t.min_score !== undefined ? t.min_score : camMin) })).join(", ") || this.t("empty_value") : this.fmtVal(x));
+        out.push(v && typeof v === "object" && "old" in v ? `${cam} · ${name}: ${f(v.old)} → ${f(v.new)}` : `${cam} · ${name}: ${show(v)}`);
+      }
+    }
+    return out;
+  }
+
+  rStale() {
+    const s = this.stale; if (!s || !this.cur) return "";
+    const T = (k, v) => this.t(k, v);
+    const rev = String(this.cur.rev || "").slice(0, 10);
+    const ops = (s.kind === "legacy" ? jsonDiff(this.cur ? { tracker: this.cur.tracker, alerts: this.cur.alerts } : {}, s.draft) : s.ops || [])
+      .slice(0, 12).map((d) => this.humanChange(d).text);
+    let body, btns;
+    if (s.kind === "applied") { body = T("stale_applied"); btns = `<button class="primary" data-a="stale" data-how="ok">${esc(T("stale_ok"))}</button>`; }
+    else if (s.kind === "partial") {
+      body = T("stale_partial");
+      btns = `<button class="primary" data-a="stale" data-how="rebase">${esc(T("stale_rebase"))}</button> <button data-a="stale" data-how="discard">${esc(T("stale_discard"))}</button>`;
+    } else {
+      body = T("stale_legacy");
+      btns = `<button data-a="stale" data-how="discard" class="primary">${esc(T("stale_discard"))}</button> <button data-a="stale" data-how="keep">${esc(T("stale_keep"))}</button>`;
+    }
+    return `<div class="card stalebox" role="alert"><b>${esc(T("stale_title", { rev }))}</b> ${esc(body)}
+      ${s.kind !== "applied" && ops.length ? `<ul>${ops.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<div class="row">${btns}</div></div>`;
+  }
+
+  // One save bar, always visible (sticky at the bottom, also on phones), with explicit states and the reason
+  // every disabled button is disabled: no changes -> N changes -> Review (dry run) -> Save -> toast or error.
+  rSaveBar() {
+    const T = (k, v) => this.t(k, v);
+    const p = this.preview; const ro = this.cur.allow_write === false;
+    const changes = this.dirty ? this.localChanges().map((d) => this.humanChange(d)) : [];
+    const ce = this.dirty ? this.clientErrors() : [];
+    const busy = !!this.phase;
+    const sentNow = p && !p.pending && p.sent === JSON.stringify(this.payload());
+    let whyReview = "", whySave = "";
+    if (busy) whyReview = whySave = T("why_busy");
+    else if (this.stale) whyReview = whySave = T("why_stale");
+    else if (!this.dirty) whyReview = whySave = T("why_nochanges");
+    else if (ce.length) whyReview = whySave = T("why_fix_errors", { n: ce.length });
+    if (!whySave) {
+      if (ro) whySave = T("why_ro");
+      else if (!p || p.pending) whySave = T("why_review_first");
+      else if (!sentNow) whySave = T("why_review_again");
+      else if (!p.ok) whySave = T("why_rejected");
+    }
+    const canReview = !whyReview, canSave = !whySave;
+    const state = this.phase === "reviewing" ? `<span class="spin" aria-hidden="true"></span> ${esc(T("reviewing"))}`
+      : this.phase === "saving" ? `<span class="spin" aria-hidden="true"></span> ${esc(T("saving"))}`
+      : this.dirty ? `● ${esc(T("unsaved", { n: changes.length }))}` : esc(T("sb_none"));
+    let pv = "";
+    if (p && !p.pending && sentNow) {
+      const eff = this.effLines(p.diff);
+      const errs = (p.errors || []).map((x) => `<li>${esc(humanErr(this.lang, x))}</li>`).join("");
+      const infos = [...(p.warnings || [])].map((x) => `<li>${esc(show(x))}</li>`).join("");
+      const title = p.ok ? T("review_ok2") : p.unavailable ? T("review_unavail") : p.timeout ? T("review_timeout") : T("review_bad");
+      pv = `<div class="${p.ok ? "okbox" : "badbox"}" role="status"><b>${esc(title)}</b>
+        ${errs ? `<ul class="errlist">${errs}</ul>` : ""}
+        ${p.ok ? `<div><b>${esc(T("effect", { n: eff.length }))}</b><ul>${eff.map((x) => `<li>${esc(x)}</li>`).join("") || `<li>${esc(T("no_effect"))}</li>`}</ul></div>` : ""}
+        ${infos ? `<details class="infobox"><summary>ℹ ${esc(T("info_title"))} (${(p.warnings || []).length})</summary><ul>${infos}</ul></details>` : ""}
+        ${p.ok ? `<label class="block">${esc(T("reason_label"))}<input id="reason" value="${esc(this.reason)}" placeholder="${esc(T("reason_ph"))}"></label>` : ""}
+        <details><summary>${esc(T("tech_detail"))}</summary><pre>${esc((p.local_diff || []).map((x) => `${x.op.padEnd(6)} ${x.path}: ${x.op !== "add" ? show(x.old) : ""}${x.op === "change" ? " → " : ""}${x.op !== "remove" ? show(x.new) : ""}`).join("\n"))}</pre></details></div>`;
+    }
+    const why = (txt) => (txt ? `<div class="why">${esc(txt)}</div>` : "");
+    const ceList = ce.length ? `<ul class="errlist">${ce.slice(0, 8).map((x) => `<li>${esc(x.where)}: ${esc(x.text)}</li>`).join("")}</ul>` : "";
+    const general = this.srvLines("general");
+    return `<section class="savebar ${this.dirty ? "dirty" : "clean"}" aria-label="${esc(T("review"))}">
+      ${ro ? `<div class="warn">${esc(T("ro_note"))}</div>` : ""}
+      <div class="sbrow"><b class="sbstate" role="status">${state}</b><span class="grow"></span>
+        <button data-a="preview" class="${canReview && !sentNow ? "primary" : ""}" ${canReview ? "" : "disabled"} title="${esc(whyReview || T("sb_steps"))}">${esc(T("review_btn"))}</button>
+        <button data-a="save" class="${canSave ? "primary" : ""}" ${canSave ? "" : "disabled"} title="${esc(whySave)}">${esc(T("save_btn"))}</button>
+        <button data-a="discard" ${this.dirty && !busy ? "" : "disabled"} title="${esc(this.dirty ? T("discard_confirm") : T("why_nochanges"))}">${esc(T("discard_btn"))}</button></div>
+      ${this.dirty && !canSave && whySave && !busy ? why(whyReview ? whyReview : whySave) : ""}
+      ${this.dirty && !p ? `<div class="hint sbsteps">${esc(T("sb_steps"))}</div>` : ""}
+      ${ceList}${general}
+      ${changes.length ? `<details class="changes" ${p || this.isNarrow() ? "" : "open"}><summary>${esc(T("what_changes", { n: changes.length }))}</summary><ul>${changes.map((c) => `<li>${esc(c.text)} <code class="key">${esc(c.path)}</code></li>`).join("")}</ul></details>` : ""}
+      ${this.phase === "reviewing" ? "" : pv}</section>`;
+  }
+
+  camSelect(key = "cam") {
+    const cams = this.cameras(); if (!this.sel[key] || !cams.includes(this.sel[key])) this.sel[key] = cams[0];
+    return `<label class="camsel">${esc(this.t("camera"))} <select data-sel="${key}">${cams.map((c) => `<option ${c === this.sel[key] ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>`;
+  }
+  modeOptions(selected, withDefault = false) {
+    return [...MODES, ...(withDefault ? ["default"] : [])].map((m) => `<option value="${m}" ${m === selected ? "selected" : ""}>${esc(this.t(`mode_${m}`))} (${m})</option>`).join("");
+  }
+  stateName(s) { const k = `st_${s}`; const v = this.t(k); return v === k ? s || "?" : v; }
+
+  rOverview() {
+    const T = (k, v) => this.t(k, v);
+    if (!this.ov) return esc(T("loading"));
+    const cams = Object.entries(this.ov.cameras || {});
+    if (!cams.length) return `<div class="card empty">${esc(T("no_cameras"))}</div>`;
+    const slot = Math.floor(Date.now() / 30000);
+    const cards = cams.map(([cam, { state: s, window: w }]) => {
+      const ent = this._hass && this._hass.states && this._hass.states[`camera.${cam}`];
+      const pic = ent && ent.attributes && ent.attributes.entity_picture;
+      const snap = pic ? `<img class="snap" alt="${esc(cam)}" loading="lazy" src="${esc(pic)}${pic.includes("?") ? "&" : "?"}t=${slot}">` : "";
+      const sum = this.work && this.camObj(cam) ? this.summary(cam) : null;
+      const pr = s.pause_reason ? T(`pause_r_${s.pause_reason}`) : "";
+      return `<article class="card cam" aria-label="${esc(cam)}">
+        <header><h2>${esc(cam)}</h2><span class="pill mode-${esc(s.mode)}">${esc(T(`mode_${s.mode}`))}</span>${s.paused ? `<span class="pill warn">${esc(T("pause"))}</span>` : ""}</header>
+        ${snap}
+        <dl>
+          <dt>${esc(T("ov_mode"))}</dt><dd>${esc(T(`mode_${s.mode}`))} <code class="key">${esc(s.mode)}</code><div class="hint">${esc(T("ov_configured", { m: T(`mode_${s.configured_mode}`) }))}${s.override && s.override !== s.configured_mode ? ` · ${esc(T("ov_manual_override"))}` : ""}</div></dd>
+          <dt>${esc(T("ov_state"))}</dt><dd>${esc(this.stateName(s.state))}<div class="hint">${esc(T("ov_pose", { p: (s.pose || []).join(", ") || "?" }))}</div></dd>
+          <dt>${esc(T("ov_window"))}</dt><dd>${w ? esc(windowText(this.lang, w)) : esc(this.ov.config_available ? T("ov_window_none") : T("ov_window_na"))}</dd>
+          <dt>${esc(T("ov_hold"))}</dt><dd>${s.manual_until ? esc(T("ov_hold_until", { t: fmtTime(this.lang, s.manual_until) })) : esc(T("ov_hold_none"))}</dd>
+          <dt>${esc(T("ov_pause"))}</dt><dd>${s.paused ? esc(T("ov_paused_yes", { r: pr })) : esc(T("ov_paused_no"))}</dd>
+          ${sum ? `<dt>${esc(T("ov_follows"))}</dt><dd>${esc(sum.text)}</dd>` : ""}
+        </dl>
+        <div class="ctl">
+          <label>${esc(T("ov_mode"))} <select id="mode-${esc(cam)}">${this.modeOptions(s.mode, true)}</select></label>
+          <button data-a="mode" data-cam="${esc(cam)}">${esc(T("apply"))}</button>
+          <button data-a="silent" data-cam="${esc(cam)}" data-on="${s.mode === "silent" ? 0 : 1}" aria-pressed="${s.mode === "silent"}">${esc(s.mode === "silent" ? T("silent_off") : T("silent_on"))}</button>
+          <button data-a="pause" data-cam="${esc(cam)}" data-on="${s.paused ? 0 : 1}" aria-pressed="${!!s.paused}" ${this.ov.config_available || "pause_reason" in s ? "" : `disabled title="${esc(T("needs_config"))}"`}>${esc(s.paused ? T("resume") : T("pause"))}</button>
+          <button data-a="goto-cam" data-cam="${esc(cam)}">${esc(T("move_camera"))}</button>
+        </div></article>`;
+    }).join("");
+    const help = `<details class="card"><summary>${esc(T("modes_help_title"))}</summary><ul>${[...MODES, "default"].map((m) => `<li><b>${esc(T(`mode_${m}`))}</b> <code class="key">${m}</code>: ${esc(T(`mode_help_${m}`))}</li>`).join("")}</ul></details>`;
+    return `<div class="grid">${cards}</div>${help}`;
+  }
+
+  r_calendar() {
+    const T = (k, v) => this.t(k, v);
+    const cam = this.camSelect(), c = this.camObj(this.sel.cam); if (!c) return cam;
+    const wins = c.mode_windows || [];
+    const inh = !c.mode_windows && this.work.tracker.defaults && this.work.tracker.defaults.mode_windows;
+    const at = (i, f) => `data-cam="${esc(c.name)}" data-i="${i}" data-f="${f}"`;
+    const rows = wins.map((w, i) => {
+      const errs = windowErrors(w);
+      return `<div class="card win"><div class="wintext">${esc(windowText(this.lang, w))}${w.note ? ` · <i>${esc(w.note)}</i>` : ""}</div>
+        <div class="winrow">
+          <label>${esc(T("ov_mode"))} <select data-c="win" ${at(i, "mode")}>${this.modeOptions(w.mode)}</select></label>
+          <label>${esc(T("cal_from"))} <input type="time" value="${esc(w.from)}" data-c="win" ${at(i, "from")}></label>
+          <label>${esc(T("cal_to"))} <input type="time" value="${esc(w.to)}" data-c="win" ${at(i, "to")}></label>
+          <button class="danger" data-a="win-del" data-cam="${esc(c.name)}" data-i="${i}">${esc(T("cal_del"))}</button></div>
+        <div class="chips" role="group" aria-label="${esc(T("cal_days"))}">${DAYS.map((d) => `<button class="chip ${(w.days || []).includes(d) ? "on" : ""}" aria-pressed="${(w.days || []).includes(d)}" aria-label="${esc(T(`day_${d}`))}" data-a="win-day" data-cam="${esc(c.name)}" data-i="${i}" data-day="${d}">${esc(T(`dshort_${d}`))}</button>`).join("")}
+          <span class="sep"></span>
+          <button class="chip" data-a="win-days" data-set="work" data-cam="${esc(c.name)}" data-i="${i}">${esc(T("weekdays"))}</button>
+          <button class="chip" data-a="win-days" data-set="weekend" data-cam="${esc(c.name)}" data-i="${i}">${esc(T("weekend"))}</button>
+          <button class="chip" data-a="win-days" data-set="all" data-cam="${esc(c.name)}" data-i="${i}">${esc(T("every_day"))}</button></div>
+        ${!(w.days || []).length && !(w.dates || []).length ? `<div class="info">ℹ ${esc(T("cal_alldays"))}</div>` : ""}
+        ${errs.map(([k, v]) => `<div class="err" role="alert">${esc(T(k, { v }))}</div>`).join("")}${this.srvLines(`win:${c.name}:${i}`)}
+        <label class="block note">${esc(T("cal_note"))} <input value="${esc(w.note || "")}" placeholder="…" data-c="win" ${at(i, "note")} aria-describedby="note-h-${i}">
+          <span class="hint" id="note-h-${i}">${esc(T("cal_note_help"))}</span></label>
+        <details><summary>${esc(T("cal_more"))}</summary>
+          <label>${esc(T("cal_dates"))} <input value="${esc((w.dates || []).join(", "))}" placeholder="2026-01-05, …" data-c="win" ${at(i, "dates")}></label></details></div>`;
+    }).join("");
+    const conf = c.mode || (this.work.tracker.defaults || {}).mode || "dry_run";
+    return `${cam}<p class="hint">${esc(T("cal_help"))} ${esc(T("cal_manual"))} <code class="key">mode_windows</code></p>
+      ${inh ? `<div class="card"><b>${esc(T("cal_inherited"))}</b><ul>${inh.map((w) => `<li>${esc(windowText(this.lang, w))}</li>`).join("")}</ul></div>` : ""}
+      ${rows || `<div class="card empty">${esc(T("cal_empty", { m: T(`mode_${conf}`) }))}</div>`}
+      <button class="primaryish" data-a="win-add" data-cam="${esc(c.name)}">＋ ${esc(T("cal_add"))}</button>`;
+  }
+
+  r_protocols() {
+    const T = (k, v) => this.t(k, v);
+    const cam = this.camSelect(), c = this.camObj(this.sel.cam); if (!c) return cam;
+    const { rows, base } = this.targetRows(c.name);
+    const catalog = base.catalog; const names = Object.keys(catalog);
+    const dflt = (this.work.tracker.defaults || {}).profile;
+    const cur = base.names;
+    const desc = (n) => { const p = catalog[n]; return p && p.description ? p.description : ""; };
+    const sum = this.summary(c.name);
+    const fl = this.frigateLabels(c.name);
+    const plist = names.map((n) => `<div class="prof"><label><input type="checkbox" ${cur.includes(n) ? "checked" : ""} data-c="prof" data-cam="${esc(c.name)}" data-p="${esc(n)}"> <b>${esc(n)}</b></label>
+      ${cur.includes(n) && cur.length > 1 ? `<button class="icon" aria-label="${esc(T("up"))} ${esc(n)}" data-a="prof-up" data-cam="${esc(c.name)}" data-p="${esc(n)}">↑</button><button class="icon" aria-label="${esc(T("down"))} ${esc(n)}" data-a="prof-down" data-cam="${esc(c.name)}" data-p="${esc(n)}">↓</button>` : ""}
+      ${cur[0] === n ? `<span class="pill ok">${esc(T("base"))}</span>` : ""}<div class="hint clamp">${esc(desc(n))}</div></div>`).join("");
+    const cs = `data-cam="${esc(c.name)}"`;
+    const trows = rows.map((r) => {
+      const l = esc(r.label); const o = isObj(r.ov) ? r.ov : {};
+      const dis = r.follow && !r.orphan ? "" : "disabled";
+      const inp = (f, ph, size = 5) => {
+        const id = `tov-${r.label}-${f}`;
+        return `<input size="${size}" ${dis} aria-label="${esc(T(f))} ${l}" value="${esc(o[f] !== undefined ? toInput(TARGET_FIELDS[f], o[f]) : "")}" placeholder="${esc(ph)}" data-c="tov" ${cs} data-l="${l}" data-f="${f}">${this.fieldErr[id] ? `<div class="err">${esc(this.fieldErr[id])}</div>` : ""}`;
+      };
+      const warn = [];
+      if (r.orphan) warn.push(`<div class="err">${esc(T("orphan"))}</div>`);
+      if (fl && !fl.includes(r.label)) warn.push(`<div class="info">ⓘ ${esc(T("frigate_missing"))}</div>`);
+      const srcTxt = r.orphan ? "" : r.ownList ? T("from_camera_list") : r.src ? T("from_protocol", { p: r.src }) : "";
+      return `<tr class="${r.has ? "own" : ""} ${r.follow ? "" : "off"}">
+        <td data-h="${esc(T("target"))}"><b>${esc(this.L(r.label))}</b> <code class="key">${l}</code>${r.has ? ` <span class="pill ok">${esc(T("adjusted"))}</span>` : ""}<div class="hint">${esc(srcTxt)}</div>${warn.join("")}</td>
+        <td data-h="${esc(T("follow"))}">${r.orphan ? "" : `<div class="seg" role="group" aria-label="${esc(T("follow"))} ${l}">
+          <button data-a="tov-follow" ${cs} data-l="${l}" data-v="1" aria-pressed="${r.follow}" class="${r.follow ? "on" : ""}">${esc(T("yes"))}</button>
+          <button data-a="tov-follow" ${cs} data-l="${l}" data-v="0" aria-pressed="${!r.follow}" class="${r.follow ? "" : "on offbtn"}">${esc(T("no"))}</button></div>`}</td>
+        <td data-h="${esc(T("priority"))}">${r.orphan ? "" : inp("priority", r.base.priority !== undefined ? r.base.priority : 0)}</td>
+        <td data-h="${esc(T("min_score"))}">${r.orphan ? "" : inp("min_score", fmtScore(r.inhScore))}</td>
+        <td data-h="${esc(T("min_area"))}">${r.orphan ? "" : inp("min_area", r.inhArea === null || r.inhArea === undefined ? "" : r.inhArea)}</td>
+        <td data-h="${esc(T("identity"))}">${r.orphan ? "" : inp("identity", (r.base.identity || []).join(", "), 10)}</td>
+        <td data-h="${esc(T("identity_required"))}">${r.orphan ? "" : `<input type="checkbox" ${dis} aria-label="${esc(T("identity_required"))} ${l}" ${o.identity_required ? "checked" : ""} data-c="tov" ${cs} data-l="${l}" data-f="identity_required">`}</td>
+        <td>${r.has ? `<button data-a="tov-del" ${cs} data-l="${l}" aria-label="${esc(T("remove_adj_aria", { l: this.L(r.label) }))}">✕ ${esc(T("remove_adj"))}</button>` : ""}</td></tr>`;
+    }).join("");
+    // add control: labels not in the list, from other protocols, from Frigate, then other known ones
+    const present = new Set(rows.map((r) => r.label));
+    const fromProt = {};
+    for (const [n, p] of Object.entries(catalog)) for (const t of profileBody(p).targets || []) { const lb = typeof t === "string" ? t : t.label; if (!present.has(lb) && !fromProt[lb]) fromProt[lb] = n; }
+    const fr = (fl || []).filter((x) => !present.has(x) && !fromProt[x]);
+    const known = Object.keys(LABELS.es).filter((x) => !present.has(x) && !fromProt[x] && !fr.includes(x));
+    const opt = (x, extra = "") => `<option value="${esc(x)}">${esc(this.L(x))} (${esc(x)})${extra}</option>`;
+    const addSel = `<select id="tov-new" aria-label="${esc(T("add_target"))}"><option value="">${esc(T("add_choose"))}</option>
+      ${Object.keys(fromProt).length ? `<optgroup label="${esc(T("add_group_other"))}">${Object.entries(fromProt).map(([x, n]) => opt(x, ` — ${n}`)).join("")}</optgroup>` : ""}
+      ${fr.length ? `<optgroup label="${esc(T("add_group_frigate"))}">${fr.map((x) => opt(x)).join("")}</optgroup>` : ""}
+      <optgroup label="${esc(T("add_group_known"))}">${known.map((x) => opt(x)).join("")}</optgroup></select>`;
+    const peopleOn = cur.includes("people");
+    return `${cam}
+      <div class="card summary" role="status"><div class="big">${esc(sum.text)}</div>${sum.off ? `<div>${esc(sum.off)}</div>` : ""}<div class="hint">${esc(sum.source)}</div></div>
+      <h2>${esc(T("targets"))} <code class="key">target_overrides</code></h2>
+      <ul class="help"><li>${esc(T("help_follow"))}</li><li>${esc(T("help_priority"))}</li><li>${esc(T("help_min_score"))}</li></ul>
+      ${this.frigate && this.frigate.available === false ? `<p class="hint">${esc(T("frigate_unknown"))}</p>` : ""}
+      ${rows.length ? `<table class="stack tgt"><thead><tr><th>${esc(T("target"))}</th><th>${esc(T("follow"))}</th><th>${esc(T("priority"))} <code class="key">priority</code></th><th>${esc(T("min_score"))} <code class="key">min_score</code></th><th>${esc(T("min_area"))} <code class="key">min_area</code></th><th>${esc(T("identity"))} <code class="key">identity</code></th><th>${esc(T("identity_required"))}</th><th></th></tr></thead><tbody>${trows}</tbody></table>` : `<div class="card empty">${esc(T("no_targets"))}</div>`}
+      <div class="card add"><b>${esc(T("add_target"))}</b><div class="hint">${esc(T("add_help"))}</div>
+        <div class="row">${addSel} <input id="tov-free" list="tov-labels" aria-label="${esc(T("add_free_aria"))}" placeholder="${esc(T("add_free_ph"))}">
+        <button class="primaryish" data-a="tov-add" ${cs}>＋ ${esc(T("add_target_btn"))}</button></div></div>
+      <h2>${esc(T("protocols"))} <code class="key">profile</code></h2>
+      <p class="hint">${esc(T("protocols_help"))} ${dflt && !c.profile ? esc(T("inherited_site", { v: JSON.stringify(dflt) })) : ""} ${esc(T("catalog_ro"))}</p>
+      ${plist || `<i>${esc(T("no_catalog"))}</i>`}
+      <h2>${esc(T("person_tracking"))}</h2><label><input type="checkbox" ${c.allow_person_tracking ? "checked" : ""} data-c="apt" ${cs}> ${esc(T("allow_person"))} <code class="key">allow_person_tracking</code></label>
+      <div class="hint">${esc(T("allow_person_help"))}</div>
+      ${peopleOn && !c.allow_person_tracking ? `<div class="err" role="alert">${esc(T("person_needs_opt"))}</div>` : ""}`;
+  }
+
+  originText(o) {
+    if (!o) return this.t("o_unset");
+    const k = `o_${o}`; const v = this.t(k);
+    if (v !== k) return v;
+    if (o.startsWith("profile")) return `${this.t("protocols").toLowerCase()} ${o.replace(/^profile:?/, "")}`;
+    if (o.startsWith("template")) return `${this.t("tpl").toLowerCase()} ${o.replace(/^template:?/, "")}`;
+    return o;
+  }
+
+  fieldRow(ctx, f, opts = {}) {
+    const T = (k, v) => this.t(k, v);
+    const id = `${ctx}-${f.key}`.replace(/[^A-Za-z0-9_-]/g, "_");
+    const lab = `aria-label="${esc(fieldName(this.lang, f.key) || f.key)}"`;
+    let input;
+    const optName = (o) => (MODES.includes(o) ? `${T(`mode_${o}`)} (${o})` : f.key === "exempt_scope" ? `${T(`scope_n_${o}`)} (${o})` : o);
+    if (f.widget === "select") input = `<select id="in-${id}" ${lab}>${["", ...(f.options || [])].map((o) => `<option value="${esc(o)}" ${o === f.value ? "selected" : ""}>${esc(optName(o))}</option>`).join("")}</select>`;
+    else if (f.widget === "boolean") input = `<select id="in-${id}" ${lab}><option value="true" ${f.value === true ? "selected" : ""}>${esc(T("yes"))}</option><option value="false" ${f.value === false ? "selected" : ""}>${esc(T("no"))}</option></select>`;
+    else if (f.widget === "json") input = `<textarea id="in-${id}" ${lab} rows="${Math.min(12, toInput("json", f.value).split("\n").length + 1)}">${esc(toInput("json", f.value))}</textarea>`;
+    else input = `<input id="in-${id}" ${lab} value="${esc(toInput(f.widget, f.value))}">`;
+    const own = opts.own !== undefined ? opts.own : f.overridden;
+    const pose = f.widget === "pose" && opts.cam ? `<button class="icon" data-a="usepose" data-cam="${esc(opts.cam)}" data-id="${id}" title="${esc(T("use_pose"))}" aria-label="${esc(T("use_pose"))}">⌖</button>` : "";
+    const human = fieldName(this.lang, f.key);
+    const fe = this.fieldErr[id];
+    return `<tr class="${own ? "own" : ""}"><td data-h=""><b>${esc(human || f.key)}</b>${human ? ` <code class="key">${esc(f.key)}</code>` : ""}<div class="hint">${esc(f.description || "")}</div></td>
+      <td>${input}${pose}<div class="hint">${esc(T(`widget_${f.widget}`))}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</td>
+      <td>${own ? `<span class="pill ok">${esc(T("origin_here"))}</span>` : `<span class="pill">${esc(T("origin_from", { o: this.originText(f.origin || "builtin") }))}</span>`}
+        ${own && f.inherited_origin && f.inherited !== null && f.inherited !== undefined ? `<div class="hint">${esc(T("inherits", { v: show(f.inherited), o: this.originText(f.inherited_origin) }))}</div>` : ""}</td>
+      <td class="acts"><button data-a="set" data-ctx="${esc(ctx)}" data-key="${esc(f.key)}" data-w="${f.widget}" data-id="${id}">${esc(T("set"))}</button>
+        ${own && f.key !== "name" ? `<button data-a="reset" data-ctx="${esc(ctx)}" data-key="${esc(f.key)}" data-id="${id}">${esc(T("reset"))}</button>` : ""}</td></tr>`;
+  }
+
+  filterBar(key) {
+    return `<div class="filter"><input type="search" data-filter="${key}" aria-label="${esc(this.t("search_aria"))}" placeholder="${esc(this.t("search_ph"))}" value="${esc(this.filter[key] || "")}">
+      <label><input type="checkbox" data-own="${key}" ${this.onlyOwn[key] ? "checked" : ""}> ${esc(this.t("only_own"))}</label></div>`;
+  }
+  filtered(key, fields) {
+    const q = (this.filter[key] || "").toLowerCase();
+    return fields.filter((f) => (!this.onlyOwn[key] || f.overridden) &&
+      (!q || [f.key, f.description, fieldName(this.lang, f.key)].some((x) => x && String(x).toLowerCase().includes(q))));
+  }
+
+  schemaFields(sec, obj, extraKeys = []) {
+    const sch = this.schema(sec); const keys = [...new Set([...Object.keys(sch), ...Object.keys(obj || {}).filter((k) => !k.startsWith("_")), ...extraKeys])];
+    return keys.map((k) => {
+      const spec = sch[k] || {}; const has = obj && k in obj; const v = has ? obj[k] : spec.default;
+      return { key: k, value: v, description: spec.description, widget: guessWidget(k, spec, v, sec), options: spec.enum || KNOWN_ENUMS[k],
+        origin: has ? "here" : "builtin", overridden: has, inherited: spec.default, inherited_origin: "builtin" };
+    });
+  }
+
+  // essential fields first, the rest collapsed under "Advanced options" (a search shows every match)
+  splitRows(key, fields, essential, rowFn) {
+    const list = this.filtered(key, fields);
+    if ((this.filter[key] || "") || this.onlyOwn[key]) return `<table class="stack form">${list.map(rowFn).join("")}</table>`;
+    const ess = essential.map((k) => list.find((f) => f.key === k)).filter(Boolean);
+    const adv = list.filter((f) => !essential.includes(f.key));
+    return `<table class="stack form">${ess.map(rowFn).join("")}</table>
+      ${adv.length ? `<details class="adv" data-adv="${key}" ${this.advOpen[key] ? "open" : ""}><summary>${esc(this.t("adv_title", { n: adv.length }))}</summary>
+        <p class="hint">${esc(this.t("adv_help"))}</p><table class="stack form">${adv.map(rowFn).join("")}</table></details>` : ""}`;
+  }
+  r_defaults() {
+    const d = this.work.tracker.defaults || {};
+    const fields = this.schemaFields("camera", d).filter((f) => f.key !== "name");
+    return `<p class="hint">${esc(this.t("defaults_help"))} <code class="key">defaults</code></p>${this.filterBar("defaults")}
+      ${this.splitRows("defaults", fields, CAMERA_ESSENTIAL, (f) => this.fieldRow("defaults", f))}`;
+  }
+
+  snapUrl(cam) {
+    const ent = this._hass && this._hass.states && this._hass.states[`camera.${cam}`];
+    const pic = ent && ent.attributes && ent.attributes.entity_picture;
+    return pic ? `${pic}${pic.includes("?") ? "&" : "?"}t=${this.snapTs || 0}` : null;
+  }
+  // "Regresando a HOME… paso 3/6 (~25 s)" from the tracker's manual_progress; then the final answer in words
+  ptzStatus(cam) {
+    const T = (k, v) => this.t(k, v);
+    const st = this.camState(cam) || {}; const mp = st.manual_progress; const run = this.ptzRun && this.ptzRun.cam === cam ? this.ptzRun : null;
+    let line = "";
+    if (mp || run) {
+      const act = (run && run.act) || (mp && mp.action) || "";
+      const a = T(`act_${act}`);
+      const mine = mp && (!run || !run.req || mp.req === run.req || mp.action === run.act);
+      if (mine && mp.phase === "waiting") line = T("ptz_run_wait", { a });
+      else if (mine && mp.phase === "moving") {   // step = steps done; the one running now is step + 1
+        const i = mp.total ? Math.min(mp.step + 1, mp.total) : mp.step + 1;
+        line = T("ptz_run", { a, i, n: mp.total ? `/${mp.total}` : "", eta: mp.eta_s ? T("ptz_run_eta", { s: Math.round(mp.eta_s) }) : "" });
+      }
+      else line = T("ptz_sent", { a });
+      line = `<div class="progress" role="status"><span class="spin" aria-hidden="true"></span> ${esc(line)}</div><div class="hint">${esc(T("ptz_busy_note"))}</div>`;
+    }
+    const res = this.ptzMsg && (!run) && (!this.ptzMsg.camera || this.ptzMsg.camera === cam) ? this.ptzMsg : null;
+    let out = "";
+    if (res) {
+      const why = res.local ? show(res.reason) : ptzReason(this.lang, res.reason);
+      const head = res.ok ? T("ptz_done") : T("ptz_fail");
+      out = `<div class="${res.ok ? "msg" : "err"}" role="status">${esc(T(`act_${res.act}`) || res.act)} — ${esc(head)}: ${esc(why || "")}${res.pose ? ` · pose ${esc(res.pose.join(", "))}` : ""}</div>
+        ${res.replaced ? `<div class="info">ℹ ${esc(T("ptz_replaced"))}</div>` : ""}`;
+    }
+    return line + out;
+  }
+  rPtz(cam) { return `<div id="ptzbox">${this.rPtzInner(cam)}</div>`; }
+  rPtzInner(cam) {
+    const T = (k, v) => this.t(k, v);
+    const st = this.camState(cam); if (!st) return `<div class="card"><b>${esc(T("ptz_title"))}</b>: ${esc(T("ptz_nostate", { cam }))}</div>`;
+    const m = (this.ov.cameras[cam] || {}).manual || {};
+    const supported = m.supported !== false && "manual_allowed" in st;
+    const allowed = supported && !!st.manual_allowed;
+    const dis = allowed ? "" : "disabled";
+    const busy = !!(st.manual_progress || (this.ptzRun && this.ptzRun.cam === cam));
+    const whyDis = !supported ? T("ptz_unsupported") : !allowed ? T("ptz_disabled", { r: st.manual_refusal || "-" }) : "";
+    const b = (act, label, title) => `<button data-a="ptz" data-cam="${esc(cam)}" data-act="${act}" ${["stop", "resume"].includes(act) ? (supported ? "" : "disabled") : dis} class="${act === "stop" && busy ? "danger" : ""}" title="${esc(whyDis || title || act)}" aria-label="${esc(title || label)}">${label}</button>`;
+    const wps = (st.waypoints || []).map((w) => `<option value="${esc(w.name)}">${esc(w.name)} (${esc((w.pose || []).join(", "))})</option>`).join("");
+    const until = st.manual_until ? fmtTime(this.lang, st.manual_until) : null;
+    const url = this.snapUrl(cam);
+    const snap = url ? `<img class="snap" alt="${esc(cam)}" src="${esc(url)}">` : "";
+    const mp = st.manual_progress;
+    const stName = st.state === "MANUAL" && mp && mp.action === "home" ? T("act_home") : this.stateName(st.state);
+    return `<section class="card ptz" aria-label="${esc(T("ptz_title"))}"><h2>${esc(T("ptz_title"))}</h2>
+      <div class="ptzrow"><div>
+        ${whyDis ? `<div class="warn">${esc(whyDis)}</div>` : ""}
+        <div>${esc(T("ptz_info", { m: T(`mode_${st.mode}`), s: stName, p: (st.pose || []).join(", ") || "?", src: st.pose_source || "?", h: (st.home || []).join(", ") }))}</div>
+        <div>${until ? esc(T("ptz_held", { t: until })) : esc(T("ptz_not_held"))}</div>
+        <table class="pad" role="presentation"><tr><td></td><td>${b("up", "▲", T("ptz_up"))}</td><td></td></tr>
+          <tr><td>${b("left", "◀", T("ptz_left"))}</td><td>${b("home", "⌂", T("ptz_home"))}</td><td>${b("right", "▶", T("ptz_right"))}</td></tr>
+          <tr><td></td><td>${b("down", "▼", T("ptz_down"))}</td><td></td></tr></table>
+        <label>${esc(T("ptz_step"))} <select id="ptz-step"><option value="0">${esc(T("ptz_default_step"))}${st.manual_step ? ` (${esc(st.manual_step)})` : ` (${esc(T("ptz_one_cmd"))})`}</option>${[2, 4, 8, 13, 26].map((x) => `<option value="${x}">${x} u</option>`).join("")}</select></label>
+        ${b("stop", esc(T("ptz_stop")), T("ptz_stop"))} ${b("resume", esc(T("ptz_resume")), T("ptz_resume"))}
+        <div><label>${esc(T("ptz_goto"))} <input id="ptz-pose" size="10" placeholder="pan, tilt" value="${esc((st.pose || []).join(", "))}"></label>${b("goto", esc(T("ptz_go")), T("ptz_goto"))}</div>
+        ${wps ? `<div><label>${esc(T("ptz_wp"))} <select id="ptz-wp">${wps}</select></label>${b("waypoint", esc(T("ptz_go")), T("ptz_wp"))}</div>` : ""}
+        <div id="ptzstatus" aria-live="polite">${this.ptzStatus(cam)}</div>
+        <p class="hint">${esc(T("ptz_help", { h: st.manual_hold_s ?? "manual_hold_s" }))}</p>
+      </div>${snap ? `<div>${snap}</div>` : ""}</div></section>`;
+  }
+
+  r_camera() {
+    const cam = this.camSelect();
+    const pad = this.rPtz(this.sel.cam);
+    const fields = this.forms.camera;
+    if (!fields) return `${cam}${pad}<p>${esc(this.t("loading"))}</p>`;
+    return `${cam}${pad}${this.srvLines(`cam:${this.sel.cam}`)}<p class="hint">${esc(this.t("camera_help"))}</p>${this.filterBar("camera")}
+      ${this.splitRows("camera", fields, CAMERA_ESSENTIAL, (f) => this.fieldRow(`camera:${this.sel.cam}`, f, { cam: this.sel.cam }))}`;
+  }
+
+  // "Restricted area: si una persona desconocida (score ≥ 0.75) está 3 s en cualquier parte de la imagen, suena
+  // «area_restringida»; personas conocidas: a, b → «bienvenida»; híbrido"
+  zoneSentence(z) {
+    const T = (k, v) => this.t(k, v);
+    const v = this.zoneResolved(z);
+    const labels = Array.isArray(v.labels) ? v.labels : [];
+    const people = Array.isArray(v.exclude_sub_labels) ? v.exclude_sub_labels : [];
+    const art = (l) => (ARTICLE[this.lang] && ARTICLE[this.lang][l]) || `«${this.L(l)}»`;
+    const who = labels.map((l) => (l === "person" && people.length ? T("zs_unknown_person") : art(l))).join(T("zs_or")) || "?";
+    const whole = (v.pan === undefined || v.pan === null) && (v.tilt === undefined || v.tilt === null);
+    const fz = Array.isArray(v.frigate_zones) ? v.frigate_zones : [];
+    const where = !whole ? T("zs_where_area") : fz.length ? T("zs_where_fz", { z: fz.map((x) => `«${x}»`).join(T("zs_or")) }) : T("zs_where_whole");
+    let s = `${z.name || "?"}: ${T("zs_if", { who, s: fmtScore(v.min_score), d: v.dwell_s ?? "?", where })}, ${v.alert ? T("zs_sounds", { a: v.alert }) : T("zs_silent")}`;
+    const parts = [];
+    if (people.length) parts.push(T("zs_known", { p: people.join(", ") }) + (v.welcome_alert ? T("zs_welcome", { w: v.welcome_alert }) : ""));
+    if (people.length && v.exempt_scope) parts.push(T(`scope_n_${v.exempt_scope}`));
+    if (Array.isArray(v.schedule) && v.schedule.length) parts.push(T("zs_sched", { h: v.schedule.join(", ") }));
+    if (v.enabled === false) parts.push(T("zs_off"));
+    return parts.length ? `${s}; ${parts.join("; ")}` : s;
+  }
+  zoneSummary(z) { return this.zoneSentence(z); }
+
+  rWizard() {
+    const T = (k, v) => this.t(k, v); const w = this.wz; const N = 5;
+    const er = (k) => (w.errs[k] ? `<div class="err" role="alert">${esc(w.errs[k])}</div>` : "");
+    const cams = this.cameras();
+    const fl = this.frigateLabels(w.camera) || [];
+    const cand = [...new Set([...fl, "person", "dog", "cat", ...w.labels])];
+    const alerts = Object.keys(this.work.alerts.alerts || {});
+    const zdef = { ...(this.za().defaults || {}) }; const sch = this.schema("zone");
+    const dflt = (k) => (zdef[k] !== undefined ? zdef[k] : sch[k] ? sch[k].default : "");
+    const cal = (this.za().calibration || {})[w.camera];
+    let body = "";
+    if (w.step === 1) body = `<label class="block">${esc(T("wz_name"))} <input data-c="wz" data-k="name" value="${esc(w.name)}" autocomplete="off"><span class="hint">${esc(T("wz_name_help"))}</span></label>${er("name")}
+      <label class="block">${esc(T("wz_camera"))} <select data-c="wz" data-k="camera">${cams.map((c) => `<option ${c === w.camera ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>${er("camera")}`;
+    if (w.step === 2) body = `<div><b>${esc(T("wz_labels"))}</b></div><div class="chips">${cand.map((l) => `<button class="chip ${w.labels.includes(l) ? "on" : ""}" aria-pressed="${w.labels.includes(l)}" data-a="wz-label" data-l="${esc(l)}">${esc(this.L(l))}</button>`).join("")}</div>${er("labels")}
+      <label class="block">${esc(T("min_score"))} <input data-c="wz" data-k="min_score" inputmode="decimal" size="6" value="${esc(w.min_score)}" placeholder="${esc(fmtScore(dflt("min_score")))}"><span class="hint">${esc(T("h_min_score"))}</span></label>${er("min_score")}`;
+    if (w.step === 3) body = `<label class="block">${esc(T("wz_dwell"))} <input data-c="wz" data-k="dwell_s" inputmode="decimal" size="6" value="${esc(w.dwell_s)}" placeholder="${esc(dflt("dwell_s"))}"> s<span class="hint">${esc(T("h_dwell"))}</span></label>${er("dwell_s")}`;
+    if (w.step === 4) body = `<label class="block">${esc(T("wz_alert"))} <select data-c="wz" data-k="alert"><option value="">${esc(T("wz_noalert"))}</option>${alerts.map((a) => `<option ${a === w.alert ? "selected" : ""}>${esc(a)}</option>`).join("")}</select><span class="hint">${esc(T("h_alert"))}</span></label>`;
+    if (w.step === 5) body = `<label class="block">${esc(T("wz_sched"))} <input data-c="wz" data-k="schedule" value="${esc(w.schedule)}" placeholder="08:00-22:00"><span class="hint">${esc(T("h_sched"))}</span></label>${er("schedule")}
+      <fieldset><legend>${esc(T("wz_area"))}</legend>
+        <label class="block"><input type="radio" name="wzarea" data-c="wz" data-k="area" value="whole" ${w.area !== "rect" ? "checked" : ""}> ${esc(T("wz_area_whole"))}</label>
+        <label class="block"><input type="radio" name="wzarea" data-c="wz" data-k="area" value="rect" ${w.area === "rect" ? "checked" : ""} ${cal ? "" : "disabled"}> ${esc(T("wz_area_draw"))}</label>
+        ${cal ? "" : `<div class="info">ℹ ${esc(T("area_nocal"))}</div>`}</fieldset>`;
+    return `<section class="card wizard" aria-label="${esc(T("zone_new"))}"><h2>${esc(T("wz_title", { i: w.step, n: N }))}</h2>${body}
+      <div class="row">${w.step > 1 ? `<button data-a="wz-back">${esc(T("wz_back"))}</button>` : ""}
+        <button class="primary" data-a="wz-next">${esc(w.step < N ? T("wz_next") : T("wz_finish"))}</button>
+        <button data-a="wz-cancel">${esc(T("wz_cancel"))}</button></div></section>`;
+  }
+
+  // one essential field of the zone editor, with its inherited value and help
+  zRow(z, k, label, help, input, own, inh, errs) {
+    const T = (x, v) => this.t(x, v);
+    const e = errs[k];
+    return `<tr class="${own ? "own" : ""}"><td data-h=""><b>${esc(label)}</b> <code class="key">${esc(k)}</code><div class="hint">${esc(help)}</div></td>
+      <td>${input}${e ? `<div class="err" role="alert">${esc(T(e[0], { v: e[1], c: e[1] }))}</div>` : ""}</td>
+      <td>${own ? `<span class="pill ok">${esc(T("origin_here"))}</span>${inh !== undefined && inh !== null && inh !== "" ? `<div class="hint">${esc(T("inherited"))}: ${esc(this.fmtVal(inh))}</div>` : ""}${k !== "name" && k !== "camera" ? ` <button class="linkish" data-a="zf-reset" data-z="${esc(z.name)}" data-k="${k}">${esc(T("reset"))}</button>` : ""}`
+        : `<span class="pill">${esc(T("inherited"))}: ${esc(inh === undefined || inh === null || inh === "" ? T("o_unset") : this.fmtVal(inh))}</span>`}</td></tr>`;
+  }
+  inheritedZone(z, k) {   // value this key would have without the zone's own setting
+    const tmp = { ...z }; delete tmp[k]; return this.zoneResolved(tmp)[k];
+  }
+
+  rZoneEditor(z) {
+    const T = (k, v) => this.t(k, v);
+    const za = this.za(); const zn = z.name; const v = this.zoneResolved(z); const errs = this.zoneErrors(z);
+    const at = (k, t) => `data-c="zf" data-z="${esc(zn)}" data-k="${k}" data-t="${t}"`;
+    const own = (k) => Object.prototype.hasOwnProperty.call(z, k) && z[k] !== null && z[k] !== undefined;
+    const inh = (k) => this.inheritedZone(z, k);
+    const alerts = Object.keys(this.work.alerts.alerts || {});
+    const sel = (k, opts, cur, none = true, names = null) => `<select ${at(k, "text")}>${none ? `<option value="">${esc(T("o_unset"))}</option>` : ""}${opts.map((o) => `<option value="${esc(o)}" ${o === cur ? "selected" : ""}>${esc(names ? names(o) : o)}</option>`).join("")}</select>`;
+    const fl = this.frigateLabels(z.camera) || [];
+    const labels = Array.isArray(v.labels) ? v.labels : [];
+    const cand = [...new Set([...fl, "person", "dog", "cat", ...labels])];
+    const chips = `<div class="chips" role="group">${cand.map((l) => `<button class="chip ${labels.includes(l) ? "on" : ""}" aria-pressed="${labels.includes(l)}" data-a="zl-toggle" data-z="${esc(zn)}" data-l="${esc(l)}">${esc(this.L(l))}</button>`).join("")}</div>`;
+    const rows = [
+      this.zRow(z, "name", T("wz_name"), T("wz_name_help"), `<input ${at("name", "text")} value="${esc(z.name)}">`, true, undefined, errs),
+      this.zRow(z, "camera", T("wz_camera"), "", sel("camera", this.cameras(), z.camera, false), true, undefined, errs),
+      this.zRow(z, "enabled", T("zone_enabled"), "", `<input type="checkbox" ${at("enabled", "bool")} ${v.enabled !== false ? "checked" : ""}>`, own("enabled"), inh("enabled"), errs),
+      this.zRow(z, "labels", T("zone_what"), T("h_labels"), chips, own("labels"), (inh("labels") || []).map((l) => this.L(l)).join(", "), errs),
+      this.zRow(z, "min_score", T("min_score"), T("h_min_score"), `<input ${at("min_score", "num")} inputmode="decimal" size="6" value="${esc(own("min_score") ? z.min_score : "")}" placeholder="${esc(fmtScore(inh("min_score")))}">`, own("min_score"), inh("min_score"), errs),
+      this.zRow(z, "dwell_s", T("zone_howlong"), T("h_dwell"), `<input ${at("dwell_s", "num")} inputmode="decimal" size="6" value="${esc(own("dwell_s") ? z.dwell_s : "")}" placeholder="${esc(inh("dwell_s") ?? "")}"> s`, own("dwell_s"), inh("dwell_s"), errs),
+      this.zRow(z, "alert", T("zone_alertq"), T("h_alert"), sel("alert", alerts, own("alert") ? z.alert : ""), own("alert"), inh("alert"), errs),
+      this.zRow(z, "schedule", T("zone_when"), T("h_sched"), `<input ${at("schedule", "list")} value="${esc(own("schedule") ? z.schedule.join(", ") : "")}" placeholder="${esc((inh("schedule") || []).join(", ") || "08:00-22:00")}">`, own("schedule"), (inh("schedule") || []).join(", "), errs),
+      this.zRow(z, "exclude_sub_labels", T("zone_people"), T("h_people"), `<input ${at("exclude_sub_labels", "list")} value="${esc(own("exclude_sub_labels") ? z.exclude_sub_labels.join(", ") : "")}" placeholder="${esc((inh("exclude_sub_labels") || []).join(", "))}">`, own("exclude_sub_labels"), (inh("exclude_sub_labels") || []).join(", "), errs),
+      this.zRow(z, "welcome_alert", T("zone_welcome"), T("h_welcome"), sel("welcome_alert", alerts, own("welcome_alert") ? z.welcome_alert : ""), own("welcome_alert"), inh("welcome_alert"), errs),
+      this.zRow(z, "exempt_scope", T("zone_scope"), "", `${sel("exempt_scope", ["zone", "hybrid", "person"], own("exempt_scope") ? z.exempt_scope : "", true, (o) => `${T(`scope_n_${o}`)} (${o})`)}
+        <details><summary>${esc(T("scope_title"))}</summary><ul class="help"><li>${esc(T("scope_zone"))}</li><li>${esc(T("scope_hybrid"))}</li><li>${esc(T("scope_person"))}</li></ul></details>
+        ${v.exempt_scope === "person" ? `<div class="warn">⚠ ${esc(T("scope_person_warn"))}</div>` : ""}`, own("exempt_scope"), inh("exempt_scope"), errs),
+    ].join("");
+    const advFields = (this.forms.zone || []).filter((f) => !ZONE_ESSENTIAL.includes(f.key));
+    const tpls = Object.keys(za.templates || {});
+    const adv = advFields.length ? `<details class="adv" data-adv="zone" ${this.advOpen.zone ? "open" : ""}><summary>${esc(T("adv_title", { n: advFields.length }))}</summary>
+      <p class="hint">${esc(T("adv_help"))} ${esc(T("zone_layers"))}</p><table class="stack form">${advFields.map((f) => (f.key === "template"
+        ? this.fieldRow(`zone:${zn}`, { ...f, widget: "select", options: tpls }) : this.fieldRow(`zone:${zn}`, f))).join("")}</table></details>` : "";
+    return `<section class="card zedit" aria-label="${esc(T("zone"))} ${esc(zn)}">
+      <h2>${esc(T("zone"))} ${esc(zn)} <button class="danger" data-a="zone-del" data-n="${esc(zn)}">${esc(T("delete"))}</button></h2>
+      ${this.srvLines(`zone:${zn}`)}
+      <div class="card summary"><div class="hint">${esc(T("preview_live"))}</div><div class="big" id="zone-preview" aria-live="polite">${esc(this.zoneSentence(z))}</div></div>
+      ${(this.forms.zoneWarn || []).map((w) => `<div class="info">ℹ ${esc(w)}</div>`).join("")}
+      <table class="stack form">${rows}</table>
+      ${this.rArea(z, v, errs)}
+      ${adv}</section>`;
+  }
+
+  rArea(z, v, errs) {
+    const T = (k, x) => this.t(k, x);
+    const zn = z.name; const whole = (v.pan === undefined || v.pan === null) && (v.tilt === undefined || v.tilt === null);
+    const g = this.areaGeom(z); const at = (k, t) => `data-c="zf" data-z="${esc(zn)}" data-k="${k}" data-t="${t}"`;
+    const st = g.st || {}; const isPtz = !!(st.range || g.cal);
+    const fzAvail = this.frigate && this.frigate.zones ? (this.frigate.zones[z.camera] || []) : [];
+    let inner = "";
+    if (whole) {
+      inner = `<label class="block">${esc(T("fz_label"))} <input ${at("frigate_zones", "list")} value="${esc((z.frigate_zones || []).join(", "))}" placeholder="${esc(fzAvail.join(", "))}">
+        <span class="hint">${esc(T("fz_help"))}${fzAvail.length ? ` ${esc(T("fz_avail", { l: fzAvail.join(", ") }))}` : ""}</span></label>`;
+    } else {
+      const inputs = `<div class="row"><label>${esc(T("pan_l"))} <input ${at("pan", "range")} size="10" value="${esc((v.pan || []).join(", "))}"></label>
+        <label>${esc(T("tilt_l"))} <input ${at("tilt", "range")} size="10" value="${esc((v.tilt || []).join(", "))}"></label></div><div class="hint">${esc(T("range_help"))}</div>
+        ${errs.pan || errs.tilt ? `<div class="err">${esc(T("e_range"))}</div>` : ""}`;
+      let pic = "";
+      const url = this.snapUrl(z.camera);
+      if (!g.cal) pic = `<div class="info">ℹ ${esc(T("area_nocal"))}</div>`;
+      else if (!g.pose) pic = `<div class="info">ℹ ${esc(T("area_nopose"))}</div>`;
+      else if (!url) pic = `<div class="info">ℹ ${esc(T("area_nosnap", { c: z.camera }))}</div>`;
+      else {
+        let rect = "", out = false;
+        if (Array.isArray(v.pan) && Array.isArray(v.tilt) && !rangeErr(v.pan) && !rangeErr(v.tilt)) {
+          const xs = v.pan.map(g.xOf).sort((a, b) => a - b), ys = v.tilt.map(g.yOf).sort((a, b) => a - b);
+          const x0 = Math.max(0, xs[0]), x1 = Math.min(1, xs[1]), y0 = Math.max(0, ys[0]), y1 = Math.min(1, ys[1]);
+          if (x1 > x0 && y1 > y0) rect = `<div class="zrect" style="left:${(x0 * 100).toFixed(1)}%;top:${(y0 * 100).toFixed(1)}%;width:${((x1 - x0) * 100).toFixed(1)}%;height:${((y1 - y0) * 100).toFixed(1)}%"></div>`;
+          else out = true;
+        }
+        pic = `<div class="hint">${esc(T("area_draw_help", { p: g.pose.join(", ") }))} <button class="linkish" data-a="snap-refresh">↻</button></div>
+          <div class="drawwrap"><img class="snap" alt="${esc(z.camera)}" src="${esc(url)}" draggable="false"><div id="area-draw" data-z="${esc(zn)}">${rect}<div class="drawrect"></div></div></div>
+          ${out ? `<div class="warn">${esc(T("area_out"))} <button data-a="area-goto" data-z="${esc(zn)}" title="${esc(T("area_goto_help"))}">${esc(T("area_goto"))}</button></div><div class="hint">${esc(T("area_goto_help"))}</div>` : ""}
+          <div id="area-ptz" data-cam="${esc(z.camera)}" aria-live="polite">${this.ptzStatus(z.camera)}</div>`;
+      }
+      inner = `${inputs}${pic}${this.rMinimap(z, v, g)}`;
+    }
+    return `<fieldset class="area"><legend>${esc(T("zone_where"))}</legend>
+      ${isPtz ? `<p class="hint">${esc(T("area_explain"))}</p>` : ""}
+      <div class="seg" role="group" aria-label="${esc(T("zone_where"))}">
+        <button data-a="area-mode" data-z="${esc(zn)}" data-v="whole" class="${whole ? "on" : ""}" aria-pressed="${whole}">${esc(T("area_whole"))}</button>
+        <button data-a="area-mode" data-z="${esc(zn)}" data-v="rect" class="${whole ? "" : "on"}" aria-pressed="${!whole}">${esc(T("area_rect"))}</button></div>
+      ${errs.area ? `<div class="err" role="alert">${esc(T(errs.area[0], { c: errs.area[1] }))}</div>` : ""}
+      ${inner}</fieldset>`;
+  }
+
+  // mini-map of the whole range of movement: tracking/forbidden boxes, this zone, the current view and pose
+  rMinimap(z, v, g) {
+    const st = g.st || {}; const rg = st.range; if (!rg || !Array.isArray(rg.limits)) return "";
+    const [a0, a1, e0, e1] = rg.limits; if (!(a1 > a0 && e1 > e0)) return "";
+    const W = 320, Hh = Math.max(80, Math.min(200, Math.round(W * (e1 - e0) / (a1 - a0))));
+    const leftLarger = g.cal ? g.ps < 0 : !!st.left_increases_angle;
+    const X = (p) => (leftLarger ? (a1 - p) / (a1 - a0) : (p - a0) / (a1 - a0)) * W;
+    const Y = (t) => ((e1 - t) / (e1 - e0)) * Hh;
+    const box = (b, cls) => { const xa = X(b[0]), xb = X(b[1]), ya = Y(b[2]), yb = Y(b[3]);
+      return `<rect class="${cls}" x="${Math.min(xa, xb).toFixed(1)}" y="${Math.min(ya, yb).toFixed(1)}" width="${Math.abs(xb - xa).toFixed(1)}" height="${Math.abs(yb - ya).toFixed(1)}"/>`; };
+    const clampB = (b) => [Math.max(a0, Math.min(a1, b[0])), Math.max(a0, Math.min(a1, b[1])), Math.max(e0, Math.min(e1, b[2])), Math.max(e0, Math.min(e1, b[3]))];
+    let svg = (rg.track || []).map((b) => box(clampB(b), "mm-track")).join("") + (rg.forbidden || []).map((b) => box(clampB(b), "mm-forb")).join("");
+    if (Array.isArray(v.pan) && Array.isArray(v.tilt) && !rangeErr(v.pan) && !rangeErr(v.tilt)) svg += box(clampB([v.pan[0], v.pan[1], v.tilt[0], v.tilt[1]]), "mm-zone");
+    if (g.cal && g.pose) svg += box(clampB([g.pose[0] - g.pu / 2, g.pose[0] + g.pu / 2, g.pose[1] - g.tu / 2, g.pose[1] + g.tu / 2]), "mm-view");
+    if (g.pose) svg += `<circle class="mm-pose" cx="${X(g.pose[0]).toFixed(1)}" cy="${Y(g.pose[1]).toFixed(1)}" r="4"/>`;
+    const lab = (txt, x, y, anchor) => `<text x="${x}" y="${y}" text-anchor="${anchor}" class="mm-lab">${esc(txt)}</text>`;
+    svg += lab(`${leftLarger ? a1 : a0}`, 2, Hh - 3, "start") + lab(`${leftLarger ? a0 : a1}`, W - 2, Hh - 3, "end") + lab(`${e1}`, 2, 11, "start");
+    return `<figure class="minimap"><figcaption>${esc(this.t("minimap_title"))}</figcaption>
+      <svg viewBox="0 0 ${W} ${Hh}" width="${W}" height="${Hh}" role="img" aria-label="${esc(this.t("minimap_title"))}"><rect class="mm-lim" x="0" y="0" width="${W}" height="${Hh}"/>${svg}</svg>
+      <div class="hint">${esc(this.t("mm_legend"))}</div></figure>`;
+  }
+
+  r_zones() {
+    const T = (k, v) => this.t(k, v);
+    const za = this.za(); const zones = za.zones || []; const tpls = Object.keys(za.templates || {});
+    const top = `<div class="zonehead"><p class="hint">${esc(T("zones_intro"))}</p>
+      <button class="primary big" data-a="zone-new" ${this.wz ? "disabled" : ""}>＋ ${esc(T("zone_new"))}</button></div>`;
+    const cards = zones.length ? `<h2>${esc(T("zones_list"))} (${zones.length})</h2><div class="grid">${zones.map((z) => {
+      const e = Object.keys(this.zoneErrors(z)).length || (this.srvErr[`zone:${z.name}`] || []).length;
+      return `<article class="card zcard ${z.name === this.sel.zone ? "on" : ""} ${e ? "haserr" : ""}"><header><b>${esc(z.name)}</b> <span class="pill">${esc(z.camera || "?")}</span>${z.enabled === false ? ` <span class="pill warn">${esc(T("zs_off"))}</span>` : ""}</header>
+        <p>${esc(this.zoneSentence(z))}</p>${e ? `<div class="err">⚠ ${esc(T("err_fields", { n: e }))}</div>` : ""}${z.name === this.sel.zone ? "" : this.srvLines(`zone:${z.name}`)}
+        <div class="row"><button data-a="zone-pick" data-n="${esc(z.name)}" data-toggle="1" aria-pressed="${z.name === this.sel.zone}">${esc(T("zone_edit"))}</button>
+        <button class="danger" data-a="zone-del" data-n="${esc(z.name)}">${esc(T("delete"))}</button></div></article>`;
+    }).join("")}</div>` : `<div class="card empty">${esc(T("zones_empty"))}</div>`;
+    const zsel = this.sel.zone && zones.find((z) => z.name === this.sel.zone);
+    const editor = zsel ? this.rZoneEditor(zsel) : "";
+    const tsel = `<div class="row"><label>${esc(T("tpl"))} <select data-sel="tpl"><option></option>${tpls.map((t) => `<option ${t === this.sel.tpl ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label>
+      <input id="tpl-new" aria-label="${esc(T("tpl_new_ph"))}" placeholder="${esc(T("tpl_new_ph"))}"><button data-a="tpl-add">＋ ${esc(T("tpl_add"))}</button></div>`;
+    const tform = this.sel.tpl && (za.templates || {})[this.sel.tpl] ? `<h3>${esc(T("tpl"))} ${esc(this.sel.tpl)} <button class="danger" data-a="tpl-del" data-n="${esc(this.sel.tpl)}">${esc(T("delete"))}</button></h3>
+      <table class="stack form">${this.schemaFields("zone", za.templates[this.sel.tpl]).filter((f) => !["name", "camera", "template"].includes(f.key)).map((f) => this.fieldRow(`template:${this.sel.tpl}`, f)).join("")}</table>` : "";
+    const dform = `<details><summary>${esc(T("zdefaults"))} <code class="key">zone_alerts.defaults</code></summary><table class="stack form">${this.schemaFields("zone", za.defaults || {}).filter((f) => !["name", "camera", "template", "pan", "tilt", "alert"].includes(f.key)).map((f) => this.fieldRow("zdefaults", f)).join("")}</table></details>`;
+    const advAll = `<details class="adv" data-adv="zones_all" ${this.advOpen.zones_all ? "open" : ""}><summary>${esc(T("adv_zones"))}</summary>
+      <h3>${esc(T("tpls_title"))} <code class="key">zone_alerts.templates</code></h3>${tsel}${tform}${dform}
+      <details><summary>${esc(T("calibration"))}</summary><table class="stack form">${this.fieldRow("zcal", { key: "calibration", value: za.calibration || {}, widget: "json", description: "per camera: pan_units_per_frame, tilt_units_per_frame, pan_sign, tilt_sign (docs/zone-alerts.md §1)", overridden: true })}</table></details></details>`;
+    return `${top}${this.wz ? this.rWizard() : ""}${cards}${editor}${advAll}`;
+  }
+
+  alertSummary(name) {
+    const T = (k, v) => this.t(k, v);
+    const a = this.work.alerts; const al = (a.alerts || {})[name] || {}; const d = a.alert_defaults || {};
+    const pick = (k) => (k in al ? al[k] : d[k]);
+    const spk = pick("speakers") || [];
+    const sch = pick("schedule");
+    const schTxt = Array.isArray(sch) && sch.length ? `${sch.map((r) => { const [x, y] = r.split("-"); return T("al_sched_txt", { a: x, b: y }); }).join(", ")} ${T("al_sched_note")}` : T("al_always");
+    const notify = al.notify === null ? false : !!(al.notify || d.notify);
+    const clip = al.clip === null ? false : !!(al.clip || d.clip);
+    const cool = pick("cooldown_s");
+    return `<div class="chips">${esc(T("al_speakers"))}: ${spk.length ? spk.map((s) => `<span class="chip on">🔊 ${esc(s)}</span>`).join("") : `<i>${esc(T("al_nospk"))}</i>`}</div>
+      <div>${esc(T("al_sched"))}: ${esc(schTxt)}</div>
+      <div>${esc(T("al_msg"))}: ${esc(notify ? T("al_on") : T("al_off"))}${al.notify && al.notify.title ? ` («${esc(al.notify.title)}»)` : ""} · ${esc(T("al_clip"))}: ${esc(clip ? T("al_on") : T("al_off"))}${cool !== undefined && cool !== null ? ` · ${esc(T("al_cool"))}: ${esc(cool)} s` : ""}</div>`;
+  }
+
+  r_alerts() {
+    const T = (k, v) => this.t(k, v);
+    const a = this.work.alerts; const names = Object.keys(a.alerts || {});
+    const list = names.length ? `<div class="grid">${names.map((n) => `<button class="card pick ${n === this.sel.alert ? "on" : ""}" aria-pressed="${n === this.sel.alert}" data-a="alert-pick" data-n="${esc(n)}"><b>${esc(n)}</b>${this.alertSummary(n)}</button>`).join("")}</div>`
+      : `<div class="card empty">${esc(T("alerts_empty"))}</div>`;
+    const add = `<div class="row"><input id="alert-new" aria-label="${esc(T("alert_new_ph"))}" placeholder="${esc(T("alert_new_ph"))}"><button data-a="alert-add">＋ ${esc(T("alert_add"))}</button></div>`;
+    let aform = "";
+    if (this.sel.alert && a.alerts[this.sel.alert]) {
+      const rows = this.forms.alert || [];
+      const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+      const keys = [...new Set([...ALERT_KEYS.map((x) => x[0]), ...rows.map((r) => r.key)])];
+      aform = `<h2>${esc(T("alert"))} ${esc(this.sel.alert)} <button class="danger" data-a="alert-del" data-n="${esc(this.sel.alert)}">${esc(T("delete"))}</button></h2>
+        <p class="hint">${esc(T("alert_layers"))}</p>
+        ${this.splitRows("alert", keys.map((k) => { const r = byKey[k] || { value: undefined, origin: "unset" }; const w = r.widget || (ALERT_KEYS.find((x) => x[0] === k) || [k, "json"])[1];
+          return { ...r, key: k, widget: w, overridden: !!(r.origin && r.origin.startsWith("alert") && r.origin !== "alert_defaults") }; }), ALERT_ESSENTIAL, (f) => this.fieldRow(`alert:${this.sel.alert}`, f))}`;
+    }
+    const d = a.alert_defaults || {};
+    const dform = `<details><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary><table class="stack form">${ALERT_KEYS.filter(([k]) => k !== "steps" && k !== "names").map(([k, w]) => this.fieldRow("adefaults", { key: k, widget: w, value: d[k], overridden: k in d, origin: k in d ? "alert_defaults" : "unset" })).join("")}</table></details>`;
+    const spk = `<details><summary>${esc(T("al_speakers_title"))} <code class="key">speakers</code></summary><table class="stack form">${Object.entries(a.speakers || {}).map(([cam, v]) => this.fieldRow("speakers", { key: cam, widget: "json", value: v, overridden: true, origin: "here" })).join("")}</table>
+      <p class="hint">${esc(T("al_speakers_help"))}</p></details>`;
+    return `${list}${add}${aform}<label class="block"><input type="checkbox" ${a.silent_notify !== false ? "checked" : ""} data-c="snotify"> ${esc(T("al_silent_notify"))} <code class="key">silent_notify</code></label>${dform}${spk}`;
+  }
+
+  r_raw() {
+    return `<p class="hint">${esc(this.t("raw_help"))}</p>
+      <div class="raw"><div><h3>tracker.json</h3><textarea id="raw-tracker" aria-label="tracker.json" rows="30">${esc(JSON.stringify(this.work.tracker, null, 2))}</textarea></div>
+      <div><h3>alerts.json</h3><textarea id="raw-alerts" aria-label="alerts.json" rows="30">${esc(JSON.stringify(this.work.alerts, null, 2))}</textarea></div></div>
+      <button data-a="raw-apply">${esc(this.t("raw_apply"))}</button>`;
+  }
+
+  r_backups() {
+    const T = (k, v) => this.t(k, v);
+    const b = this.cur.backups || [];
+    const rows = b.map((x) => {
+      const o = typeof x === "string" ? { name: x } : x; const bi = backupInfo(o.name);
+      const when = bi.date ? fmtDate(this.lang, bi.date) : (o.ts || o.time || "");
+      const file = bi.file === "tracker" ? T("bk_tracker") : bi.file === "alerts" ? T("bk_alerts") : (o.files ? show(o.files) : "");
+      const origin = bi.origin === "panel" ? T("bk_panel") : (bi.origin || o.reason || "").replace(/-/g, " ");
+      return `<tr><td data-h="${esc(T("bk_when"))}"><b>${esc(when)}</b></td><td data-h="${esc(T("bk_file"))}">${esc(file)}</td><td data-h="${esc(T("bk_origin"))}">${esc(origin)}<div><code class="key">${esc(o.name)}</code></div></td>
+        <td><button data-a="restore" data-n="${esc(o.name)}" ${this.cur.allow_write === false ? "disabled" : ""}>${esc(T("restore"))}</button></td></tr>`;
+    }).join("");
+    return `<p class="hint">${esc(T("bk_help"))}</p>${rows ? `<table class="stack"><thead><tr><th>${esc(T("bk_when"))}</th><th>${esc(T("bk_file"))}</th><th>${esc(T("bk_origin"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="card empty">${esc(T("bk_empty"))}</div>`}`;
+  }
+
+  // ================================================================================================ History tab
+  hInit() {
+    if (this.h) return this.h;
+    let f = null;
+    try { f = JSON.parse((globalThis.sessionStorage && globalThis.sessionStorage.getItem("ptz_tracker_hist_f")) || "null"); } catch (e) { f = null; }
+    let blur = false;
+    try { blur = (globalThis.localStorage && globalThis.localStorage.getItem("ptz_tracker_blur")) === "1"; } catch (e) { blur = false; }
+    this.h = { rows: new Map(), list: [], status: "idle", error: "", errKind: "", more: false, pages: 0, cursor: null,
+      newest: null, polledAt: 0, pollErr: false, busy: false, pending: new Set(), shown: new Set(), hl: new Set(), announce: "",
+      sel: null, pushed: false, media: {}, exportStates: {}, playing: null, eventClip: null, photoErr: {}, slow: false,
+      f: { range: "7d", camera: "", alert: "", person: "", unknownOnly: false, showSkipped: false, dateFrom: "", dateTo: "", ...(isObj(f) ? f : {}) },
+      blur, fOpen: null };
+    return this.h;
+  }
+  hSaveF() { try { globalThis.sessionStorage && globalThis.sessionStorage.setItem("ptz_tracker_hist_f", JSON.stringify(this.h.f)); } catch (e) { /* best effort */ } }
+  hNow() { return Date.now(); }
+  hCtx() { return { now: this.hNow() / 1000, alerts: this.cur && this.cur.alerts, exportStates: this.h.exportStates }; }
+  hRebuild() { this.h.list = buildIncidents([...this.h.rows.values()], this.hCtx()); }
+  hAddRows(items) {
+    let added = 0;
+    for (const r of items || []) { if (!r || !H_EVENTS.has(r.event)) continue; const id = hRowId(r); if (!this.h.rows.has(id)) { this.h.rows.set(id, r); added++; }
+      const t = num(r.ts); if (t !== null && (this.h.newest === null || t > this.h.newest)) this.h.newest = t; }
+    return added;
+  }
+  hVisible() {
+    const h = this.h; const rg = hRange(h.f, this.hNow());
+    return filterIncidents(h.list, { ...h.f, from: rg.from, to: rg.to }).filter((i) => !h.pending.has(i.key));
+  }
+  async hJournal(args) {
+    const r = await this.ws("journal", { kind: "alerts", ...args }, 20000);
+    if (!r || r.ok === false || !Array.isArray(r.items)) {
+      const e = new Error(((r && r.errors) || []).join("; ") || "no answer"); e.unavailable = !!(r && r.unavailable); throw e;
+    }
+    return r.items;
+  }
+  hErrKind(e) {
+    const code = e && (e.code || (e.error && e.error.code));
+    if (code === "unauthorized" || /unauthori[sz]ed|admin/i.test(String(e && e.message))) return "admin";
+    if (e && e.unavailable) return "unavailable";
+    return "error";
+  }
+  // first page (or a reload after a server-side filter change): since = range start, until = range end
+  async hLoad() {
+    const h = this.hInit(); if (h.busy) return;
+    h.busy = true; h.status = "loading"; h.error = ""; h.rows = new Map(); h.list = []; h.pending = new Set(); h.newest = null;
+    h.cursor = null; h.more = false; h.pages = 0; h.slow = false; h.seq = (h.seq || 0) + 1; const seq = h.seq;
+    setTimeout(() => { if (h.seq === seq && h.status === "loading") { h.slow = true; this.hView(); } }, 5000);
+    this.hView();
+    try {
+      await this.hPage();
+      h.status = "ready"; h.polledAt = this.hNow(); h.pollErr = false;
+      for (const i of h.list) h.shown.add(i.key);
+      await this.hAutoPages();
+    } catch (e) { h.status = "error"; h.error = e.message || String(e); h.errKind = this.hErrKind(e); }
+    finally { h.busy = false; }
+    this.hView(); this.hStates();
+  }
+  async hPage() {
+    const h = this.h; const rg = hRange(h.f, this.hNow());
+    const args = { limit: H_PAGE_ROWS, since: Math.floor(rg.from) };
+    const until = h.cursor !== null ? h.cursor : rg.to;
+    if (until !== null && until !== undefined) args.until = until;
+    if (h.f.camera) args.camera = h.f.camera;
+    const items = await this.hJournal(args);
+    this.hAddRows(items); h.pages++;
+    const dated = items.map((r) => num(r.ts)).filter((x) => x !== null);
+    h.more = items.length >= H_PAGE_ROWS && dated.length > 0;
+    if (dated.length) h.cursor = Math.min(...dated) - 0.001;
+    this.hRebuild();
+  }
+  // client-side filters on a page can leave few results although older rows match: fetch up to 5 more pages
+  async hAutoPages() {
+    const h = this.h; let n = 0;
+    while (h.more && n < H_AUTO_PAGES && this.hVisible().length < H_MIN_RESULTS) {
+      h.searching = true; this.hView(); await this.hPage(); n++;
+    }
+    h.searching = false;
+  }
+  async hMoreClick() {
+    const h = this.h; if (h.busy || !h.more) return;
+    h.busy = true; h.searching = true; this.hView();
+    try { const before = this.hVisible().length; await this.hPage(); for (const i of h.list) h.shown.add(i.key);
+      if (this.hVisible().length - before < H_MIN_RESULTS) await this.hAutoPages(); }
+    catch (e) { h.pollErr = true; } finally { h.busy = false; h.searching = false; }
+    this.hView(); this.hStates();
+  }
+  hAtTop() {
+    const l = this.q("#hlist");
+    if (this.h.sel) return false;
+    if (!l || typeof l.getBoundingClientRect !== "function") return this.h.atTopStub !== undefined ? this.h.atTopStub : true;
+    return l.getBoundingClientRect().top >= -80;
+  }
+  // every 10 s while the tab is shown and the page visible: newer rows only (since = newest seen)
+  async hPoll() {
+    const h = this.h; if (!h || h.busy || h.status !== "ready" || this.tab !== "history") return;
+    if (typeof document !== "undefined" && document.visibilityState && document.visibilityState !== "visible") return;
+    h.busy = true;
+    try {
+      const args = { limit: H_POLL_ROWS };
+      const recentPending = h.list.filter((i) => ["pending", "checking", "processing"].includes(i.clip.state) || i.notify === "pending").map((i) => i.ts);
+      const base = h.newest !== null ? h.newest - 1 : this.hNow() / 1000 - 600;
+      args.since = Math.floor(Math.min(base, ...recentPending.map((t) => t - 5)));
+      if (h.f.camera) args.camera = h.f.camera;
+      const items = await this.hJournal(args);
+      const known = new Set(h.list.map((i) => i.key));
+      this.hAddRows(items); this.hRebuild(); h.polledAt = this.hNow(); h.pollErr = false;
+      const fresh = h.list.filter((i) => !known.has(i.key) && !h.shown.has(i.key));
+      const rg = hRange(h.f, this.hNow());
+      const vis = filterIncidents(fresh, { ...h.f, from: rg.from, to: rg.to });
+      if (vis.length) {
+        if (this.hAtTop() && !h.pending.size) {
+          for (const i of vis) { h.shown.add(i.key); h.hl.add(i.key); }
+          const i = vis[0]; h.announce = this.t("h_new_aria", { who: this.hWho(i), place: this.hPlace(i) });
+          setTimeout(() => { for (const x of vis) h.hl.delete(x.key); this.hView(); }, 3000);
+        } else for (const i of vis) h.pending.add(i.key);
+      }
+      for (const i of fresh) if (!vis.includes(i)) h.shown.add(i.key);
+    } catch (e) { h.pollErr = true; }
+    finally { h.busy = false; }
+    this.hView(); this.hStates();
+  }
+  hShowNew() {
+    const h = this.h; for (const k of h.pending) { h.shown.add(k); h.hl.add(k); } h.pending = new Set();
+    this.hClose(true); this.hView();
+    const l = this.q("#hlist"); if (l && typeof l.scrollIntoView === "function") l.scrollIntoView({ block: "start" });
+  }
+  // real export states (Frigate) for incidents whose clip was requested and is not known to be final
+  async hStates() {
+    const h = this.h; if (!h || h.statesBusy) return;
+    const items = this.hVisible().slice(0, 60).filter((i) => i.clip.export_id && !["ready", "expired"].includes(h.exportStates[i.clip.export_id]))
+      .map((i) => ({ key: i.key, export_id: i.clip.export_id }));
+    if (!items.length) return;
+    h.statesBusy = true;
+    try {
+      const r = await this.ws("media", { items, want: ["state"] }, 20000);
+      h.frigate = r && r.frigate;
+      for (const it of items) { const st = r && r.items && r.items[it.key] && r.items[it.key].export_state; if (st) h.exportStates[it.export_id] = st; }
+      this.hRebuild(); this.hView();
+    } catch (e) { /* the next poll retries */ } finally { h.statesBusy = false; }
+  }
+  // signed links (5 min). `want` = what to sign; the list only asks for thumbnails of the cards on screen
+  hLink(key, kind) {
+    const m = this.h.media[key]; if (!m || !m[kind]) return null;
+    return this.hNow() < m.exp - H_SIGN_MARGIN_MS ? m[kind] : null;
+  }
+  async hSign(incs, want) {
+    const h = this.h;
+    const items = incs.filter((i) => i && !i.test).map((i) => ({ key: i.key, event_id: i.obj_id || undefined, export_id: i.clip.export_id || undefined,
+      camera: i.camera, ts: i.ts }));
+    if (!items.length) return;
+    const r = await this.ws("media", { items, want }, 20000);
+    h.frigate = r && r.frigate;
+    const exp = this.hNow() + ((r && r.ttl) || 300) * 1000;
+    for (const it of items) {
+      const links = (r && r.items && r.items[it.key]) || {};
+      const prev = h.media[it.key] && h.media[it.key].exp > this.hNow() + H_SIGN_MARGIN_MS ? h.media[it.key] : { exp };
+      h.media[it.key] = { ...prev, ...links, exp: Math.min(prev.exp, exp) };
+      if (links.export_state && it.export_id) h.exportStates[it.export_id] = links.export_state;
+    }
+  }
+  async hThumbs(keys) {
+    const h = this.h; const incs = keys.map((k) => h.list.find((i) => i.key === k)).filter((i) => i && !this.hLink(i.key, "thumb"));
+    if (!incs.length) return;
+    try { await this.hSign(incs, ["thumb"]); } catch (e) { return; }
+    for (const i of incs) this.hSetImg(i.key);
+  }
+  hSetImg(key) {
+    const link = this.hLink(key, "thumb"); if (!link || !this.shadowRoot.querySelectorAll) return;
+    for (const img of this.shadowRoot.querySelectorAll("img[data-hthumb]")) if (img.dataset.hthumb === key && img.getAttribute("src") !== link) img.setAttribute("src", link);
+  }
+  // lazy thumbnails: sign + load only cards near the viewport (300 px margin)
+  hObserve() {
+    if (typeof IntersectionObserver === "undefined" || !this.shadowRoot.querySelectorAll) return;
+    if (!this._hio) {
+      this._hio = new IntersectionObserver((entries) => {
+        for (const en of entries) if (en.isIntersecting) { this._hq = this._hq || new Set(); this._hq.add(en.target.dataset.hthumb); this._hio.unobserve(en.target); }
+        clearTimeout(this._hqT);
+        this._hqT = setTimeout(() => { const ks = [...(this._hq || [])]; this._hq = new Set(); if (ks.length) this.hThumbs(ks); }, 60);
+      }, { rootMargin: "300px" });
+    }
+    for (const img of this.shadowRoot.querySelectorAll("img[data-hthumb]")) if (!img.getAttribute("src")) this._hio.observe(img);
+  }
+  // Frigate exports keep the camera codec (often H.265/HEVC): a browser without an HEVC decoder plays only the audio
+  // (videoWidth 0) or fails. Say so and offer the download instead of showing a black box.
+  onVideoMeta(e) {
+    const v = e.target; if (!v || v.tagName !== "VIDEO" || !this.h) return;
+    if (e.type === "loadedmetadata" && v.videoWidth > 0) return;
+    const slot = v.parentElement; if (!slot || slot.querySelector(".hcodec")) return;
+    const p = document.createElement("p"); p.className = "warn hcodec"; p.textContent = this.t("h_codec");
+    slot.appendChild(p);
+  }
+  onMediaError(e) {
+    const el = e.target; if (el && el.tagName === "VIDEO") { this.onVideoMeta(e); return; }
+    if (!el || !el.dataset || !this.h) return;
+    const key = el.dataset.hthumb || el.dataset.hphoto; if (!key) return;
+    const kind = el.dataset.hthumb ? "thumb" : "snapshot";
+    const m = this.h.media[key];
+    if (m && !m[`retried_${kind}`] && this.hNow() > m.exp - 2 * H_SIGN_MARGIN_MS) {   // probably an expired signature: re-sign once
+      m[`retried_${kind}`] = true; m.exp = 0;
+      const inc = this.h.list.find((i) => i.key === key);
+      if (inc) this.hSign([inc], [kind]).then(() => { const l = this.hLink(key, kind); if (l) el.setAttribute("src", l); }).catch(() => {});
+      return;
+    }
+    this.h.photoErr[`${kind}:${key}`] = true;
+    const ph = document.createElement("span"); ph.className = "ph"; ph.textContent = this.t("h_no_photo");
+    if (kind === "snapshot") ph.textContent += ` · ${this.t("h_photo_gone")}`;
+    el.replaceWith(ph);
+  }
+  async hOpen(key, push = true) {
+    const h = this.h; const inc = h.list.find((i) => i.key === key); if (!inc) return;
+    this.hStopVideo(); h.sel = key; h.playing = null; h.eventClip = null;
+    if (push && !h.pushed && typeof history !== "undefined" && history.pushState) {
+      try { history.pushState({ ...(history.state || {}), ptzHist: key }, ""); h.pushed = true; } catch (e) { h.pushed = false; }
+    }
+    this.hView(); this.hFocusDetail();
+    try {
+      const want = ["snapshot", "snapshot_dl", "state"]; if (inc.clip.export_id) want.push("export_dl");
+      await this.hSign([inc], want); this.hRebuild();
+    } catch (e) { /* placeholder stays */ }
+    if (h.sel === key) this.hView();
+  }
+  hFocusDetail() {   // phones: the detail replaces the list; bring its top (back button) into view
+    const det = this.q("#hdet");
+    if (det && typeof det.scrollIntoView === "function" && typeof window !== "undefined" && window.innerWidth <= 700) det.scrollIntoView({ block: "start" });
+  }
+  hClose(fromPop = false) {
+    const h = this.h; if (!h || !h.sel) return;
+    const key = h.sel; this.hStopVideo(); h.sel = null; h.playing = null; h.eventClip = null;
+    if (h.pushed) { h.pushed = false; if (!fromPop && typeof history !== "undefined" && history.back) { this._hIgnorePop = true; history.back(); } }
+    this.hView();
+    if (this.shadowRoot.querySelectorAll) {   // focus goes back to the card that opened the detail
+      for (const c of this.shadowRoot.querySelectorAll('[data-a="h-open"]')) if (c.dataset.k === key && typeof c.focus === "function") { c.focus(); break; }
+    }
+  }
+  hStep(delta) {
+    const vis = this.hVisible(); const i = vis.findIndex((x) => x.key === this.h.sel);
+    const n = vis[i + delta]; if (n) this.hOpen(n.key, false);
+  }
+  async hPlay(kind) {
+    const h = this.h; const inc = h.list.find((i) => i.key === h.sel); if (!inc) return;
+    try { await this.hSign([inc], [kind === "event" ? "event_clip" : "export", "state"]); } catch (e) { return; }
+    if (kind === "event") h.eventClip = inc.key; else h.playing = inc.key;
+    this.hRebuild(); this.hView();
+    const pl = this.q("#hplayer"); if (pl && typeof pl.scrollIntoView === "function") pl.scrollIntoView({ block: "nearest" });
+  }
+  hStopVideo() {
+    const v = this.shadowRoot.querySelector && this.shadowRoot.querySelector("#hplayer video");
+    if (v && typeof v.pause === "function") { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) { /* ignore */ } }
+  }
+  // partial update of the History tab (never the global render: an open video and loaded photos survive polls)
+  hView() {
+    if (this.tab !== "history") return;
+    const root = this.q("#hist");
+    if (!root || typeof root.getBoundingClientRect !== "function") { this.render(); return; }
+    const vis = this.hVisible();
+    const set = (sel, html) => { const el = this.q(sel); if (el && el._h !== html) { el.innerHTML = html; el._h = html; } };
+    root.className = `hist${this.h.sel ? " open" : ""}`;
+    set("#hhead", this.hHead()); set("#hfilt", this.hFilters()); set("#hbanner", this.hBanner());
+    set("#hlist", this.hList(vis));
+    const det = this.q("#hdet");
+    const info = this.hDetailInfo(vis); const pl = this.hPlayer();
+    const slot = this.q("#hplayer");
+    if (det && (!slot || det._info !== info.key)) {
+      this.hStopVideo(); det.innerHTML = info.html.replace("<!--player-->", `<div id="hplayer" data-k="${esc(pl.k)}">${pl.html}</div>`); det._info = info.key;
+    } else if (det) {
+      set("#hdetbody", info.body); set("#hdetbody2", info.body2);
+      if (slot.dataset.k !== pl.k) { this.hStopVideo(); slot.innerHTML = pl.html; slot.dataset.k = pl.k; }
+    }
+    const live = this.q("#hlive"); if (live && this.h.announce) { live.textContent = this.h.announce; this.h.announce = ""; }
+    this.hObserve();
+    for (const i of vis) if (this.hLink(i.key, "thumb")) this.hSetImg(i.key);
+  }
+
+  // ---------------------------------------------------------------- History rendering (strings)
+  hWho(i) {
+    const T = (k, v) => this.t(k, v); const id = i.identity;
+    if (id.kind === "known") return capName(id.name);
+    if (id.kind === "candidate" || id.kind === "later") return T("h_cand", { name: capName(id.name) });
+    if (id.kind === "unknown") return T("h_unknown");
+    return this.L(i.label);
+  }
+  hPlace(i) { return humanName(i.zone || i.camera); }
+  hWhat(i) { return `${capName(this.L(i.label || "?"))} · ${this.hPlace(i)}`; }
+  hChip(i) {
+    const T = (k, v) => this.t(k, v); const id = i.identity;
+    if (id.kind === "na") return "";
+    if (id.kind === "known") { const c = confWord(id.score);
+      return `<span class="hchip k-known"><span aria-hidden="true">✓</span> ${esc(c ? T("h_known", { name: capName(id.name), c: T(`c_${c}`) }) : T("h_known_nc", { name: capName(id.name) }))}</span>`; }
+    if (id.kind === "candidate") return `<span class="hchip k-cand"><span aria-hidden="true">?</span> ${esc(T("h_cand", { name: capName(id.name) }))}</span>`;
+    if (id.kind === "later") return `<span class="hchip k-cand"><span aria-hidden="true">?</span> ${esc(T("h_later", { name: capName(id.name) }))}</span>`;
+    return `<span class="hchip k-unknown"><span aria-hidden="true">⚠</span> ${esc(T("h_unknown"))}</span>`;
+  }
+  hIdLong(i) {
+    const T = (k, v) => this.t(k, v); const id = i.identity;
+    if (id.kind === "known") { const c = confWord(id.score);
+      return c ? T("h_known_long", { name: capName(id.name), c: T(`c_${c}`), p: pct(id.score) }) : T("h_known_long_nc", { name: capName(id.name) }); }
+    if (id.kind === "candidate") return id.score !== null ? T("h_cand_long", { name: capName(id.name), p: pct(id.score) }) : T("h_cand_long_np", { name: capName(id.name) });
+    if (id.kind === "later") return T("h_later_long", { name: capName(id.name) });
+    if (id.kind === "unknown") return T("h_unknown_long");
+    return "";
+  }
+  hSound(i) {
+    const T = (k, v) => this.t(k, v); const s = i.sound;
+    if (s.played) return { icon: "🔔", text: s.played > 1 ? T("h_played_n", { n: s.played }) : T("h_played") };
+    if (s.silenced) return { icon: "🔕", text: T("h_silenced") };
+    return { icon: "⏸", text: T("h_skipped") };
+  }
+  hNotifyText(i) {
+    return i.notify === "sent" ? `✓ ${this.t("h_notified")}` : i.notify === "failed" ? `⚠ ${this.t("h_notify_fail")}` : i.notify === "pending" ? `⏳ ${this.t("h_notify_pending")}` : "";
+  }
+  hClipText(i) {
+    const T = (k, v) => this.t(k, v); const c = i.clip;
+    const d = c.dur ? `0:${String(c.dur).padStart(2, "0")}` : "";
+    switch (c.state) {
+      case "ready": return { icon: "▶", text: d ? T("h_clip_ready", { d }) : T("h_clip_ready_nd"), cls: "ok" };
+      case "pending": return { icon: "⏳", text: T("h_clip_pending"), cls: "wait" };
+      case "processing": return { icon: "⏳", text: T("h_clip_processing"), cls: "wait" };
+      case "checking": return { icon: "⏳", text: T("h_clip_checking"), cls: "wait" };
+      case "failed": return { icon: "⚠", text: T("h_clip_failed"), cls: "bad" };
+      case "lost": return { icon: "⚠", text: T("h_clip_lost"), cls: "bad" };
+      case "expired": return { icon: "⌛", text: T("h_clip_expired"), cls: "off" };
+      default: return { icon: "—", text: T("h_clip_none"), cls: "off" };
+    }
+  }
+  hHead() {
+    const T = (k, v) => this.t(k, v); const h = this.h;
+    const ago = h.polledAt ? Math.max(0, Math.round((this.hNow() - h.polledAt) / 1000)) : null;
+    const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+    return `<h2>${esc(T("h_title"))}</h2><span class="hint hsub">${esc(T("h_sub"))}</span><span class="grow"></span>
+      ${h.pollErr ? `<span class="warn">${esc(T("h_poll_err"))} · <button class="linkish" data-a="h-refresh">${esc(T("retry"))}</button></span>` : ""}
+      ${offline ? `<span class="warn">${esc(T("h_offline"))}</span>` : ""}
+      ${ago !== null ? `<span class="hint">${esc(T("h_updated", { s: ago }))}</span>` : ""}
+      <button class="icon" data-a="h-refresh" aria-label="${esc(T("h_refresh"))}" title="${esc(T("h_refresh"))}">⟳</button>`;
+  }
+  hFilters() {
+    const T = (k, v) => this.t(k, v); const h = this.h; const f = h.f;
+    const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(label)}</option>`;
+    const cams = [...new Set([...this.cameras(), ...h.list.map((i) => i.camera).filter(Boolean)])].sort();
+    const alerts = [...new Set([...Object.keys((this.cur && this.cur.alerts && this.cur.alerts.alerts) || {}), ...h.list.map((i) => i.alert).filter(Boolean)])].sort();
+    const people = [...new Set(h.list.filter((i) => i.identity.kind === "known").map((i) => i.identity.name))].sort();
+    const alertLabel = (a) => (alertInfo(this.cur && this.cur.alerts, a).title || humanName(a));
+    const nf = hClientFilterCount(f);
+    const vis = this.hVisible().length;
+    const count = vis === 1 && !h.more ? T("h_count1") : T(h.more ? "h_count_more" : "h_count", { n: vis });
+    const chips = [];
+    if (f.camera) chips.push(["camera", `${T("h_camera")}: ${humanName(f.camera)}`]);
+    if (f.alert) chips.push(["alert", `${T("h_alert")}: ${alertLabel(f.alert)}`]);
+    if (f.person) chips.push(["person", `${T("h_person")}: ${f.person === "__unknown" ? T("h_unknowns") : capName(f.person)}`]);
+    if (f.unknownOnly) chips.push(["unknownOnly", T("h_unknown_only")]);
+    if (f.showSkipped) chips.push(["showSkipped", T("h_show_skipped")]);
+    const open = h.fOpen !== null ? h.fOpen : !(typeof window !== "undefined" && window.innerWidth && window.innerWidth <= 700);
+    return `<div class="row hrange"><label>${esc(T("h_range"))} <select data-hf="range">
+        ${opt("today", T("h_r_today"), f.range)}${opt("yesterday", T("h_r_yesterday"), f.range)}${opt("7d", T("h_r_7d"), f.range)}${opt("30d", T("h_r_30d"), f.range)}${opt("custom", T("h_r_custom"), f.range)}</select></label>
+      ${f.range === "custom" ? `<label>${esc(T("h_from"))} <input type="date" data-hf="dateFrom" value="${esc(f.dateFrom)}"></label><label>${esc(T("h_to"))} <input type="date" data-hf="dateTo" value="${esc(f.dateTo)}"></label>` : ""}
+      <span class="grow"></span><span class="hcount" role="status">${esc(count)}</span></div>
+      <details class="hfbox" data-hfopen="1" ${open ? "open" : ""}><summary>${esc(nf ? T("h_filters_n", { n: nf }) : T("h_filters"))}</summary><div class="filters">
+      <label>${esc(T("h_camera"))} <select data-hf="camera">${opt("", T("h_all_cams"), f.camera)}${cams.map((c) => opt(c, humanName(c), f.camera)).join("")}</select></label>
+      <label>${esc(T("h_alert"))} <select data-hf="alert">${opt("", T("h_all_alerts"), f.alert)}${alerts.map((a) => opt(a, alertLabel(a), f.alert)).join("")}</select></label>
+      <label>${esc(T("h_person"))} <select data-hf="person">${opt("", T("h_all_people"), f.person)}${opt("__unknown", T("h_unknowns"), f.person)}${people.map((n) => opt(n, capName(n), f.person)).join("")}</select></label>
+      <label class="chk"><input type="checkbox" data-hf="unknownOnly" ${f.unknownOnly ? "checked" : ""}> ${esc(T("h_unknown_only"))}</label>
+      <label class="chk"><input type="checkbox" data-hf="showSkipped" ${f.showSkipped ? "checked" : ""}> ${esc(T("h_show_skipped"))}</label>
+      <label class="chk" title="${esc(T("h_blur_help"))}"><input type="checkbox" data-hf="blur" ${h.blur ? "checked" : ""}> ${esc(T("h_blur"))}</label>
+      ${nf ? `<button data-a="h-clear">${esc(T("h_clear"))}</button>` : ""}</div><p class="hint">${esc(T("h_blur_help"))}</p></details>
+      ${chips.length ? `<div class="chips">${chips.map(([k, l]) => `<button class="chip" data-a="h-unf" data-f="${k}" aria-label="${esc(T("h_remove_filters"))}: ${esc(l)}">${esc(l)} ✕</button>`).join("")}</div>` : ""}`;
+  }
+  hBanner() {
+    const n = this.h.pending.size; if (!n) return "";
+    return `<button class="hnew" data-a="h-new">${esc(n === 1 ? this.t("h_new1") : this.t("h_new", { n }))}</button>`;
+  }
+  hThumb(i) {
+    const T = (k, v) => this.t(k, v);
+    if (i.test) return `<span class="ph">${esc(T("h_no_photo_test"))}</span>`;
+    if (this.h.photoErr[`thumb:${i.key}`]) return `<span class="ph">${esc(T("h_no_photo"))}</span>`;
+    const src = this.hLink(i.key, "thumb");
+    const alt = this.h.blur ? T("h_tap_photo") : T("h_photo_alt", { what: this.hWhat(i), when: hTime(this.lang, i.ts) });
+    return `<img data-hthumb="${esc(i.key)}" ${src ? `src="${esc(src)}"` : ""} alt="${esc(alt)}" decoding="async" width="320" height="180">`;
+  }
+  hCard(i) {
+    const T = (k, v) => this.t(k, v); const h = this.h;
+    const s = this.hSound(i); const c = this.hClipText(i); const nt = this.hNotifyText(i);
+    const when = hWhen(this.lang, i.ts, this.hNow());
+    const age = this.hNow() / 1000 - i.ts;
+    const short = `${hTime(this.lang, i.ts)}${age < 60 ? ` · ${T("h_just_now")}` : age < 3600 ? ` · ${T("h_min_ago", { n: Math.floor(age / 60) })}` : ""}`;
+    const aria = T("h_card_aria", { what: `${this.hWho(i)} · ${this.hPlace(i)}`, when, sound: s.text, clip: c.text });
+    return `<button class="hcard${h.sel === i.key ? " on" : ""}${i.sounded ? "" : " dim"}${h.hl.has(i.key) ? " hl" : ""}" data-a="h-open" data-k="${esc(i.key)}" aria-label="${esc(aria)}" aria-current="${h.sel === i.key}">
+      <span class="hthumb${h.blur ? " blur" : ""}">${this.hThumb(i)}${i.clip.state === "ready" && i.clip.dur ? `<span class="hdur">▶ 0:${String(i.clip.dur).padStart(2, "0")}</span>` : ""}${i.test ? `<span class="hdur">${esc(T("h_test"))}</span>` : ""}</span>
+      <span class="hbody">${this.hChip(i)}<span class="hwhat">${esc(this.hWhat(i))}</span>
+        <time datetime="${new Date(i.ts * 1000).toISOString()}" title="${esc(hAbs(this.lang, i.ts))}">${esc(short)}</time>
+        <span class="hstat"><span aria-hidden="true">${s.icon}</span> ${esc(s.text)}${nt ? ` · ${esc(nt)}` : ""}</span>
+        <span class="hclipst c-${c.cls}"><span aria-hidden="true">${c.icon}</span> ${esc(c.text)}</span></span></button>`;
+  }
+  hList(vis) {
+    const T = (k, v) => this.t(k, v); const h = this.h;
+    if (h.status === "loading" || h.status === "idle") {
+      return `<div aria-busy="true"><p>${esc(T("h_loading"))}${h.slow ? ` ${esc(T("h_slow"))}` : ""}</p>${[1, 2, 3].map(() => `<div class="hcard skel" aria-hidden="true"><span class="hthumb"></span><span class="hbody"><span class="sk"></span><span class="sk"></span></span></div>`).join("")}</div>`;
+    }
+    if (h.status === "error") {
+      if (h.errKind === "admin") return `<div class="card warnbox"><b>${esc(T("h_admin_t"))}</b><p>${esc(T("h_admin_b"))}</p></div>`;
+      if (h.errKind === "unavailable") return `<div class="card warnbox"><b>${esc(T("h_unavail_t"))}</b><p>${esc(T("h_unavail_b"))}</p><button data-a="h-refresh">${esc(T("retry"))}</button></div>`;
+      return `<div class="card badbox" role="alert"><b>${esc(T("h_err_t"))}</b><p>${esc(T("h_err_b"))}</p><button class="primary" data-a="h-refresh">${esc(T("retry"))}</button>
+        <details><summary>${esc(T("h_err_detail"))}</summary><code>${esc(humanErr(this.lang, h.error))}</code></details></div>`;
+    }
+    const nf = hClientFilterCount(h.f) - (h.f.showSkipped ? 1 : 0);
+    let body;
+    if (!vis.length) {
+      body = h.searching ? `<p aria-busy="true">${esc(T("h_searching"))}</p>` : nf
+        ? `<div class="card empty"><b>${esc(T("h_empty_f_t"))}</b><p>${esc(T("h_empty_f_b"))}</p><button data-a="h-clear">${esc(T("h_remove_filters"))}</button> <button data-a="h-30">${esc(T("h_see_30"))}</button></div>`
+        : `<div class="card empty"><b>${esc(T("h_empty_t"))}</b><p>${esc(T("h_empty_b"))}</p>${h.f.range !== "30d" ? `<button data-a="h-30">${esc(T("h_see_30"))}</button>` : ""}</div>`;
+    } else {
+      let day = ""; const parts = [];
+      for (const i of vis) {
+        const d = hDayLabel(this.lang, i.ts, this.hNow());
+        if (d !== day) { day = d; parts.push(`<h3 class="hday">${esc(d)}</h3>`); }
+        parts.push(this.hCard(i));
+      }
+      body = parts.join("");
+    }
+    const more = h.more ? `<button class="hmore" data-a="h-more" ${h.busy ? "disabled" : ""}>${esc(h.searching ? T("h_searching") : T("h_more"))}</button>`
+      : vis.length ? `<p class="hint hend">${esc(T("h_no_more"))}</p>` : "";
+    const fr = h.frigate === false ? `<p class="warn">${esc(T("h_no_frigate"))}</p>` : "";
+    return `${fr}<div role="list" aria-label="${esc(T("h_list_aria"))}">${body}</div>${more}`;
+  }
+  hTimeline(i) {
+    const T = (k, v) => this.t(k, v); const ev = [];
+    if (i.detected) ev.push([i.detected, T("h_tl_detected")]);
+    for (const r of i.rows) {
+      const t = hRowTs(r); if (t === null) continue;
+      switch (r.event) {
+        case "alert_played": { const cs = (r.results || []).map((x) => humanName(x.camera)).filter(Boolean); ev.push([t, cs.length ? T("h_tl_played", { c: cs.join(", ") }) : T("h_tl_played_nc")]); break; }
+        case "alert_silenced": ev.push([t, T("h_tl_silenced")]); break;
+        case "alert_skipped": ev.push([t, T("h_tl_skipped")]); break;
+        case "alert_notified": ev.push([t, r.http === 200 || r.http === 201 ? T("h_tl_notified") : T("h_tl_notify_fail")]); break;
+        case "alert_clip_scheduled": ev.push([t, T("h_tl_sched")]); break;
+        // rows written before the clip rows were dated carry no time of their own: shown without a time
+        case "alert_clip": ev.push([num(r.ts), (r.http === 200 || r.http === 202) && r.export_id ? T("h_tl_clip_ok") : T("h_tl_clip_fail")]); break;
+        default: break;
+      }
+    }
+    if (i.clip.state === "ready") ev.push([null, T("h_clip_ready_nd")]);
+    ev.sort((a, b) => (a[0] === null ? 1 : b[0] === null ? -1 : a[0] - b[0]));
+    const fmt = (t) => new Date(t * 1000).toLocaleTimeString(this.lang === "es" ? "es-MX" : "en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
+    return `<ol class="htl">${ev.map(([t, s]) => `<li>${t !== null ? `<time datetime="${new Date(t * 1000).toISOString()}">${esc(fmt(t))}</time> ` : ""}${esc(s)}</li>`).join("")}</ol>`;
+  }
+  hPlayer() {
+    const T = (k, v) => this.t(k, v); const h = this.h; const i = h.list.find((x) => x.key === h.sel);
+    if (!i) return { k: "", html: "" };
+    const c = i.clip; const poster = this.hLink(i.key, "snapshot");
+    const evBtn = i.obj_id && !i.test ? `<button data-a="h-event">${esc(T("h_event_clip"))}</button>` : "";
+    if (h.eventClip === i.key && this.hLink(i.key, "event_clip")) {
+      return { k: `${i.key}|event`, html: `<video controls playsinline preload="metadata" ${poster ? `poster="${esc(poster)}"` : ""} src="${esc(this.hLink(i.key, "event_clip"))}"></video><p class="hint">${esc(T("h_event_clip_hint"))}</p>` };
+    }
+    if (c.state === "ready" && h.playing === i.key && this.hLink(i.key, "export")) {
+      return { k: `${i.key}|play`, html: `<video controls playsinline preload="metadata" ${poster ? `poster="${esc(poster)}"` : ""} src="${esc(this.hLink(i.key, "export"))}"></video>` };
+    }
+    let html;
+    switch (c.state) {
+      case "ready": html = `<button class="primary big" data-a="h-play">▶ ${esc(T("h_play"))}</button> <span class="hint">${esc(c.dur ? T("h_play_hint", { n: c.dur }) : T("h_play_hint_nd"))}</span>`; break;
+      case "pending": html = `<p><span class="spin" aria-hidden="true"></span> ${esc(T("h_d_pending"))}</p>`; break;
+      case "processing": html = `<p><span class="spin" aria-hidden="true"></span> ${esc(T("h_d_processing"))}</p>`; break;
+      case "checking": html = `<p><span class="spin" aria-hidden="true"></span> ${esc(T("h_d_checking"))}</p>`; break;
+      case "failed": html = `<p>${esc(T(c.reason === "norec" ? "h_d_norec" : "h_d_failed"))}</p>${evBtn}`; break;
+      case "lost": html = `<p>${esc(T("h_d_lost"))}</p>${evBtn}`; break;
+      case "expired": html = `<p>${esc(T("h_d_expired"))}</p>${evBtn}`; break;
+      default: html = `<p>${esc(T(c.why === "skipped" ? "h_d_none_skipped" : "h_d_none"))}</p>${evBtn}`;
+    }
+    if (evBtn && ["failed", "lost", "expired", "none"].includes(c.state)) html += `<p class="hint">${esc(T("h_event_clip_hint"))}</p>`;
+    return { k: `${i.key}|${c.state}`, html };
+  }
+  hDetailInfo(vis) {
+    const T = (k, v) => this.t(k, v); const h = this.h; const i = h.list.find((x) => x.key === h.sel);
+    if (!i) return { key: "", html: `<div class="card empty hchoose">${esc(T("h_choose"))}<!--player--></div>`, body: "", body2: "" };
+    const idx = vis.findIndex((x) => x.key === i.key);
+    const snap = this.hLink(i.key, "snapshot");
+    const photo = i.test ? `<span class="ph big">${esc(T("h_no_photo_test"))}</span>`
+      : h.photoErr[`snapshot:${i.key}`] ? `<span class="ph big">${esc(T("h_no_photo"))} · ${esc(T("h_photo_gone"))}</span>`
+        : snap ? `<a href="${esc(snap)}" target="_blank" rel="noopener noreferrer"><img data-hphoto="${esc(i.key)}" src="${esc(snap)}" alt="${esc(T("h_photo_alt", { what: this.hWhat(i), when: hTime(this.lang, i.ts) }))}" width="640" height="360"></a>`
+          : `<span class="ph big" aria-busy="true">${esc(T("h_loading"))}</span>`;
+    const title = i.info.title || humanName(i.alert);
+    const dlPhoto = this.hLink(i.key, "snapshot_dl"); const dlClip = this.hLink(i.key, "export_dl");
+    const also = (i.also || []).map((k) => h.list.find((x) => x.key === k)).filter(Boolean)
+      .map((o) => `<button class="linkish" data-a="h-open" data-k="${esc(o.key)}">${esc(T("h_also", { a: o.info.title || humanName(o.alert), t: hTime(this.lang, o.ts) }))}</button>`).join(" ");
+    const tech = JSON.stringify(i.rows, null, 1);
+    const body = `${this.hChip(i)}<p class="hidlong">${esc(this.hIdLong(i))}</p>
+      <p><b>${esc(this.hWhat(i))}</b><br><time datetime="${new Date(i.ts * 1000).toISOString()}">${esc(hAbs(this.lang, i.ts))}</time> · ${esc(humanName(i.camera))} · ${esc(T("h_alert_q", { a: title }))}</p>
+      <p class="hstat">${esc(this.hSound(i).text)}${this.hNotifyText(i) ? ` · ${esc(this.hNotifyText(i))}` : ""}</p>`;
+    const body2 = `<div class="row hdl">${dlPhoto ? `<a class="btn" href="${esc(dlPhoto)}" download>⬇ ${esc(T("h_dl_photo"))}</a>` : ""}
+        ${i.clip.state === "ready" && dlClip ? `<a class="btn" href="${esc(dlClip)}" download>⬇ ${esc(T("h_dl_clip"))}</a>`
+          : ["pending", "processing", "checking"].includes(i.clip.state) ? `<button disabled title="${esc(T("h_dl_clip_off"))}">⬇ ${esc(T("h_dl_clip"))}</button><span class="hint">${esc(T("h_dl_clip_off"))}</span>` : ""}</div>
+      ${dlPhoto ? `<p class="hint">${esc(T("h_dl_help"))}</p>` : ""}
+      <h3>${esc(T("h_what_happened"))}</h3>${this.hTimeline(i)}${also ? `<p>${also}</p>` : ""}
+      <details><summary>${esc(T("h_more_details"))}</summary><dl class="hdl2"><dt>${esc(T("h_f_camera"))}</dt><dd>${esc(humanName(i.camera))}</dd>
+        ${i.zone ? `<dt>${esc(T("h_f_zone"))}</dt><dd>${esc(humanName(i.zone))}</dd>` : ""}<dt>${esc(T("h_f_alert"))}</dt><dd>${esc(title)}</dd>
+        <dt>${esc(T("h_f_object"))}</dt><dd>${esc(capName(this.L(i.label || "?")))}</dd>${i.score !== null ? `<dd class="full">${esc(T("h_f_det", { p: pct(i.score) }))}</dd>` : ""}</dl></details>
+      <details><summary>${esc(T("h_tech"))}</summary><pre>${esc(tech)}</pre></details>`;
+    const nav = `<div class="hdnav"><button data-a="h-back">${esc(T("h_back"))}</button><span class="grow"></span>
+      <button data-a="h-prev" ${idx <= 0 ? "disabled" : ""}>${esc(T("h_prev"))}</button><button data-a="h-next" ${idx < 0 || idx >= vis.length - 1 ? "disabled" : ""}>${esc(T("h_next"))}</button></div>`;
+    return { key: `${i.key}|${snap ? 1 : 0}|${h.photoErr[`snapshot:${i.key}`] ? 1 : 0}|${this.lang}|${idx}|${vis.length}`, body, body2,
+      html: `<div class="hdetail" role="region" aria-label="${esc(T("h_detail_aria"))}">${nav}<figure class="hphoto">${photo}</figure><div id="hdetbody">${body}</div><h3>${esc(T("h_clip"))}</h3><!--player--><div id="hdetbody2">${body2}</div></div>` };
+  }
+  r_history() {
+    const h = this.hInit();
+    if (h.status === "idle" && !h.busy) setTimeout(() => this.hLoad(), 0);
+    const vis = this.hVisible(); const info = this.hDetailInfo(vis); const pl = this.hPlayer();
+    return `<section id="hist" class="hist${h.sel ? " open" : ""}"><div id="hhead" class="hhead">${this.hHead()}</div><div id="hfilt">${this.hFilters()}</div>
+      <div id="hbanner" aria-live="polite">${this.hBanner()}</div>
+      <div class="hsplit${h.blur ? " blurred" : ""}"><div id="hlist" class="hlist" aria-busy="${h.status === "loading"}">${this.hList(vis)}</div>
+      <div id="hdet" class="hdet">${info.html.replace("<!--player-->", `<div id="hplayer" data-k="${esc(pl.k)}">${pl.html}</div>`)}</div></div>
+      <div id="hlive" class="sr" aria-live="polite">${esc(h.announce || "")}</div></section>`;
+  }
+  async onHistClick(a, d) {
+    const h = this.hInit();
+    if (a === "h-open") return this.hOpen(d.k, true);
+    if (a === "h-back") return this.hClose(false);
+    if (a === "h-prev") return this.hStep(-1);
+    if (a === "h-next") return this.hStep(1);
+    if (a === "h-play") return this.hPlay("export");
+    if (a === "h-event") return this.hPlay("event");
+    if (a === "h-new") return this.hShowNew();
+    if (a === "h-more") return this.hMoreClick();
+    if (a === "h-refresh") { if (h.status === "ready" && !h.busy) { h.shown = new Set(h.list.map((i) => i.key)); } return this.hLoad(); }
+    if (a === "h-30") { h.f.range = "30d"; this.hSaveF(); return this.hLoad(); }
+    if (a === "h-clear") { Object.assign(h.f, { camera: "", alert: "", person: "", unknownOnly: false, showSkipped: false }); this.hSaveF(); return this.hLoad(); }
+    if (a === "h-unf") { const server = d.f === "camera"; h.f[d.f] = typeof h.f[d.f] === "boolean" ? false : ""; this.hSaveF(); return server ? this.hLoad() : this.hFilterChanged(); }
+    return null;
+  }
+  async hFilterChanged() { this.hView(); if (this.h.more && this.hVisible().length < H_MIN_RESULTS && !this.h.busy) { this.h.busy = true; try { await this.hAutoPages(); } catch (e) { this.h.pollErr = true; } finally { this.h.busy = false; } this.hView(); } this.hStates(); }
+  onHistChange(el) {
+    const h = this.hInit(); const k = el.dataset.hf;
+    if (k === "blur") { h.blur = !!el.checked; try { globalThis.localStorage && globalThis.localStorage.setItem("ptz_tracker_blur", h.blur ? "1" : "0"); } catch (e) { /* ignore */ } this.hView(); return; }
+    h.f[k] = el.type === "checkbox" ? !!el.checked : el.value; this.hSaveF();
+    if (["range", "camera", "dateFrom", "dateTo"].includes(k)) { if (k === "range" && el.value === "custom" && !h.f.dateFrom) { this.hView(); return; } this.hLoad(); return; }
+    this.hFilterChanged();
+  }
+
+  r_journal() {
+    const T = (k, v) => this.t(k, v);
+    const j = this.journal; const f = this.jf || { kind: "alerts", cam: "", ev: "", since: "", limit: 100 };
+    const items = j && j.items ? j.items : [];
+    const table = !j ? `<p class="hint">${esc(T("j_hint"))}</p>` : j.pending ? esc(T("loading")) : !j.items ? `<div class="err">${esc((j.errors || [T("j_noanswer")]).join("; "))}</div>` :
+      !items.length ? `<div class="card empty">${esc(T("j_empty"))}</div>` :
+      `<table class="stack"><thead><tr><th>${esc(T("j_time"))}</th><th>${esc(T("j_cam"))}</th><th>${esc(T("j_what"))}</th><th></th></tr></thead><tbody>${items.map((it) => {
+        const cam = it.camera || (it.hit || {}).camera || "";
+        const when = it.ts ? fmtDate(this.lang, new Date(it.ts * 1000)) : "";
+        return `<tr><td data-h="${esc(T("j_time"))}">${esc(when)}</td><td data-h="${esc(T("j_cam"))}">${esc(cam)}</td><td data-h="${esc(T("j_what"))}">${esc(journalText(this.lang, it))} <code class="key">${esc(it.event || "")}</code></td>
+        <td><details><summary>${esc(T("j_details"))}</summary><pre>${esc(JSON.stringify(it, null, 1))}</pre></details></td></tr>`; }).join("")}</tbody></table>`;
+    const evs = [...new Set([...J_EVENTS.alerts, ...J_EVENTS.decisions])];
+    return `<div class="filters">
+      <label>${esc(T("j_kind"))} <select id="j-kind"><option value="alerts" ${f.kind === "alerts" ? "selected" : ""}>${esc(T("j_alerts"))}</option><option value="decisions" ${f.kind === "decisions" ? "selected" : ""}>${esc(T("j_decisions"))}</option></select></label>
+      <label>${esc(T("j_cam"))} <select id="j-cam"><option value="">${esc(T("j_all"))}</option>${this.cameras().map((c) => `<option ${c === f.cam ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label>${esc(T("j_event"))} <input id="j-event" list="j-events" size="14" value="${esc(f.ev)}" placeholder="${esc(T("j_any"))}"><datalist id="j-events">${evs.map((e) => `<option value="${e}">`).join("")}</datalist></label>
+      <label>${esc(T("j_since"))} <input id="j-since" type="datetime-local" value="${esc(f.since)}"></label>
+      <label>${esc(T("j_limit"))} <input id="j-limit" type="number" min="1" max="500" size="4" value="${esc(f.limit)}"></label>
+      <button class="primaryish" data-a="journal">${esc(T("j_load"))}</button></div>${table}`;
+  }
+}
+
+// fields shown first; everything else goes under "Advanced options" (collapsed)
+const CAMERA_ESSENTIAL = ["mode", "allow_live", "privacy_pose", "home_after", "min_score", "person_policy", "patrol_dwell",
+  "max_moves_per_min", "manual_step", "manual_hold_s", "allow_manual_in_privacy"];
+const ALERT_ESSENTIAL = ["speakers", "schedule", "cooldown_s", "max_seconds", "notify"];
+const ZONE_ESSENTIAL = ["name", "camera", "enabled", "labels", "min_score", "dwell_s", "alert", "schedule", "exclude_sub_labels",
+  "welcome_alert", "exempt_scope", "pan", "tilt", "frigate_zones"];
+const ARTICLE = {
+  es: { person: "una persona", dog: "un perro", cat: "un gato", car: "un auto", bird: "un pájaro", bicycle: "una bicicleta",
+    motorcycle: "una moto", truck: "un camión", package: "un paquete", horse: "un caballo" },
+  en: { person: "a person", dog: "a dog", cat: "a cat", car: "a car", bird: "a bird", bicycle: "a bicycle", motorcycle: "a motorcycle",
+    truck: "a truck", package: "a package", horse: "a horse" },
+};
+const KNOWN_ENUMS = { mode: MODES, person_policy: ["privacy", "ignore", "follow"], tiebreak: ["size_score", "recent"],
+  ptz_backend: ["xiaomi_miss", "onvif", "sim"], outside_track: ["off", "recover", "pause"], anchor: ["bottom", "center"],
+  exempt_scope: ["zone", "hybrid", "person"] };
+const JSON_KEYS = new Set(["geofence", "exit_hints", "waypoints", "schedule", "view_aliases", "targets", "ptz", "target_overrides",
+  "mode_windows", "steps", "notify", "clip", "names", "calibration"]);
+
+function guessWidget(k, spec, v, sec) {   // mirror of protocol.field_for
+  if (sec === "zone" && k === "schedule") return "time_list";
+  if (sec === "zone" && (k === "pan" || k === "tilt")) return "range";
+  if (sec === "zone" && k === "frigate_zones") return "string_list";
+  if (sec === "zone" && ["labels", "exclude_sub_labels", "overlap_labels"].includes(k)) return "string_list";
+  if (JSON_KEYS.has(k)) return "json";
+  if (spec.enum || KNOWN_ENUMS[k]) return "select";
+  const p = v !== undefined && v !== null ? v : spec.default;
+  if (typeof p === "boolean") return "boolean";
+  if (typeof p === "number") return Number.isInteger(p) && !/\./.test(String(spec.default)) ? "integer" : "number";
+  if (typeof p === "string") return "text";
+  if (Array.isArray(p) && p.length === 2 && p.every((x) => typeof x === "number")) return "pose";
+  if (Array.isArray(p) && p.every((x) => typeof x === "string")) return "string_list";
+  return "json";
+}
+
+// Colours come from the HA theme (works in dark and light); fallbacks only for old themes.
+const CSS = `
+:host{display:block;padding:12px 16px 96px;color:var(--primary-text-color);background:var(--primary-background-color);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-size:14px;
+  --ok:var(--success-color,#2e7d32);--bad:var(--error-color,#c62828);--wrn:var(--warning-color,#b45309);--inf:var(--info-color,#0277bd)}
+h1{font-size:20px;margin:0 8px 0 0;display:inline} h1 small{color:var(--secondary-text-color);font-size:13px}
+h2{font-size:16px;margin:16px 0 6px} h3{font-size:15px;margin:12px 0 6px}
+.top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px} .grow{flex:1}
+.tabs{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto;white-space:nowrap;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+button{background:var(--card-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:6px;padding:6px 10px;cursor:pointer;font:inherit;min-height:34px}
+button[disabled]{opacity:.45;cursor:not-allowed} button.primary,.tab.on,button.primaryish{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:var(--primary-color)}
+button.danger{border-color:var(--bad);color:var(--bad)} button.icon{min-width:34px;padding:4px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}
+table{border-collapse:collapse;width:100%;margin:6px 0} td,th{border-bottom:1px solid var(--divider-color);padding:6px 4px;vertical-align:top;text-align:left}
+th{font-weight:600;color:var(--secondary-text-color)}
+tr.own{background:rgba(var(--rgb-primary-color,3,169,244),.08)}
+input,select,textarea{background:var(--card-background-color);color:var(--primary-text-color);border:1px solid var(--divider-color);border-radius:6px;padding:5px;font:inherit;max-width:100%}
+input::placeholder{color:var(--secondary-text-color);opacity:.8;font-style:italic}
+input[disabled]{opacity:.7} input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:var(--primary-color)}
+textarea{width:100%;font-family:monospace;font-size:12px;box-sizing:border-box} .raw{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{color:var(--secondary-text-color);font-size:12px} .hint.clamp{max-height:3.2em;overflow:hidden}
+code.key{font-size:11px;color:var(--secondary-text-color);background:transparent;padding:0}
+.card{border:1px solid var(--divider-color);border-radius:10px;padding:10px 12px;margin:8px 0;background:var(--card-background-color);color:var(--primary-text-color);text-align:left}
+.card.empty{font-style:italic;color:var(--secondary-text-color)}
+.card.summary{border-left:4px solid var(--primary-color)} .card.summary .big{font-size:16px;font-weight:600}
+.warnbox{border-left:4px solid var(--wrn)} .okbox{border-left:4px solid var(--ok);padding-left:8px} .badbox{border-left:4px solid var(--bad);padding-left:8px}
+.pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:var(--divider-color);color:var(--primary-text-color);margin-left:4px}
+.pill{background:transparent;border:1.5px solid var(--divider-color)}
+.pill.ok,.pill.mode-live{border-color:var(--ok)} .pill.bad{border-color:var(--bad)} .pill.warn{border-color:var(--wrn)}
+.pill.ok::before,.pill.mode-live::before,.pill.bad::before,.pill.warn::before,.pill.mode-silent::before,.pill.mode-privacy::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle;background:var(--ok)}
+.pill.bad::before{background:var(--bad)} .pill.warn::before{background:var(--wrn)}
+.pill.mode-silent{border-color:var(--inf)} .pill.mode-silent::before{background:var(--inf)} .pill.mode-privacy{border-color:#8e24aa} .pill.mode-privacy::before{background:#8e24aa}
+.err{color:var(--bad);margin:4px 0} .warn{color:var(--wrn);margin:4px 0} .info{color:var(--inf);margin:4px 0;font-size:12px} .msg{color:var(--ok);margin:4px 0}
+pre{white-space:pre-wrap;font-size:12px;max-height:320px;overflow:auto}
+label{margin-right:8px} label.block{display:block;margin:10px 0} .prof{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.cam header{display:flex;align-items:center;gap:4px} .cam h2{margin:0;flex:1}
+.cam dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0} .cam dt{color:var(--secondary-text-color)} .cam dd{margin:0}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.snap{width:100%;max-width:420px;border-radius:8px;display:block;margin:6px 0}
+.ptz .pad td{border:none;padding:2px} .ptz .pad button{min-width:48px;min-height:44px;font-size:18px}
+.ptzrow{display:flex;flex-wrap:wrap;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:6px 0} .chip{border-radius:16px;padding:4px 10px;min-height:32px;font-size:13px}
+.chip.on{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:var(--primary-color)} span.chip{border:1px solid var(--divider-color);display:inline-block}
+.sep{width:8px}
+.seg{display:inline-flex;border:1px solid var(--divider-color);border-radius:8px;overflow:hidden} .seg button{border:none;border-radius:0;min-width:44px}
+.seg button.on{background:var(--ok);color:#fff} .seg button.on.offbtn{background:var(--bad);color:#fff}
+.win .wintext{font-weight:600;margin-bottom:6px} .winrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0} .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-bottom:8px}
+.filter{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0} .filter input[type=search]{min-width:220px}
+ul.help{margin:4px 0 8px 18px;padding:0;color:var(--secondary-text-color);font-size:13px}
+.card.pick{cursor:pointer;width:100%} .card.pick.on{border-color:var(--primary-color);box-shadow:0 0 0 1px var(--primary-color)}
+.savebar{position:sticky;bottom:0;z-index:2;margin-top:12px;padding:10px 12px;border:1px solid var(--divider-color);border-top:3px solid var(--primary-color);border-radius:10px 10px 0 0;background:var(--card-background-color);box-shadow:0 -2px 8px rgba(0,0,0,.15);max-height:55vh;overflow:auto}
+.sbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .sbrow input#reason{flex:1;min-width:180px}
+.changes ul,.okbox ul,.badbox ul{margin:4px 0 4px 18px;padding:0}
+td.acts,table.tgt td:last-child{white-space:nowrap}
+.savebar.clean{border-top-color:var(--divider-color);padding:6px 12px;box-shadow:0 -1px 4px rgba(0,0,0,.08)} .savebar .grow{flex:1}
+.savebar .why{color:var(--wrn);font-size:13px;margin:4px 0} .errlist{margin:4px 0 4px 18px;padding:0;color:var(--bad)}
+.toast{border:1px solid var(--ok);border-left:6px solid var(--ok);border-radius:8px;padding:8px 10px;margin:6px 0;color:var(--primary-text-color);background:rgba(46,125,50,.08)}
+.stalebox{border-left:6px solid var(--wrn)} .infobox summary{color:var(--inf)} .infobox li{color:var(--secondary-text-color)}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--divider-color);border-top-color:var(--primary-color);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(360deg)}}
+.progress{font-weight:600;margin:6px 0} button.linkish{border:none;background:none;color:var(--primary-color);text-decoration:underline;padding:2px 4px;min-height:auto}
+button.primary.big{font-size:15px;padding:8px 16px} .zonehead{display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+.zcard.on{border-color:var(--primary-color);box-shadow:0 0 0 1px var(--primary-color)} .zcard.haserr{border-color:var(--bad)} .zcard header{display:flex;gap:6px;align-items:center}
+.zedit{border-top:3px solid var(--primary-color)} fieldset{border:1px solid var(--divider-color);border-radius:8px;margin:8px 0;padding:8px}
+.drawwrap{position:relative;display:inline-block;max-width:100%;touch-action:none;user-select:none} .drawwrap .snap{max-width:640px;margin:0}
+#area-draw{position:absolute;inset:0;cursor:crosshair} .zrect{position:absolute;border:2px solid #1e88e5;background:rgba(30,136,229,.25);pointer-events:none}
+.drawrect{position:absolute;display:none;border:2px dashed #ffb300;background:rgba(255,179,0,.2);pointer-events:none}
+.minimap{margin:8px 0} .minimap svg{max-width:100%;height:auto;border-radius:6px} .mm-lim{fill:rgba(127,127,127,.08);stroke:var(--divider-color)}
+.mm-track{fill:rgba(46,125,50,.22);stroke:rgba(46,125,50,.6)} .mm-forb{fill:rgba(198,40,40,.25);stroke:rgba(198,40,40,.7)}
+.mm-zone{fill:rgba(30,136,229,.35);stroke:#1e88e5;stroke-width:2} .mm-view{fill:none;stroke:var(--primary-text-color);stroke-dasharray:4 3}
+.mm-pose{fill:#ff6f00} .mm-lab{font-size:10px;fill:var(--secondary-text-color)} label.note input{min-width:240px}
+.hhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px} .hhead h2{margin:8px 0} .hsub{margin-left:4px}
+.hrange{align-items:center} .hcount{font-weight:600} .hfbox summary{cursor:pointer;min-height:32px;padding:4px 0} label.chk{display:inline-flex;align-items:center;gap:4px}
+.hnew{display:block;width:100%;margin:6px 0;background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:var(--primary-color);font-weight:600;position:sticky;top:0;z-index:3}
+.hsplit{display:grid;grid-template-columns:minmax(300px,40%) 1fr;gap:12px;align-items:start}
+.hdet{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto}
+.hday{position:sticky;top:0;background:var(--primary-background-color);margin:10px 0 4px;padding:4px 0;font-size:13px;color:var(--secondary-text-color);text-transform:uppercase;z-index:1}
+.hcard{display:flex;gap:10px;width:100%;text-align:left;padding:8px;margin:6px 0;border-radius:10px;align-items:flex-start;line-height:1.35}
+.hcard.on{border-color:var(--primary-color);box-shadow:0 0 0 1px var(--primary-color)} .hcard.dim{opacity:.6} .hcard.hl{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.hthumb{position:relative;flex:0 0 120px;width:120px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--secondary-background-color,rgba(127,127,127,.15));display:block}
+.hthumb img{width:100%;height:100%;object-fit:cover;display:block} .hthumb.blur img{filter:blur(18px)}
+.hdur{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.65);color:#fff;border-radius:4px;padding:0 4px;font-size:12px}
+.hbody{display:flex;flex-direction:column;gap:2px;min-width:0} .hbody>*{display:block} .hwhat{font-weight:600}
+.hbody time,.hstat{color:var(--secondary-text-color);font-size:13px}
+.hchip{display:inline-flex !important;align-items:center;gap:4px;align-self:flex-start;border:1.5px solid var(--divider-color);border-radius:14px;padding:1px 8px;font-size:13px;font-weight:600;min-height:24px}
+.hchip.k-known{border-color:var(--ok)} .hchip.k-cand{border-color:var(--wrn)} .hchip.k-unknown{border-color:var(--bad)}
+.hclipst{font-size:13px} .hclipst.c-bad{color:var(--bad)} .hclipst.c-off{color:var(--secondary-text-color)}
+.ph{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;height:100%;font-size:11px;color:var(--secondary-text-color);padding:4px;box-sizing:border-box}
+.ph.big{aspect-ratio:16/9;font-size:14px;background:var(--secondary-background-color,rgba(127,127,127,.15));border-radius:8px}
+.hphoto{margin:6px 0} .hphoto img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:8px;background:#000;display:block}
+#hplayer video{width:100%;max-height:60vh;border-radius:8px;background:#000}
+.hdnav{display:flex;gap:6px;align-items:center;position:sticky;top:0;background:var(--primary-background-color);z-index:2;padding:4px 0}
+.hdnav [data-a="h-back"]{display:none} .htl{margin:4px 0 4px 18px;padding:0} .htl time{font-variant-numeric:tabular-nums;color:var(--secondary-text-color)}
+a.btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;border:1px solid var(--divider-color);border-radius:6px;color:var(--primary-text-color);text-decoration:none;background:var(--card-background-color)}
+.hdl2{display:grid;grid-template-columns:auto 1fr;gap:4px 10px} .hdl2 dt{color:var(--secondary-text-color)} .hdl2 dd{margin:0} .hdl2 dd.full{grid-column:1/3}
+.hdetail summary{padding:8px 0;min-height:28px;cursor:pointer} .hchoose{margin-top:8px}
+.hmore{display:block;margin:12px auto} .hend{text-align:center}
+.skel .hthumb{animation:pl 1.2s ease-in-out infinite} .sk{display:block;height:12px;margin:6px 0;width:70%;border-radius:4px;background:var(--divider-color)}
+@keyframes pl{50%{opacity:.5}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.skel .hthumb,.spin{animation:none} .hcard.hl{box-shadow:none;border-width:2px}}
+@media (max-width:700px){
+  :host{padding:8px 8px 120px}
+  .hsplit{grid-template-columns:1fr} .hdet{display:none;position:static;max-height:none;overflow:visible} .hist.open .hdet{display:block}
+  .hist.open .hlist,.hist.open #hfilt,.hist.open #hbanner,.hist.open .hhead{display:none} .hdnav [data-a="h-back"]{display:inline-block}
+  .hcard{flex-direction:column} .hthumb{flex:none;width:100%} .hchoose{display:none}
+
+  .raw{grid-template-columns:1fr} .grid{grid-template-columns:1fr}
+  table.stack thead{display:none} table.stack tr{display:block;border:1px solid var(--divider-color);border-radius:8px;margin:8px 0;padding:6px}
+  table.stack td{display:block;border:none;padding:3px 2px} table.stack td[data-h]:not([data-h=""])::before{content:attr(data-h);display:block;font-size:11px;color:var(--secondary-text-color)}
+  table.stack input:not([type=checkbox]),table.stack select,table.stack textarea{width:100%;box-sizing:border-box}
+  button{min-height:44px} .tabs{flex-wrap:wrap;overflow-x:visible} .row input,.row select{flex:1 1 100%}
+  .savebar{max-height:40vh} .savebar .sbrow button{flex:1 1 30%} .sbstate{flex:1 1 100%} .drawwrap .snap{max-width:100%}
+  .savebar .sbsteps{display:none}
+}
+`;
+
+// an open tab that reconnects after a Home Assistant restart loads the new module next to the old one: keep the old
+// definition (a full page reload picks up the new code) instead of throwing "name already used"
+if (!(customElements.get && customElements.get("ptz-tracker-panel"))) customElements.define("ptz-tracker-panel", PtzTrackerPanel);

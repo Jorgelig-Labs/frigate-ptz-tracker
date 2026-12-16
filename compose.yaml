@@ -1,0 +1,74 @@
+# frigate-ptz: Frigate + go2rtc parcheado (PTZ local Xiaomi) + tracker de mascotas.
+# Copia .env.example a .env y config/*.example.* a sus nombres reales antes de levantar.
+name: frigate-ptz
+
+services:
+  go2rtc:
+    build:
+      context: .
+      dockerfile: go2rtc/Dockerfile
+    image: ${GO2RTC_IMAGE:-local/frigate-ptz-go2rtc:1.9.15}
+    restart: unless-stopped
+    # Red del host: la sesion CS2/UDP (puerto 32108) de la camara no negocia P2P
+    # a traves del NAT de la red bridge de Docker (timeout verificado).
+    network_mode: host
+    env_file: .env
+    environment:
+      TZ: ${TZ:-UTC}
+    volumes:
+      - ./config/go2rtc.yaml:/config/go2rtc.yaml
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:${FRIGATE_VERSION:-0.18.2}
+    restart: unless-stopped
+    shm_size: ${FRIGATE_SHM_SIZE:-256mb}
+    depends_on:
+      - go2rtc
+    env_file: .env
+    environment:
+      TZ: ${TZ:-UTC}
+    # go2rtc corre en la red del host: Frigate lo alcanza por host.docker.internal
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./config:/config
+      - ${FRIGATE_MEDIA_DIR:-./storage}:/media/frigate
+      - ./detectors:/detectors:ro
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      # UI HTTPS con login. NO fijes aqui una IP obtenida por DHCP: si Docker
+      # arranca antes del lease, el contenedor falla con "cannot assign requested
+      # address" (Exited 255). Usa 0.0.0.0 + firewall, o una IP estatica.
+      - "${FRIGATE_BIND:-0.0.0.0}:8971:8971"
+      # API interna sin autenticacion: solo localhost, la usa el tracker.
+      - "127.0.0.1:${FRIGATE_INTERNAL_PORT:-5000}:5000"
+
+  tracker:
+    profiles: ["tracker"]
+    # Published multi-arch image (amd64/arm64). Local build instead:
+    #   TRACKER_IMAGE=local/frigate-ptz-tracker:dev docker compose --profile tracker up -d --build
+    build: ./tracker
+    image: ${TRACKER_IMAGE:-ghcr.io/jorgelig-labs/frigate-ptz-tracker:0.4.0-beta.1}
+    restart: unless-stopped
+    depends_on:
+      - go2rtc
+      - frigate
+    network_mode: host
+    # MQTT_HOST/MQTT_PORT/MQTT_USER/MQTT_PASS (and optional FRIGATE_USER/FRIGATE_PASSWORD) come from .env
+    env_file: .env
+    environment:
+      TZ: ${TZ:-UTC}
+      GO2RTC_API: ${GO2RTC_API:-http://127.0.0.1:1984}
+      FRIGATE_API: ${FRIGATE_API:-http://127.0.0.1:5000}
+      TRACKER_CONFIG: /config/tracker.json
+      DATA_DIR: /data
+      PTZ_MAP_DIR: /ptz_map
+      LOG_LEVEL: ${TRACKER_LOG_LEVEL:-INFO}
+    volumes:
+      - ./config/tracker.json:/config/tracker.json:ro   # read-only: the config service can publish and dry-run
+                                                        # but not write; see compose.tracker.yaml / docs/config-service.md
+      - ./tracker-data:/data            # decisions.jsonl, state.json, PAUSE kill switch
+      - ./ptz_map:/ptz_map:ro           # recommendations.json from tools/map_camera.py

@@ -1,0 +1,24 @@
+{
+  "name": "people",
+  "description": "OPT-IN EXPLICITO. Seguimiento de personas. Solo para espacios propios con consentimiento de quienes aparecen (y conforme a la ley local de videovigilancia y datos personales). La configuracion es rechazada si la camara no declara allow_person_tracking: true.",
+  "why": {
+    "allow_person_tracking": "NO viene en el perfil a proposito: el dueno debe escribirlo en la camara (opt-in consciente). Sin el, `ptz_tracker.py check` y el servicio fallan.",
+    "person_policy": "follow; el tracker emite una alerta config_warning de privacidad en cada arranque.",
+    "identity": "con reconocimiento facial de Frigate el sub_label es el nombre: identity_required limita el seguimiento a personas registradas (por ejemplo solo el dueno)."
+  },
+  "camera": {
+    "targets": [{"label": "person", "priority": 0, "min_score": 0.7}],
+    "privacy_labels": [],
+    "person_policy": "follow",
+    "tiebreak": "size_score",
+    "target_noun": "persona",
+    "min_score": 0.7,
+    "min_area": 0.004,
+    "deadzone_x": 0.22,
+    "deadzone_y": 0.36,
+    "cooldown": 5.0,
+    "max_moves_per_min": 4,
+    "home_after": 60,
+    "pose_margin": 1.0
+  }
+}
