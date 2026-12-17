@@ -122,7 +122,7 @@ Runtime configuration over MQTT for a panel (Home Assistant): [config-service.md
 | `view_aliases` | `[]` | [{"names": [wp\|"home", ...], "keep": wp\|None}]: same view; only `keep` is patrolled (None = covered by HOME / the tracked view) |
 | `schedule` | `[]` | [{"name", "from": "HH:MM", "to": "HH:MM", "home": [a, e], "geofence": "off" \| {...} \| omitted = base geofence}] first match wins (ranges may wrap midnight); none matches = base profile |
 | `target_overrides` | `{}` | {label: {priority/min_score/...} \| null}: tweak or DROP (null) a target that came from a profile/protocol |
-| `mode_windows` | `[]` | [{"mode", "from": "HH:MM", "to": "HH:MM", "days"?: ["mon",..], "dates"?: ["YYYY-MM-DD"], "note"?}] first active window sets the mode (over `mode`); a manual /set made inside the window wins |
+| `mode_windows` | `[]` | [{"mode", "from": "HH:MM", "to": "HH:MM", "days"?: ["mon",..], "dates"?: ["YYYY-MM-DD"], "note"?, "lock"?: bool}] first active window sets the mode (over `mode`); a manual /set made inside an unlocked window wins until the window ends; `lock: true` refuses every manual mode change while the window is active |
 | `manual_step` | `None` | manual PTZ (`<tp>/<cam>/ptz/set`): default step of a manual left/right/up/down in pose units (rounded to whole motor commands); None = one motor command (step_pan / step_tilt) |
 | `manual_hold_s` | `180.0` | after a manual PTZ command automatic tracking, search, patrol, probes and the HOME return wait this long; every manual command extends it, `resume` ends it |
 | `allow_manual_in_privacy` | `False` | manual PTZ is refused in mode privacy unless True (off/paused/dry_run: always) |
