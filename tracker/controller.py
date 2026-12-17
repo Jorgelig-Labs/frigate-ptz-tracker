@@ -466,6 +466,21 @@ class CameraController:
                 self.waypoints.append((name, pose))
         if self.gf.home and self.gf.forbidden_hit(self.gf.home):
             self.config_issues.append(f"HOME {fmt(self.gf.home)} cae en zona prohibida")
+        self.config_issues += self._home_privacy_issues()
+
+    def _home_privacy_issues(self) -> list[str]:
+        """HOME (base or any schedule profile) within one motor step of privacy_pose: the camera would rest where
+        privacy parks it, i.e. the normal view and the privacy view are the same. Usually a pose saved for the
+        wrong role; a warning, not an error (a camera may legitimately rest facing away)."""
+        cfg = self.cfg
+        if not cfg.privacy_pose:
+            return []
+        pa, pe = float(cfg.privacy_pose[0]), float(cfg.privacy_pose[1])
+        homes = [("HOME", self.base_gf.home)] + [(f"HOME '{n}'", g.home) for n, g in self.profile_gfs.items()
+                                                 if g.home is not None and g.home != self.base_gf.home]
+        return [f"{label} {fmt(h)} coincide con privacy_pose {fmt((pa, pe))}: la vista normal seria la de privacidad"
+                for label, h in homes
+                if h is not None and abs(h[0] - pa) <= cfg.step_pan and abs(h[1] - pe) <= cfg.step_tilt]
 
     def _reset_search(self) -> None:
         self.search_since: float | None = None
@@ -756,6 +771,10 @@ class CameraController:
         if mode == "off":
             return Decision("none", "modo off", state=self.state)
         if mode == "privacy":
+            # privacy walks the camera to privacy_pose: it is no longer parked at HOME, so leaving privacy for a
+            # moving mode must walk HOME again (a stale `parked` kept it at the privacy pose, reported as HOME)
+            self.parked = False
+            self.home_blocked_reason = None
             return self._privacy_decision()
         while self.move_times and now - self.move_times[0] > 60:
             self.move_times.popleft()
