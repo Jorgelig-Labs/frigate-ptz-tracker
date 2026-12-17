@@ -365,5 +365,32 @@ class FrigateLabelsTest(unittest.TestCase):
         self.assertEqual(merged["cam2"], ["cat", "dog"])
 
 
+class LockedWindowTest(unittest.TestCase):
+    W = [{"mode": "silent", "from": "09:00", "to": "12:00", "days": ["mon", "thu"], "lock": True}]
+
+    def test_validate_lock(self):
+        self.assertEqual(P.validate_mode_windows(self.W), [])
+        self.assertTrue(any("lock" in e for e in P.validate_mode_windows([{**self.W[0], "lock": "yes"}])))
+
+    def test_active_window_reports_locked(self):
+        w = P.active_window(self.W, dt.datetime(2026, 12, 17, 9, 53))     # Thursday
+        self.assertTrue(w["locked"])
+        self.assertFalse(P.active_window([{**self.W[0], "lock": False}], dt.datetime(2026, 12, 17, 9, 53))["locked"])
+
+    def test_window_text(self):
+        w = {"mode": "silent", "from": "09:00", "to": "12:00", "locked": True}
+        self.assertEqual(P.window_text(w, "es"), "Vigilancia silenciosa hasta 12:00 (bloqueada)")
+        self.assertEqual(P.window_text(w, "en-GB"), "Silent surveillance until 12:00 (locked)")
+        self.assertEqual(P.window_text({**w, "locked": False}, None), "Vigilancia silenciosa hasta 12:00")
+        self.assertEqual(P.window_text(None, "es"), "none")
+
+    def test_window_refusal(self):
+        st = {"window": {"mode": "silent", "to": "12:00", "locked": True}, "override_blocked": True}
+        self.assertEqual(P.window_refusal(st, "live"), "ventana de calendario bloqueada (hasta 12:00)")
+        self.assertIsNone(P.window_refusal(st, "default"))
+        self.assertIsNone(P.window_refusal({**st, "override_blocked": False}, "live"))
+        self.assertIsNone(P.window_refusal({}, "live"))
+
+
 if __name__ == "__main__":
     unittest.main()

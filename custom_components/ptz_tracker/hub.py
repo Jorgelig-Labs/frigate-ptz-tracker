@@ -139,6 +139,9 @@ class Hub:
 
     # ------------------------------------------------------------------ runtime control
     async def async_set_mode(self, cam: str, mode: str) -> None:
+        why = P.window_refusal(self.cameras.get(cam), mode)
+        if why:      # the tracker refuses it too (mode_refused); fail loudly here instead of snapping back silently
+            raise ValueError(f"{cam}: {why}")
         await self._publish(self.topics.set(cam), P.mode_payload(mode))
 
     async def async_set_pause(self, cam: str, paused: Any) -> None:
@@ -161,8 +164,8 @@ class Hub:
 
     def active_window(self, cam: str) -> dict | None:
         st = self.cameras.get(cam) or {}
-        if isinstance(st.get("window"), dict):        # the tracker may publish it itself
-            return st["window"]
+        if "window" in st:                              # the tracker publishes it itself (None = no window)
+            return st["window"] if isinstance(st["window"], dict) else None
         if not self.config_available:
             return None
         return P.active_window(P.camera_mode_windows(self.current, cam), dt_util.now().replace(tzinfo=None))

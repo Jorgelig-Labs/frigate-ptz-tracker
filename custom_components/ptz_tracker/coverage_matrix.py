@@ -30,7 +30,7 @@ CAMERA_JSON = {
 }
 CAMERA_FORM_SPECIAL = {
     "mode": "select (configured mode); the live mode is the mode select entity",
-    "mode_windows": "calendar editor (mode, from/to time pickers, weekday chips, dates, note, plain-language preview)",
+    "mode_windows": "calendar editor (mode, from/to time pickers, weekday chips, dates, note, lock checkbox, plain-language preview)",
     "profile": "protocol list built from the available profiles",
     "target_overrides": "targets tab: per label Follow yes/no (no = null), priority/min_score/min_area/identity, Remove adjustment",
     "allow_person_tracking": "protocols tab switch (explicit opt-in)",

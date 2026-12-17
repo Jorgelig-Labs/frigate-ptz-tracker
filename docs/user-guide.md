@@ -61,8 +61,14 @@ What a camera follows (dog, person…) does **not** depend on the mode: it depen
 * **By calendar**: **Calendar** tab → **Add window** → mode **Silent surveillance**, day **Mon**, from **09:00** to
   **12:00**. The panel summarises it as "Monday 09:00–12:00: Silent surveillance". Every Monday at 9:00 it goes
   silent and at 12:00 it comes back by itself.
-* If you change the mode **by hand** while a window is active, your change wins and **stays** after the window ends.
-  To go back to automatic choose **Back to configured**.
+* If you change the mode **by hand** while a window is active, your change wins **until the window ends**; then the
+  camera goes back to its configured mode by itself. A manual change made before a window is forgotten when the
+  window starts: the calendar rules.
+* **Lock** a window (checkbox **Lock: refuse manual changes while this window is active**) when nobody must change
+  it, e.g. silent surveillance while a cleaning visit is at home. While it is active the card in **Overview** shows
+  **🔒 Locked until 12:00**, the mode selector and the silent button are disabled with the reason, and any manual
+  change (Home Assistant, panel, MQTT) is refused. **Pause** still works, and a locked silent window never sounds,
+  not even while paused.
 
 ### Moving the camera by hand (PTZ pad)
 
@@ -135,9 +141,10 @@ Each window is a card with its sentence in words ("Monday 09:00–12:00: Silent 
    panel says so).
 4. **Note (optional, just for you)**: a reminder such as "cleaning". It changes nothing and is shown next to the
    window's sentence. **More options** holds specific dates.
-5. Anything wrong (missing time, equal times, invalid date) shows in red next to the field, and **Review** is disabled
+5. **Lock** (optional): refuse manual mode changes while the window is active; the sentence then ends in "(locked)".
+6. Anything wrong (missing time, equal times, invalid date) shows in red next to the field, and **Review** is disabled
    saying why.
-6. Save with the bar at the bottom (section 5): **Review** → **Save**.
+7. Save with the bar at the bottom (section 5): **Review** → **Save**.
 
 ### 4.4 Camera
 
@@ -304,7 +311,8 @@ Everything that belongs to **Frigate** (objects it detects, masks, its zones, re
 | "The tracker did not answer in 30 s" | The tracker or MQTT did not reply | Check the tracker is online and try again |
 | Cannot draw a zone | The camera has no calibration, or no pose has been read yet | Use **Whole image** or type the range; to calibrate see section 4.5 |
 | A camera does not follow someone | The target is on **Follow: No**, its min score is high, Frigate does not detect it on that camera, or the camera is paused / in privacy | Check the **Targets** summary and the card in **Overview** |
-| Still silent after the window | The mode was changed by hand during the window | Choose **Back to configured** |
+| Still silent after the window | The mode was changed by hand outside any window (a change made inside a window ends with it) | Choose **Back to configured** |
+| "locked calendar window (until HH:MM)" when changing the mode | The active window is locked | Wait for the window to end, or untick **Lock** in **Calendar** and save; **Pause** still works |
 
 ## 7. Glossary
 

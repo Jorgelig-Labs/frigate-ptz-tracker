@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
+from . import protocol as P
 from .entity import CameraEntity, setup_camera_platform
 
 BIG_KEYS = ("waypoints",)
@@ -87,12 +88,16 @@ class WindowSensor(CameraEntity, SensorEntity):
 
     @property
     def native_value(self):
-        w = self.hub.active_window(self.cam)
-        return f"{w.get('mode')} {w.get('from')}-{w.get('to')}" if w else "none"
+        hass = getattr(self.hub, "hass", None)
+        lang = getattr(getattr(hass, "config", None), "language", "es")
+        return P.window_text(self.hub.active_window(self.cam), lang)
 
     @property
     def extra_state_attributes(self) -> dict:
-        return self.hub.active_window(self.cam) or {}
+        w = dict(self.hub.active_window(self.cam) or {})
+        if w:
+            w["override_blocked"] = bool(self.st.get("override_blocked"))
+        return w
 
 
 class ManualUntilSensor(CameraEntity, SensorEntity):
