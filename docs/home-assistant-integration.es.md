@@ -43,13 +43,13 @@ siguen funcionando.
 
 | Entidad | Comportamiento |
 | --- | --- |
-| `select` modo | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publica en `<prefix>/<camera>/set`. `default` quita el override manual (vuelve al modo configurado o a la ventana de calendario activa). Dentro de una ventana bloqueada cualquier otra opción falla con el motivo (no se envía nada). Atributos: modo configurado, override, allow_live, window, override_blocked |
+| `select` modo | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publica en `<prefix>/<camera>/set`. `default` quita el override manual (vuelve al modo configurado o a la ventana de calendario activa). Dentro de una ventana bloqueada cualquier otra opción falla con el motivo (no se envía nada). Las opciones conservan estos valores (las automatizaciones los usan) y se muestran traducidas (p. ej. `privacy` = Privacidad / Privacy). Atributos: modo configurado, override, allow_live, window, override_blocked |
 | `switch` vigilancia silenciosa | ON publica `silent`, OFF publica `default` |
 | `switch` pausa | publica `ON`/`OFF` en `<prefix>/<camera>/pause/set`; atributo `pause_reason` |
-| `sensor` estado del tracker | SEGUIR / BUSCAR / PATRULLA / HOME / RECUPERAR / PRIVACY; el JSON de estado completo como atributos |
+| `sensor` estado del tracker | ENUM `home` / `seguir` / `buscar` / `patrulla` / `recuperar` / `privacy` / `manual` (el `HOME`/`SEGUIR`/... del tracker en minúsculas), mostrado traducido (En reposo (HOME), Siguiendo, Buscando, Patrullando, ...); el JSON de estado completo como atributos, valor crudo en `state` |
 | `sensor` pose | `angle, elevation`; atributos origen de la pose, incertidumbre, home, parked |
-| `sensor` override manual | el modo del override o `none` |
-| `sensor` modo configurado | `mode` de `tracker.json` |
+| `sensor` override manual | ENUM: el modo del override o `none` (traducido) |
+| `sensor` modo configurado | ENUM: `mode` de `tracker.json` (traducido) |
 | `sensor` ventana de calendario activa | la entrada activa de `mode_windows` en palabras, p. ej. `Vigilancia silenciosa hasta 12:00 (bloqueada)` (en inglés si HA está en inglés), atributos mode/from/to/locked/until/note/index/start/override_blocked; `none` sin ventana. Sale del campo `window` del estado del tracker (trackers antiguos: se calcula de la configuración) |
 | `button` PTZ izquierda / derecha / arriba / abajo / HOME | PTZ manual en `<prefix>/<camera>/ptz/set` (un paso por defecto; direcciones de la vista). **No disponible** mientras el tracker informa que la cámara no puede moverse (privacy sin `allow_manual_in_privacy`, off, en pausa, dry_run); el atributo `manual_refusal` dice por qué |
 | `button` PTZ detener / PTZ reanudar automático | `stop` (nunca mueve) / `resume` (termina ya la retención manual); siempre disponibles |
