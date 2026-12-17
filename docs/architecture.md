@@ -112,7 +112,7 @@ tests: ningún comando permitido cae en zona prohibida.
 | `off` | no decide ni mueve |
 | `dry_run` | decide y registra (`would_execute`), **nunca manda comandos** |
 | `live` | manda comandos; solo si la cámara tiene `allow_live: true` (si no, se rechaza: `mode_refused`) |
-| `privacy` | camina una vez a `privacy_pose` (p. ej. apuntando a una pared) y se queda: sin seguir, buscar, patrullar ni revalidar. Requiere `allow_live: true` (si no, equivale a `off`); sin `privacy_pose` no se mueve. Al volver a `live`/`silent` la cámara camina de nuevo a HOME |
+| `privacy` | camina una vez a `privacy_pose` (p. ej. apuntando a una pared) y se queda: sin seguir, buscar, patrullar ni revalidar. Requiere `allow_live: true` (si no, equivale a `off`); sin `privacy_pose` no se mueve. Al volver a `live`/`silent` la cámara camina de nuevo a HOME. Un HOME a un paso o menos de `privacy_pose` genera un aviso (`config_issues`, validación del servicio de config) |
 
 | Acción | Cómo |
 |---|---|

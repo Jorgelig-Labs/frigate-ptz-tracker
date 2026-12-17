@@ -266,3 +266,5 @@ for hours without anyone noticing, while detection and alerts kept working and h
 it: otherwise switching privacy -> live leaves the camera at the privacy pose for hours while its state says it is
 resting at HOME, and a repeated mode toggle looks like the camera has two different HOMEs. Set `home_tol_*` on cameras whose
 tilt can drift (probes, hand moves): without it a parked camera never compares its read pose with HOME.
+When the owner positions a camera by hand for several roles in one session (HOME, privacy, waypoints), confirm
+the role of each read before saving it: a HOME one step from `privacy_pose` now raises a warning.

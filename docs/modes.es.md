@@ -61,7 +61,7 @@ Una cámara puede cambiar de modo por calendario, sin que nadie pulse un botón:
 | `PATRULLA` | sigue perdido: visitar `waypoints` (`patrol_dwell` s cada uno, con tope `patrol_max_steps`) |
 | `HOME` | nada que seguir: ir (y quedarse) en la pose HOME del perfil de `schedule` activo |
 | `RECUPERAR` | la pose leída está fuera de todas las cajas de seguimiento: volver dentro (`outside_track: recover`, como mucho `recover_max_steps`), o pausar (`pause`) / no actuar (`off`) según `outside_track` |
-| `PRIVACY` | modo `privacy`: aparcar en `privacy_pose` una vez y quedarse; nunca sigue a nadie. Al volver a `live`/`silent` camina de nuevo a HOME |
+| `PRIVACY` | modo `privacy`: aparcar en `privacy_pose` una vez y quedarse; nunca sigue a nadie. Al volver a `live`/`silent` camina de nuevo a HOME. Un HOME a un paso o menos de `privacy_pose` genera un aviso (`config_issues`, validación del servicio de config) |
 
 Una zona que está midiendo permanencia congela la cámara (`hold_camera_margin`, ver
 [zone-alerts.md](zone-alerts.md)); ese congelamiento también bloquea los movimientos periódicos y la lectura de

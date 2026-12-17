@@ -61,7 +61,7 @@ A camera can switch mode by calendar, without anyone pressing a button:
 | `PATRULLA` (patrol) | still lost: visit `waypoints` (`patrol_dwell` s each, bounded by `patrol_max_steps`) |
 | `HOME` | nothing to follow: go to (and stay at) the HOME pose of the active `schedule` profile |
 | `RECUPERAR` (recover) | the pose read is outside every track box: walk back inside (`outside_track: recover`, at most `recover_max_steps`), or pause (`pause`) / do nothing (`off`) per `outside_track` |
-| `PRIVACY` | mode `privacy`: park at `privacy_pose` once and stay; never follows anybody. Switching back to `live`/`silent` walks HOME again |
+| `PRIVACY` | mode `privacy`: park at `privacy_pose` once and stay; never follows anybody. Switching back to `live`/`silent` walks HOME again. A HOME within one step of `privacy_pose` raises a warning (`config_issues`, config-service validation) |
 
 A zone that is measuring dwell freezes the camera (`hold_camera_margin`, see [zone-alerts.md](zone-alerts.md));
 that freeze also blocks periodic moves and the pose probe for the zone's `hold_camera_refresh_s`.
