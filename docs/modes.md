@@ -39,7 +39,8 @@ A camera can switch mode by calendar, without anyone pressing a button:
 
 ```json
 "mode_windows": [
-  {"mode": "silent", "from": "09:00", "to": "12:00", "dates": ["2026-01-05"], "note": "cleaning visit"},
+  {"mode": "silent", "from": "09:00", "to": "12:00", "days": ["mon", "thu"], "lock": true, "note": "cleaning visit"},
+  {"mode": "silent", "from": "15:00", "to": "17:00", "dates": ["2026-01-05"]},
   {"mode": "privacy", "from": "22:00", "to": "06:00", "days": ["sat", "sun"]}
 ]
 ```
@@ -47,9 +48,26 @@ A camera can switch mode by calendar, without anyone pressing a button:
 * `from`/`to` are local `HH:MM`; `to` is exclusive; a range may wrap midnight (it then belongs to the day it
   started). `days` (`mon`…`sun`) and `dates` (`YYYY-MM-DD`) are optional filters; with neither the window repeats
   every day. The first active window wins.
-* Precedence: `PAUSE` file > a manual `/set` made **inside** the active window > the window > an older manual
-  `/set` > `mode`. A manual change during the window therefore always wins, and the window is back the next time
-  it opens.
+* Precedence: `PAUSE` file > a **locked** window (`"lock": true`) > a manual `/set` made **inside** the active
+  (unlocked) window > the window > a manual `/set` made outside any window > `mode`.
+* **The calendar rules.** When a window starts, a manual override made before it is dropped (the state shows
+  `override: null`). A manual override made inside an unlocked window ends with that window: at `to` the camera goes
+  back to its configured `mode` (it no longer stays in the manual mode indefinitely). Only an override made outside
+  every window stays until `default` or until the next window starts.
+* **Locked windows** (`"lock": true`): while the window is active every manual mode change (`<prefix>/<camera>/set`,
+  the Home Assistant select / silent switch / panel) is refused and **not stored**, so nothing lingers after the
+  window. The tracker journals `mode_refused` with `reason: "ventana de calendario bloqueada (hasta HH:MM)"` and
+  republishes the state; Home Assistant raises the same reason instead of sending the command. `default` is still
+  accepted (it is a no-op). **Pause keeps working** (`<prefix>/<camera>/pause/set`, `PAUSE` file): it stops the
+  motor for safety, and the speakers of a camera inside a silent window stay mute while it is paused, because the
+  alert player follows the state's `silent` flag (the wanted mode before pause / `allow_live`), not only the
+  effective `mode`. Use a locked silent window when nobody must be able to make the alarm sound by mistake, e.g.
+  while a cleaning visit is in the house.
+* The retained `<prefix>/<camera>/state` carries `window` (`{mode, from, to, locked, until, note, index, start}`,
+  `until` = end as epoch seconds, `null` outside a window), `override_blocked` (true inside a locked window),
+  `override` (only the override that is in force), `silent` and `last_refusal` (`{requested, reason, ts}`).
+* Restarts keep all of this: the window is recomputed from the clock, and the override with its timestamps is in
+  `data/state.json` (an override from an older state file without timestamps is dropped when the next window starts).
 * `mode_windows` is independent from `schedule` (which only changes HOME and the geofence by time of day).
 
 ## States (while moving)
@@ -61,7 +79,7 @@ A camera can switch mode by calendar, without anyone pressing a button:
 | `PATRULLA` (patrol) | still lost: visit `waypoints` (`patrol_dwell` s each, bounded by `patrol_max_steps`) |
 | `HOME` | nothing to follow: go to (and stay at) the HOME pose of the active `schedule` profile |
 | `RECUPERAR` (recover) | the pose read is outside every track box: walk back inside (`outside_track: recover`, at most `recover_max_steps`), or pause (`pause`) / do nothing (`off`) per `outside_track` |
-| `PRIVACY` | mode `privacy`: park at `privacy_pose` once and stay; never follows anybody |
+| `PRIVACY` | mode `privacy`: park at `privacy_pose` once and stay; never follows anybody. Switching back to `live`/`silent` walks HOME again. A HOME within one step of `privacy_pose` raises a warning (`config_issues`, config-service validation) |
 
 A zone that is measuring dwell freezes the camera (`hold_camera_margin`, see [zone-alerts.md](zone-alerts.md));
 that freeze also blocks periodic moves and the pose probe for the zone's `hold_camera_refresh_s`.

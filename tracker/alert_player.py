@@ -445,7 +445,9 @@ class Player:
         """Tracker state (retained): remember which cameras are in silent surveillance."""
         cam = topic.split("/")[-2]
         was = cam in self.silent
-        if msg.get("mode") == "silent":
+        # `silent` (tracker >= locked windows) is the wanted mode before pause/allow_live: a paused camera inside a
+        # silent calendar window stays mute. Older trackers only publish the effective `mode`.
+        if msg.get("silent") is True or msg.get("mode") == "silent":
             self.silent.add(cam)
         else:
             self.silent.discard(cam)

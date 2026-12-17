@@ -41,14 +41,14 @@ service unavailable" while the overview, mode select and silent switch keep work
 
 | Entity | Behaviour |
 | --- | --- |
-| `select` mode | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publishes on `<prefix>/<camera>/set`. `default` drops the manual override (back to the configured mode or the active calendar window). Attributes: configured mode, override, allow_live |
+| `select` mode | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publishes on `<prefix>/<camera>/set`. `default` drops the manual override (back to the configured mode or the active calendar window). Inside a locked window any other option fails with the reason (nothing is sent). Attributes: configured mode, override, allow_live, window, override_blocked |
 | `switch` silent surveillance | ON publishes `silent`, OFF publishes `default` |
 | `switch` pause | publishes `ON`/`OFF` on `<prefix>/<camera>/pause/set`; attribute `pause_reason` |
 | `sensor` tracker state | SEGUIR / BUSCAR / PATRULLA / HOME / RECUPERAR / PRIVACY; the full state JSON as attributes |
 | `sensor` pose | `angle, elevation`; attributes pose source, uncertainty, home, parked |
 | `sensor` manual override | the override mode or `none` |
 | `sensor` configured mode | `mode` from `tracker.json` |
-| `sensor` active calendar window | first active `mode_windows` entry (`mode from-to`, attributes index/note/start) or `none` |
+| `sensor` active calendar window | the active `mode_windows` entry in words, e.g. `Silent surveillance until 12:00 (locked)` (Spanish when HA is not in English: `Vigilancia silenciosa hasta 12:00 (bloqueada)`), attributes mode/from/to/locked/until/note/index/start/override_blocked; `none` without a window. Taken from the tracker's `window` state field (older trackers: computed from the config) |
 | `button` PTZ left / right / up / down / home | manual PTZ on `<prefix>/<camera>/ptz/set` (one default step; view directions). **Unavailable** while the tracker reports the camera may not move (privacy without `allow_manual_in_privacy`, off, paused, dry_run); attribute `manual_refusal` says why |
 | `button` PTZ stop / PTZ resume automatic | `stop` (never moves) / `resume` (ends the manual hold now); always available |
 | `sensor` manual PTZ hold until | timestamp of `manual_until` (automatic tracking resumes then) or unknown; attributes `active`, `allowed`, `refusal`, `last_result` (`ok`, `reason`, `pose`...), `hold_s`, `step` |

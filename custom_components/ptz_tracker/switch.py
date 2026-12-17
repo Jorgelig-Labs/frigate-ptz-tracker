@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.exceptions import HomeAssistantError
 
 from .entity import CameraEntity, setup_camera_platform
 
@@ -23,7 +24,10 @@ class SilentSwitch(CameraEntity, SwitchEntity):
         return None if m is None else m == "silent"
 
     async def async_turn_on(self, **kwargs) -> None:
-        await self.hub.async_set_mode(self.cam, "silent")
+        try:
+            await self.hub.async_set_mode(self.cam, "silent")
+        except ValueError as e:      # locked calendar window
+            raise HomeAssistantError(str(e)) from e
 
     async def async_turn_off(self, **kwargs) -> None:
         await self.hub.async_set_mode(self.cam, "default")

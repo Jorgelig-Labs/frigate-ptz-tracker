@@ -39,7 +39,8 @@ Una cámara puede cambiar de modo por calendario, sin que nadie pulse un botón:
 
 ```json
 "mode_windows": [
-  {"mode": "silent", "from": "09:00", "to": "12:00", "dates": ["2026-01-05"], "note": "visita de limpieza"},
+  {"mode": "silent", "from": "09:00", "to": "12:00", "days": ["mon", "thu"], "lock": true, "note": "visita de limpieza"},
+  {"mode": "silent", "from": "15:00", "to": "17:00", "dates": ["2026-01-05"]},
   {"mode": "privacy", "from": "22:00", "to": "06:00", "days": ["sat", "sun"]}
 ]
 ```
@@ -47,9 +48,28 @@ Una cámara puede cambiar de modo por calendario, sin que nadie pulse un botón:
 * `from`/`to` son `HH:MM` locales; `to` es exclusivo; un rango puede cruzar la medianoche (pertenece al día en
   que empezó). `days` (`mon`…`sun`) y `dates` (`YYYY-MM-DD`) son filtros opcionales; sin ninguno la ventana se
   repite cada día. Gana la primera ventana activa.
-* Precedencia: archivo `PAUSE` > un `/set` manual hecho **dentro** de la ventana activa > la ventana > un `/set`
-  manual anterior > `mode`. Un cambio manual durante la ventana siempre gana, y la ventana vuelve la próxima vez
-  que se abra.
+* Precedencia: archivo `PAUSE` > una ventana **bloqueada** (`"lock": true`) > un `/set` manual hecho **dentro** de
+  la ventana activa (sin bloquear) > la ventana > un `/set` manual hecho fuera de toda ventana > `mode`.
+* **Manda el calendario.** Al empezar una ventana se descarta el override manual hecho antes (el estado muestra
+  `override: null`). Un override manual hecho dentro de una ventana sin bloquear termina con esa ventana: en `to` la
+  cámara vuelve a su `mode` configurado (ya no se queda en el modo manual indefinidamente). Solo un override hecho
+  fuera de toda ventana dura hasta `default` o hasta que empiece la siguiente ventana.
+* **Ventanas bloqueadas** (`"lock": true`): mientras la ventana está activa se rechaza cualquier cambio manual de modo
+  (`<prefix>/<camara>/set`, el select / interruptor de silencio / panel de Home Assistant) y **no se guarda**, así que
+  nada queda pendiente después de la ventana. El tracker registra `mode_refused` con
+  `reason: "ventana de calendario bloqueada (hasta HH:MM)"` y republica el estado; Home Assistant muestra el mismo
+  motivo en vez de enviar la orden. `default` se acepta (no cambia nada). **Pausar sigue funcionando**
+  (`<prefix>/<camara>/pause/set`, archivo `PAUSE`): detiene el motor por seguridad, y las bocinas de una cámara dentro
+  de una ventana silenciosa siguen mudas mientras está pausada, porque el reproductor de alertas sigue la bandera
+  `silent` del estado (el modo deseado antes de la pausa / `allow_live`), no solo el `mode` efectivo. Usa una ventana
+  silenciosa bloqueada cuando nadie deba poder hacer sonar la alarma por error, por ejemplo durante una visita de
+  limpieza.
+* El retenido `<prefix>/<camara>/state` lleva `window` (`{mode, from, to, locked, until, note, index, start}`,
+  `until` = fin en segundos epoch, `null` fuera de una ventana), `override_blocked` (true dentro de una ventana
+  bloqueada), `override` (solo el override vigente), `silent` y `last_refusal` (`{requested, reason, ts}`).
+* Los reinicios conservan todo esto: la ventana se recalcula con el reloj y el override con sus marcas de tiempo está
+  en `data/state.json` (un override de un archivo de estado antiguo sin marcas se descarta al empezar la siguiente
+  ventana).
 * `mode_windows` es independiente de `schedule` (que solo cambia HOME y la geocerca por hora del día).
 
 ## Estados (mientras se mueve)
@@ -61,7 +81,7 @@ Una cámara puede cambiar de modo por calendario, sin que nadie pulse un botón:
 | `PATRULLA` | sigue perdido: visitar `waypoints` (`patrol_dwell` s cada uno, con tope `patrol_max_steps`) |
 | `HOME` | nada que seguir: ir (y quedarse) en la pose HOME del perfil de `schedule` activo |
 | `RECUPERAR` | la pose leída está fuera de todas las cajas de seguimiento: volver dentro (`outside_track: recover`, como mucho `recover_max_steps`), o pausar (`pause`) / no actuar (`off`) según `outside_track` |
-| `PRIVACY` | modo `privacy`: aparcar en `privacy_pose` una vez y quedarse; nunca sigue a nadie |
+| `PRIVACY` | modo `privacy`: aparcar en `privacy_pose` una vez y quedarse; nunca sigue a nadie. Al volver a `live`/`silent` camina de nuevo a HOME. Un HOME a un paso o menos de `privacy_pose` genera un aviso (`config_issues`, validación del servicio de config) |
 
 Una zona que está midiendo permanencia congela la cámara (`hold_camera_margin`, ver
 [zone-alerts.md](zone-alerts.md)); ese congelamiento también bloquea los movimientos periódicos y la lectura de

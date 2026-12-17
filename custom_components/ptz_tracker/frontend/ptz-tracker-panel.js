@@ -81,7 +81,11 @@ const I18N = {
     frigate_unknown: "No se pudo leer qué detecta Frigate (integración de Frigate no disponible); no se muestran avisos de etiquetas.",
     // calendar
     cal_help: "Cambia el modo por horario sin tocar nada. Gana el primer horario activo. «Hasta» no se incluye; un rango puede pasar la medianoche. Sin días = todos los días.",
-    cal_manual: "Un cambio de modo hecho a mano dentro de un horario gana hasta que el horario termina.",
+    cal_manual: "Un cambio de modo hecho a mano dentro de un horario gana solo hasta que el horario termina (si no está bloqueado). Al empezar un horario se olvidan los cambios manuales anteriores.",
+    cal_lock: "Bloquear: no permitir cambios manuales durante esta ventana",
+    cal_lock_help: "Mientras esta ventana esté activa manda el calendario: se rechaza cualquier cambio de modo hecho a mano (Home Assistant, este panel o MQTT). Pausar la cámara sigue funcionando y una ventana silenciosa nunca suena.",
+    cal_locked: "(bloqueada)", ov_locked: "🔒 Bloqueado hasta {t}", ov_locked_title: "Ventana de calendario bloqueada: no se puede cambiar el modo a mano hasta {t}. Pausar sí funciona.",
+    ov_refused: "Último cambio rechazado: {m} ({r})",
     cal_empty: "Esta cámara no tiene horarios: usa siempre su modo configurado ({m}).",
     cal_inherited: "Horarios heredados de los valores del sitio:", cal_add: "Agregar horario", cal_del: "Quitar",
     cal_from: "Desde", cal_to: "Hasta", cal_days: "Días", cal_dates: "Fechas concretas (opcional, AAAA-MM-DD)",
@@ -309,7 +313,7 @@ const I18N = {
     added_protocol: "Protocol “{p}” enabled to follow “{l}”.", added_target: "“{l}” added to the camera's target list.",
     frigate_unknown: "Could not read what Frigate detects (Frigate integration not available); label warnings are not shown.",
     cal_help: "Switches the mode by time without anyone pressing a button. The first active window wins. “To” is exclusive; a range may wrap midnight. No days = every day.",
-    cal_manual: "A manual mode change made inside a window wins until the window closes.",
+    cal_manual: "A manual mode change made inside a window wins only until the window closes (unless it is locked). When a window starts, earlier manual changes are forgotten.",
     cal_empty: "This camera has no windows: it always uses its configured mode ({m}).",
     cal_inherited: "Windows inherited from site defaults:", cal_add: "Add window", cal_del: "Remove",
     cal_from: "From", cal_to: "To", cal_days: "Days", cal_dates: "Specific dates (optional, YYYY-MM-DD)",
@@ -408,6 +412,10 @@ const I18N = {
     stale_ok: "OK", stale_rebase: "Re-apply my changes on the new version", stale_discard: "Discard my draft",
     stale_keep: "Use my draft anyway (review it before saving)", auto_reloaded: "The configuration changed elsewhere; the new version was loaded.",
     err_fields: "{n} field(s) have errors: check what is marked in red.", srv_err_at: "The tracker says: {m}",
+    cal_lock: "Lock: refuse manual changes while this window is active",
+    cal_lock_help: "While this window is active the calendar rules: any manual mode change (Home Assistant, this panel or MQTT) is refused. Pausing the camera still works and a silent window never sounds.",
+    cal_locked: "(locked)", ov_locked: "🔒 Locked until {t}", ov_locked_title: "Locked calendar window: the mode cannot be changed by hand until {t}. Pause still works.",
+    ov_refused: "Last change refused: {m} ({r})",
     cal_note_help: "A reminder for you (e.g. “cleaning”). It changes nothing.", cal_alldays: "No day selected = applies every day.",
     cal_err_need: "Start or end time missing.",
     zones_intro: "A zone is an area of one camera: when an object (person, dog…) stays there for the set time, an alert fires (sound and/or message).",
@@ -752,7 +760,8 @@ function windowText(lang, w) {
   if ((w.dates || []).length) when = `${when ? `${when}, ` : ""}${tr(lang, "cal_on_dates", { d: w.dates.join(", ") })}`;
   const wraps = w.from && w.to && w.to <= w.from && w.to !== "24:00";
   const mode = tr(lang, `mode_${w.mode}`);
-  return `${when} ${w.from || "?"}–${w.to || "?"}${wraps ? ` ${tr(lang, "cal_next_day")}` : ""}: ${lang === "es" ? mode.toLowerCase() : mode}`;
+  const lock = w.lock === true || w.locked === true ? ` ${tr(lang, "cal_locked")}` : "";
+  return `${when} ${w.from || "?"}–${w.to || "?"}${wraps ? ` ${tr(lang, "cal_next_day")}` : ""}: ${lang === "es" ? mode.toLowerCase() : mode}${lock}`;
 }
 function windowErrors(w) {
   const errs = []; const hhmm = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -1452,6 +1461,7 @@ class PtzTrackerPanel extends HTMLElement {
         const c = this.camObj(d.cam), w = c.mode_windows[Number(d.i)];
         if (d.f === "dates") { const l = el.value.split(",").map((x) => x.trim()).filter(Boolean); if (l.length) w.dates = l; else delete w.dates; }
         else if (d.f === "note") { if (el.value) w.note = el.value; else delete w.note; }
+        else if (d.f === "lock") { if (el.checked) w.lock = true; else delete w.lock; }
         else w[d.f] = el.value;
         this.changed(); return;
       }
@@ -1987,8 +1997,11 @@ class PtzTrackerPanel extends HTMLElement {
       const snap = pic ? `<img class="snap" alt="${esc(cam)}" loading="lazy" src="${esc(pic)}${pic.includes("?") ? "&" : "?"}t=${slot}">` : "";
       const sum = this.work && this.camObj(cam) ? this.summary(cam) : null;
       const pr = s.pause_reason ? T(`pause_r_${s.pause_reason}`) : "";
+      const locked = !!(s.override_blocked && w && w.locked);
+      const lockAttr = locked ? `disabled title="${esc(T("ov_locked_title", { t: w.to }))}"` : "";
+      const refused = s.last_refusal && s.last_refusal.ts && Date.now() / 1000 - s.last_refusal.ts < 3600 ? s.last_refusal : null;
       return `<article class="card cam" aria-label="${esc(cam)}">
-        <header><h2>${esc(cam)}</h2><span class="pill mode-${esc(s.mode)}">${esc(T(`mode_${s.mode}`))}</span>${s.paused ? `<span class="pill warn">${esc(T("pause"))}</span>` : ""}</header>
+        <header><h2>${esc(cam)}</h2><span class="pill mode-${esc(s.mode)}">${esc(T(`mode_${s.mode}`))}</span>${s.paused ? `<span class="pill warn">${esc(T("pause"))}</span>` : ""}${locked ? `<span class="pill lock" title="${esc(T("ov_locked_title", { t: w.to }))}">${esc(T("ov_locked", { t: w.to }))}</span>` : ""}</header>
         ${snap}
         <dl>
           <dt>${esc(T("ov_mode"))}</dt><dd>${esc(T(`mode_${s.mode}`))} <code class="key">${esc(s.mode)}</code><div class="hint">${esc(T("ov_configured", { m: T(`mode_${s.configured_mode}`) }))}${s.override && s.override !== s.configured_mode ? ` · ${esc(T("ov_manual_override"))}` : ""}</div></dd>
@@ -1999,11 +2012,13 @@ class PtzTrackerPanel extends HTMLElement {
           ${sum ? `<dt>${esc(T("ov_follows"))}</dt><dd>${esc(sum.text)}</dd>` : ""}
         </dl>
         <div class="ctl">
-          <label>${esc(T("ov_mode"))} <select id="mode-${esc(cam)}">${this.modeOptions(s.mode, true)}</select></label>
-          <button data-a="mode" data-cam="${esc(cam)}">${esc(T("apply"))}</button>
-          <button data-a="silent" data-cam="${esc(cam)}" data-on="${s.mode === "silent" ? 0 : 1}" aria-pressed="${s.mode === "silent"}">${esc(s.mode === "silent" ? T("silent_off") : T("silent_on"))}</button>
+          <label>${esc(T("ov_mode"))} <select id="mode-${esc(cam)}" ${lockAttr}>${this.modeOptions(s.mode, true)}</select></label>
+          <button data-a="mode" data-cam="${esc(cam)}" ${lockAttr}>${esc(T("apply"))}</button>
+          <button data-a="silent" data-cam="${esc(cam)}" data-on="${s.mode === "silent" ? 0 : 1}" aria-pressed="${s.mode === "silent"}" ${lockAttr}>${esc(s.mode === "silent" ? T("silent_off") : T("silent_on"))}</button>
           <button data-a="pause" data-cam="${esc(cam)}" data-on="${s.paused ? 0 : 1}" aria-pressed="${!!s.paused}" ${this.ov.config_available || "pause_reason" in s ? "" : `disabled title="${esc(T("needs_config"))}"`}>${esc(s.paused ? T("resume") : T("pause"))}</button>
           <button data-a="goto-cam" data-cam="${esc(cam)}">${esc(T("move_camera"))}</button>
+          ${locked ? `<div class="hint">${esc(T("ov_locked_title", { t: w.to }))}</div>` : ""}
+          ${refused ? `<div class="hint">${esc(T("ov_refused", { m: T(`mode_${refused.requested}`), r: refused.reason }))}</div>` : ""}
         </div></article>`;
     }).join("");
     const help = `<details class="card"><summary>${esc(T("modes_help_title"))}</summary><ul>${[...MODES, "default"].map((m) => `<li><b>${esc(T(`mode_${m}`))}</b> <code class="key">${m}</code>: ${esc(T(`mode_help_${m}`))}</li>`).join("")}</ul></details>`;
@@ -2031,6 +2046,8 @@ class PtzTrackerPanel extends HTMLElement {
           <button class="chip" data-a="win-days" data-set="all" data-cam="${esc(c.name)}" data-i="${i}">${esc(T("every_day"))}</button></div>
         ${!(w.days || []).length && !(w.dates || []).length ? `<div class="info">ℹ ${esc(T("cal_alldays"))}</div>` : ""}
         ${errs.map(([k, v]) => `<div class="err" role="alert">${esc(T(k, { v }))}</div>`).join("")}${this.srvLines(`win:${c.name}:${i}`)}
+        <label class="block lock"><input type="checkbox" ${w.lock === true ? "checked" : ""} data-c="win" ${at(i, "lock")} aria-describedby="lock-h-${i}"> 🔒 ${esc(T("cal_lock"))} <code class="key">lock</code>
+          <span class="hint" id="lock-h-${i}">${esc(T("cal_lock_help"))}</span></label>
         <label class="block note">${esc(T("cal_note"))} <input value="${esc(w.note || "")}" placeholder="…" data-c="win" ${at(i, "note")} aria-describedby="note-h-${i}">
           <span class="hint" id="note-h-${i}">${esc(T("cal_note_help"))}</span></label>
         <details><summary>${esc(T("cal_more"))}</summary>
@@ -3120,6 +3137,7 @@ code.key{font-size:11px;color:var(--secondary-text-color);background:transparent
 .card.empty{font-style:italic;color:var(--secondary-text-color)}
 .card.summary{border-left:4px solid var(--primary-color)} .card.summary .big{font-size:16px;font-weight:600}
 .warnbox{border-left:4px solid var(--wrn)} .okbox{border-left:4px solid var(--ok);padding-left:8px} .badbox{border-left:4px solid var(--bad);padding-left:8px}
+.pill.lock{background:var(--warning-color,#ffa600);color:#000}
 .pill{display:inline-block;border-radius:10px;padding:1px 8px;font-size:12px;background:var(--divider-color);color:var(--primary-text-color);margin-left:4px}
 .pill{background:transparent;border:1.5px solid var(--divider-color)}
 .pill.ok,.pill.mode-live{border-color:var(--ok)} .pill.bad{border-color:var(--bad)} .pill.warn{border-color:var(--wrn)}

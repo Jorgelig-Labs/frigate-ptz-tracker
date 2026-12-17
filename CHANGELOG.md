@@ -5,6 +5,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Locked calendar windows: `mode_windows[].lock: true` refuses every manual mode change (MQTT `/set`, Home
+  Assistant select / silent switch / panel) while the window is active; the refusal is journaled as `mode_refused`
+  with `reason` and nothing is stored. Pause keeps working, and a camera inside a silent window stays mute while
+  paused (state `silent` flag followed by the alert player).
+- State topic: `window` (`mode`, `from`, `to`, `locked`, `until`, `note`, `index`, `start`), `override_blocked`,
+  `silent`, `last_refusal`.
+- Home Assistant: the active-window sensor reads in words (`Vigilancia silenciosa hasta 12:00 (bloqueada)`), the mode
+  select / silent switch / `set_mode` fail with the reason inside a locked window, the panel's Calendar tab has a
+  **Lock** checkbox with help text and Overview shows a 🔒 badge, disables the manual mode controls with the reason
+  and shows the last refused change (ES/EN).
+
+### Changed
+
+- The calendar rules over old manual choices: a manual override made before a window starts is dropped when it
+  starts, and an override made inside a window ends with that window (the camera returns to its configured mode
+  instead of staying in the manual mode indefinitely). `override` in the state shows only the override in force.
+  Override timestamps are persisted in `data/state.json`.
+
 ## [0.4.0-beta.1] - 2026-12-16
 
 First public community beta. Home Assistant integration `ptz_tracker` 0.4.0.

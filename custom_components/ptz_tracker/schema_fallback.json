@@ -230,7 +230,7 @@
   },
   "mode_windows": {
    "default": [],
-   "description": "[{\"mode\", \"from\": \"HH:MM\", \"to\": \"HH:MM\", \"days\"?: [\"mon\",..], \"dates\"?: [\"YYYY-MM-DD\"], \"note\"?}] first active window sets the mode (over `mode`); a manual /set made inside the window wins"
+   "description": "[{\"mode\", \"from\": \"HH:MM\", \"to\": \"HH:MM\", \"days\"?: [\"mon\",..], \"dates\"?: [\"YYYY-MM-DD\"], \"note\"?, \"lock\"?: bool}] first active window sets the mode (over `mode`); a manual /set made inside an unlocked window wins until the window ends; `lock: true` refuses every manual mode change while the window is active"
   },
   "move_duration": {
    "default": 3.5,

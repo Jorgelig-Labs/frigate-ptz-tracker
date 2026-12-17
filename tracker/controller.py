@@ -34,7 +34,7 @@ MODES = ("off", "dry_run", "live", "privacy", "silent")
 #          of that camera muted (zone hits carry "silent": true; the alert player skips only the audio).
 #          Needs allow_live like live.
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
-MODE_WINDOW_KEYS = {"mode", "from", "to", "days", "dates", "note"}
+MODE_WINDOW_KEYS = {"mode", "from", "to", "days", "dates", "note", "lock"}
 EDGES = ("top", "bottom", "left", "right")
 OUTSIDE_POLICIES = ("recover", "pause", "off")
 HINT_KEYS = {"edge", "from", "waypoint", "hold", "flow", "steps", "dwell_s", "after", "provisional", "note", "comment"}
@@ -225,8 +225,10 @@ class CameraConfig:
     target_overrides: dict = field(default_factory=dict)   # {label: {priority/min_score/...} | null}: tweak or DROP
                                                            #   (null) a target that came from a profile/protocol
     mode_windows: list = field(default_factory=list)    # [{"mode", "from": "HH:MM", "to": "HH:MM", "days"?: ["mon",..],
-                                                        #   "dates"?: ["YYYY-MM-DD"], "note"?}] first active window sets the
-                                                        #   mode (over `mode`); a manual /set made inside the window wins
+                                                        #   "dates"?: ["YYYY-MM-DD"], "note"?, "lock"?: bool}] first active
+                                                        #   window sets the mode (over `mode`); a manual /set made inside an
+                                                        #   unlocked window wins until the window ends; `lock: true` refuses
+                                                        #   every manual mode change while the window is active
     manual_step: float | None = None    # manual PTZ (`<tp>/<cam>/ptz/set`): default step of a manual left/right/up/down in pose units (rounded to whole
                                         # motor commands); None = one motor command (step_pan / step_tilt)
     manual_hold_s: float = 180.0        # after a manual PTZ command automatic tracking, search, patrol, probes and the
@@ -261,16 +263,23 @@ class CameraConfig:
                 raise ValueError(f"camera {self.name}: mode_windows days must be in {WEEKDAYS}")
             for d in w.get("dates") or []:
                 _dt.date.fromisoformat(d)
+            if "lock" in w and not isinstance(w["lock"], bool):
+                raise ValueError(f"camera {self.name}: mode_windows lock must be true or false")
 
     def window_mode(self, now: float) -> tuple[str, float] | None:
         """(mode, window start epoch) of the first active mode window, else None."""
+        w = self.active_window(now)
+        return (w["mode"], w["start"]) if w else None
+
+    def active_window(self, now: float) -> dict | None:
+        """First active mode window: {index, mode, from, to, locked, note, start, end} (epochs), else None.
+        A window that wraps midnight belongs to the day it started on; `to` is exclusive."""
         d = _dt.datetime.fromtimestamp(now)
         t = d.strftime("%H:%M")
-        for w in self.mode_windows:
+        for i, w in enumerate(self.mode_windows):
             a, b = w["from"], w["to"]
             if not ((a <= t < b) if a < b else (t >= a or t < b)):
                 continue
-            # a window that wraps midnight belongs to the day it started on
             start_day = d.date() if (a < b or t >= a) else d.date() - _dt.timedelta(days=1)
             if w.get("dates") and start_day.isoformat() not in w["dates"]:
                 continue
@@ -278,7 +287,11 @@ class CameraConfig:
                 continue
             hh, mm = map(int, a.split(":"))
             start = _dt.datetime.combine(start_day, _dt.time(hh, mm)).timestamp()
-            return w["mode"], start
+            eh, em = map(int, b.split(":"))
+            end_day = start_day if a < b else start_day + _dt.timedelta(days=1)
+            end = _dt.datetime.combine(end_day, _dt.time(eh, em)).timestamp()
+            return {"index": i, "mode": w["mode"], "from": a, "to": b, "locked": bool(w.get("lock")),
+                    "note": w.get("note") or "", "start": start, "end": end}
         return None
 
     def __post_init__(self):
@@ -466,6 +479,21 @@ class CameraController:
                 self.waypoints.append((name, pose))
         if self.gf.home and self.gf.forbidden_hit(self.gf.home):
             self.config_issues.append(f"HOME {fmt(self.gf.home)} cae en zona prohibida")
+        self.config_issues += self._home_privacy_issues()
+
+    def _home_privacy_issues(self) -> list[str]:
+        """HOME (base or any schedule profile) within one motor step of privacy_pose: the camera would rest where
+        privacy parks it, i.e. the normal view and the privacy view are the same. Usually a pose saved for the
+        wrong role; a warning, not an error (a camera may legitimately rest facing away)."""
+        cfg = self.cfg
+        if not cfg.privacy_pose:
+            return []
+        pa, pe = float(cfg.privacy_pose[0]), float(cfg.privacy_pose[1])
+        homes = [("HOME", self.base_gf.home)] + [(f"HOME '{n}'", g.home) for n, g in self.profile_gfs.items()
+                                                 if g.home is not None and g.home != self.base_gf.home]
+        return [f"{label} {fmt(h)} coincide con privacy_pose {fmt((pa, pe))}: la vista normal seria la de privacidad"
+                for label, h in homes
+                if h is not None and abs(h[0] - pa) <= cfg.step_pan and abs(h[1] - pe) <= cfg.step_tilt]
 
     def _reset_search(self) -> None:
         self.search_since: float | None = None
@@ -756,6 +784,10 @@ class CameraController:
         if mode == "off":
             return Decision("none", "modo off", state=self.state)
         if mode == "privacy":
+            # privacy walks the camera to privacy_pose: it is no longer parked at HOME, so leaving privacy for a
+            # moving mode must walk HOME again (a stale `parked` kept it at the privacy pose, reported as HOME)
+            self.parked = False
+            self.home_blocked_reason = None
             return self._privacy_decision()
         while self.move_times and now - self.move_times[0] > 60:
             self.move_times.popleft()

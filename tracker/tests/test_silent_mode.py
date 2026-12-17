@@ -76,10 +76,10 @@ class ServiceTest(unittest.TestCase):
             self.assertEqual(s.mode("cam1"), "privacy")
             pt.time.time = lambda: ts(2026, 12, 14, 9, 30)
             self.assertEqual(s.mode("cam1"), "silent")     # the window wins over an older override
-            s.set_mode("cam1", "live")                     # manual change inside the window
-            self.assertEqual(s.mode("cam1"), "live")
+            s.set_mode("cam1", "dry_run")                  # manual change inside the window
+            self.assertEqual(s.mode("cam1"), "dry_run")
             pt.time.time = lambda: ts(2026, 12, 14, 12, 30)
-            self.assertEqual(s.mode("cam1"), "live")       # override persists after the window
+            self.assertEqual(s.mode("cam1"), "live")       # ...ends with the window: back to the configured mode
         finally:
             pt.time.time = orig
 
