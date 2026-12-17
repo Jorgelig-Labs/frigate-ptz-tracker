@@ -756,6 +756,10 @@ class CameraController:
         if mode == "off":
             return Decision("none", "modo off", state=self.state)
         if mode == "privacy":
+            # privacy walks the camera to privacy_pose: it is no longer parked at HOME, so leaving privacy for a
+            # moving mode must walk HOME again (a stale `parked` kept it at the privacy pose, reported as HOME)
+            self.parked = False
+            self.home_blocked_reason = None
             return self._privacy_decision()
         while self.move_times and now - self.move_times[0] > 60:
             self.move_times.popleft()

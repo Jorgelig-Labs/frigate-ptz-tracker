@@ -259,3 +259,10 @@ file is removed and the pose is re-read from the motor; the counter resets once 
 After `AUTO_UNPAUSE_MAX` (default 3) failures the pause stays and the owner is told once. A hand-made (empty)
 `PAUSE.<cam>` is never touched. Reason: one bad pose reading outside every track zone had switched following off
 for hours without anyone noticing, while detection and alerts kept working and hid the problem.
+
+## Leaving a parking pose must clear "parked at HOME"
+
+`parked` means "the camera is at HOME, do not walk there again". Any walk to another resting pose (privacy) must clear
+it: otherwise switching privacy -> live leaves the camera at the privacy pose for hours while its state says it is
+resting at HOME, and a repeated mode toggle looks like the camera has two different HOMEs. Set `home_tol_*` on cameras whose
+tilt can drift (probes, hand moves): without it a parked camera never compares its read pose with HOME.
