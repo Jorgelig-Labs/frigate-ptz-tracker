@@ -5,9 +5,31 @@ from datetime import datetime, timezone
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 
+from .const import MODES, OVERRIDE_NONE, OVERRIDE_STATES, TRACKER_STATES, enum_options, enum_state
 from .entity import CameraEntity, setup_camera_platform
 
 BIG_KEYS = ("waypoints",)
+
+
+class EnumSensor(CameraEntity, SensorEntity):
+    """ENUM sensor with translated states (`entity.sensor.<key>.state.<value>`).
+
+    A value the tracker publishes that is not in `KNOWN` (a newer tracker) is appended to the options at runtime,
+    so the entity never errors out; it is shown raw until a translation is added.
+    """
+    _attr_device_class = SensorDeviceClass.ENUM
+    KNOWN: tuple = ()
+
+    def _raw(self):
+        raise NotImplementedError
+
+    @property
+    def native_value(self):
+        return enum_state(self._raw())
+
+    @property
+    def options(self) -> list[str]:
+        return enum_options(self.KNOWN, self.native_value)
 
 
 async def async_setup_entry(hass, entry, async_add_entities) -> None:
@@ -16,14 +38,15 @@ async def async_setup_entry(hass, entry, async_add_entities) -> None:
         WindowSensor(hub, cam), ManualUntilSensor(hub, cam)])
 
 
-class StateSensor(CameraEntity, SensorEntity):
+class StateSensor(EnumSensor):
+    """Tracker state machine; the raw value (e.g. `SEGUIR`) stays in the `state` attribute."""
     _attr_icon = "mdi:state-machine"
+    KNOWN = TRACKER_STATES
 
     def __init__(self, hub, cam):
         super().__init__(hub, cam, "state")
 
-    @property
-    def native_value(self):
+    def _raw(self):
         return self.st.get("state")
 
     @property
@@ -52,25 +75,25 @@ class PoseSensor(CameraEntity, SensorEntity):
                 "parked": self.st.get("parked")}
 
 
-class OverrideSensor(CameraEntity, SensorEntity):
+class OverrideSensor(EnumSensor):
     _attr_icon = "mdi:hand-back-right"
+    KNOWN = OVERRIDE_STATES
 
     def __init__(self, hub, cam):
         super().__init__(hub, cam, "override")
 
-    @property
-    def native_value(self):
-        return self.st.get("override") or "none"
+    def _raw(self):
+        return self.st.get("override") or OVERRIDE_NONE
 
 
-class ConfiguredModeSensor(CameraEntity, SensorEntity):
+class ConfiguredModeSensor(EnumSensor):
     _attr_icon = "mdi:cog"
+    KNOWN = MODES
 
     def __init__(self, hub, cam):
         super().__init__(hub, cam, "configured_mode")
 
-    @property
-    def native_value(self):
+    def _raw(self):
         return self.st.get("configured_mode")
 
 

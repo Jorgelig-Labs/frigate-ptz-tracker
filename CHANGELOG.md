@@ -5,6 +5,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Home Assistant integration
+
+- Entity state translations (EN + ES): the mode `select` options and the tracker state, manual override and
+  configured mode sensors now show labels (e.g. `privacy` → *Privacidad* / *Privacy*) instead of raw keys.
+  Select option values are unchanged. The three sensors are now `device_class: enum`; **the tracker state sensor
+  value is lowercased** (`SEGUIR` → `seguir`, a requirement of HA state translations) — automations that compared
+  it with the uppercase value must use the lowercase one (the raw value stays in the `state` attribute).
+
 ## [0.4.0-beta.1] - 2026-12-16
 
 First public community beta. Home Assistant integration `ptz_tracker` 0.4.0.

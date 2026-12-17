@@ -20,7 +20,15 @@
   "entity": {
     "select": {
       "mode": {
-        "name": "Modo"
+        "name": "Modo",
+        "state": {
+          "off": "Apagado",
+          "dry_run": "Prueba (no mueve)",
+          "live": "Normal",
+          "privacy": "Privacidad",
+          "silent": "Vigilancia silenciosa",
+          "default": "Volver al configurado"
+        }
       }
     },
     "switch": {
@@ -33,16 +41,40 @@
     },
     "sensor": {
       "state": {
-        "name": "Estado del tracker"
+        "name": "Estado del tracker",
+        "state": {
+          "home": "En reposo (HOME)",
+          "seguir": "Siguiendo",
+          "buscar": "Buscando",
+          "patrulla": "Patrullando",
+          "recuperar": "Volviendo a zona permitida",
+          "privacy": "En privacidad",
+          "manual": "Control manual"
+        }
       },
       "pose": {
         "name": "Pose"
       },
       "override": {
-        "name": "Override manual"
+        "name": "Override manual",
+        "state": {
+          "off": "Apagado",
+          "dry_run": "Prueba (no mueve)",
+          "live": "Normal",
+          "privacy": "Privacidad",
+          "silent": "Vigilancia silenciosa",
+          "none": "Sin cambio manual"
+        }
       },
       "configured_mode": {
-        "name": "Modo configurado"
+        "name": "Modo configurado",
+        "state": {
+          "off": "Apagado",
+          "dry_run": "Prueba (no mueve)",
+          "live": "Normal",
+          "privacy": "Privacidad",
+          "silent": "Vigilancia silenciosa"
+        }
       },
       "active_window": {
         "name": "Ventana de calendario activa"

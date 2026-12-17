@@ -41,13 +41,13 @@ service unavailable" while the overview, mode select and silent switch keep work
 
 | Entity | Behaviour |
 | --- | --- |
-| `select` mode | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publishes on `<prefix>/<camera>/set`. `default` drops the manual override (back to the configured mode or the active calendar window). Attributes: configured mode, override, allow_live |
+| `select` mode | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publishes on `<prefix>/<camera>/set`. `default` drops the manual override (back to the configured mode or the active calendar window). Options keep these values (automations use them) and are shown translated (e.g. `privacy` = Privacy / Privacidad). Attributes: configured mode, override, allow_live |
 | `switch` silent surveillance | ON publishes `silent`, OFF publishes `default` |
 | `switch` pause | publishes `ON`/`OFF` on `<prefix>/<camera>/pause/set`; attribute `pause_reason` |
-| `sensor` tracker state | SEGUIR / BUSCAR / PATRULLA / HOME / RECUPERAR / PRIVACY; the full state JSON as attributes |
+| `sensor` tracker state | ENUM `home` / `seguir` / `buscar` / `patrulla` / `recuperar` / `privacy` / `manual` (the tracker's `HOME`/`SEGUIR`/... lowercased), shown translated (Resting (HOME), Following, Searching, Patrolling, ...); the full state JSON as attributes, raw value in `state` |
 | `sensor` pose | `angle, elevation`; attributes pose source, uncertainty, home, parked |
-| `sensor` manual override | the override mode or `none` |
-| `sensor` configured mode | `mode` from `tracker.json` |
+| `sensor` manual override | ENUM: the override mode or `none` (translated) |
+| `sensor` configured mode | ENUM: `mode` from `tracker.json` (translated) |
 | `sensor` active calendar window | first active `mode_windows` entry (`mode from-to`, attributes index/note/start) or `none` |
 | `button` PTZ left / right / up / down / home | manual PTZ on `<prefix>/<camera>/ptz/set` (one default step; view directions). **Unavailable** while the tracker reports the camera may not move (privacy without `allow_manual_in_privacy`, off, paused, dry_run); attribute `manual_refusal` says why |
 | `button` PTZ stop / PTZ resume automatic | `stop` (never moves) / `resume` (ends the manual hold now); always available |

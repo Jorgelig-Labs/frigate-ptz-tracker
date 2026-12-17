@@ -20,7 +20,15 @@
   "entity": {
     "select": {
       "mode": {
-        "name": "Mode"
+        "name": "Mode",
+        "state": {
+          "off": "Off",
+          "dry_run": "Test (does not move)",
+          "live": "Normal",
+          "privacy": "Privacy",
+          "silent": "Silent surveillance",
+          "default": "Back to configured"
+        }
       }
     },
     "switch": {
@@ -33,16 +41,40 @@
     },
     "sensor": {
       "state": {
-        "name": "Tracker state"
+        "name": "Tracker state",
+        "state": {
+          "home": "Resting (HOME)",
+          "seguir": "Following",
+          "buscar": "Searching",
+          "patrulla": "Patrolling",
+          "recuperar": "Returning inside the allowed area",
+          "privacy": "Privacy",
+          "manual": "Manual control"
+        }
       },
       "pose": {
         "name": "Pose"
       },
       "override": {
-        "name": "Manual override"
+        "name": "Manual override",
+        "state": {
+          "off": "Off",
+          "dry_run": "Test (does not move)",
+          "live": "Normal",
+          "privacy": "Privacy",
+          "silent": "Silent surveillance",
+          "none": "No manual change"
+        }
       },
       "configured_mode": {
-        "name": "Configured mode"
+        "name": "Configured mode",
+        "state": {
+          "off": "Off",
+          "dry_run": "Test (does not move)",
+          "live": "Normal",
+          "privacy": "Privacy",
+          "silent": "Silent surveillance"
+        }
       },
       "active_window": {
         "name": "Active calendar window"
