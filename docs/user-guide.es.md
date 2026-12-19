@@ -61,8 +61,14 @@ Lo que una cámara sigue (perro, persona…) **no depende del modo**: depende de
 * **Por calendario**: pestaña **Calendario** → **Agregar horario** → modo **Vigilancia silenciosa**, días **Lun**,
   de **09:00** a **12:00**. El panel lo resume como «Lunes 09:00–12:00: vigilancia silenciosa». Cada lunes a las
   9:00 se pone en silencio y a las 12:00 vuelve sola.
-* Si cambias el modo **a mano** mientras un horario está activo, tu cambio manda y **se queda** aunque el horario
-  termine. Para regresar al automático elige **Volver al configurado**.
+* Si cambias el modo **a mano** mientras un horario está activo, tu cambio manda **hasta que el horario termina**;
+  luego la cámara vuelve sola a su modo configurado. Un cambio manual hecho antes de un horario se olvida cuando el
+  horario empieza: manda el calendario.
+* **Bloquea** un horario (casilla **Bloquear: no permitir cambios manuales durante esta ventana**) cuando nadie deba
+  cambiarlo, por ejemplo vigilancia silenciosa mientras está la persona de limpieza. Mientras está activo, la tarjeta
+  en **Resumen** muestra **🔒 Bloqueado hasta 12:00**, el selector de modo y el botón de silencio quedan deshabilitados
+  con el motivo, y se rechaza cualquier cambio manual (Home Assistant, panel o MQTT). **Pausar** sigue funcionando, y
+  un horario silencioso bloqueado nunca suena, ni siquiera en pausa.
 
 ### Mover la cámara a mano (pad PTZ)
 
@@ -137,9 +143,11 @@ Cada horario es una tarjeta con su frase en palabras («Lunes 09:00–12:00: vig
    días (el panel lo avisa).
 4. **Nota (opcional, solo para ti)**: un recordatorio, por ejemplo «limpieza». No cambia nada del funcionamiento y
    aparece junto a la frase del horario. En **Más opciones** puedes poner fechas concretas.
-5. Si algo está mal (falta una hora, horas iguales, fecha inválida) lo verás en rojo junto al campo y **Revisar** queda
+5. **Bloquear** (opcional): rechaza los cambios manuales de modo mientras el horario está activo; la frase termina en
+   «(bloqueada)».
+6. Si algo está mal (falta una hora, horas iguales, fecha inválida) lo verás en rojo junto al campo y **Revisar** queda
    deshabilitado diciendo por qué.
-6. Guarda con la barra de abajo (sección 5): **Revisar** → **Guardar**.
+7. Guarda con la barra de abajo (sección 5): **Revisar** → **Guardar**.
 
 ### 4.4 Cámara
 
@@ -309,7 +317,8 @@ Lo que es **de Frigate** (qué objetos detecta, máscaras, sus zonas, grabacione
 | «El tracker no respondió en 30 s» | El tracker o MQTT no contestó | Revisa que el tracker esté en línea y vuelve a intentar |
 | No puedo dibujar una zona | La cámara no tiene calibración, o aún no hay pose leída | Usa **Toda la imagen** o escribe el rango; para calibrar, ver la sección 4.5 |
 | Una cámara no sigue a alguien | El objetivo está en **Seguir: No**, su score mínimo es alto, Frigate no lo detecta en esa cámara, o la cámara está en pausa / privacidad | Mira el resumen de **Objetivos** y la tarjeta en **Resumen** |
-| Sigue en silencio después del horario | Se cambió el modo a mano durante el horario | Elige **Volver al configurado** |
+| Sigue en silencio después del horario | Se cambió el modo a mano fuera de todo horario (un cambio hecho dentro de un horario termina con él) | Elige **Volver al configurado** |
+| «ventana de calendario bloqueada (hasta HH:MM)» al cambiar el modo | El horario activo está bloqueado | Espera a que termine, o desmarca **Bloquear** en **Calendario** y guarda; **Pausar** sí funciona |
 
 ## 7. Glosario
 

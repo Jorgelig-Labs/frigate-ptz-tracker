@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import datetime as _dt
 import json
 import logging
 import os
@@ -264,8 +265,11 @@ class Service:
         self.dlog = JsonlLog(os.path.join(self.data_dir, "decisions.jsonl"))
         self.state_path = os.path.join(self.data_dir, "state.json")
         self.overrides: dict[str, str] = {}
-        self.override_at: dict[str, float] = {}   # when each override was set (a mode window ignores older ones)
+        self.override_at: dict[str, float] = {}   # when each override was set (a mode window drops older ones)
+        self.override_until: dict[str, float] = {}   # end of the (unlocked) window an override was made in
+        self.state_lock = threading.RLock()
         self.poses: dict[str, list] = {}
+        self.last_refusal: dict[str, dict] = {}     # last manual mode change refused by a locked window
         self._load_state()
         self.locks = {n: threading.Lock() for n in self.cams}
         self.busy: dict[str, bool] = {n: False for n in self.cams}
@@ -309,6 +313,10 @@ class Service:
             with open(self.state_path, encoding="utf-8") as f:
                 st = json.load(f)
             self.overrides = {k: v for k, v in (st.get("overrides") or {}).items() if v in MODES}
+            # overrides from an older state file have no timestamp (0): the next mode window drops them
+            self.override_at = {k: float(v) for k, v in (st.get("override_at") or {}).items() if k in self.overrides}
+            self.override_until = {k: float(v) for k, v in (st.get("override_until") or {}).items()
+                                   if k in self.overrides}
             self.poses = st.get("poses") or {}
         except (OSError, ValueError):
             pass
@@ -320,13 +328,16 @@ class Service:
                 ctl.uncertainty = ctl.cfg.max_uncertainty + 1
 
     def _save_state(self) -> None:
-        st = {"overrides": self.overrides,
-              "poses": {n: list(c.pose) for n, c in list(self.cams.items())
-                        if c.pose and c.pose_source in ("read", "estimated")}}
-        tmp = self.state_path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(st, f, indent=1)
-        os.replace(tmp, self.state_path)
+        with self.state_lock:
+            st = {"overrides": dict(self.overrides),
+                  "override_at": {k: v for k, v in self.override_at.items() if k in self.overrides},
+                  "override_until": {k: v for k, v in self.override_until.items() if k in self.overrides},
+                  "poses": {n: list(c.pose) for n, c in list(self.cams.items())
+                            if c.pose and c.pose_source in ("read", "estimated")}}
+            tmp = self.state_path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(st, f, indent=1)
+            os.replace(tmp, self.state_path)
 
     # ------------------------------------------------------------------ modes
     def _census_until(self, name: str) -> float:
@@ -399,18 +410,75 @@ class Service:
             return "off"    # parking moves the camera: same opt-in as live
         return m
 
-    def _wanted_mode(self, name: str, now: float) -> str:
-        """Precedence: manual override made inside the active mode window > the window > override > `mode`."""
+    def active_window(self, name: str, now: float) -> dict | None:
+        """The camera's active `mode_windows` entry (see CameraConfig.active_window), else None."""
         ctl = self.cams[name]
         cfg = getattr(ctl, "base_cfg", ctl.cfg)
+        if not getattr(cfg, "mode_windows", None):
+            return None
+        return cfg.active_window(now)
+
+    def _expire_override(self, name: str, now: float, win: dict | None) -> None:
+        """The calendar rules over old manual choices: an override made before the active window started, or made
+        inside a window that has ended, is dropped (the camera returns to the window / configured mode)."""
+        if name not in self.overrides:
+            return
+        at = self.override_at.get(name, 0.0)
+        until = self.override_until.get(name)
+        why = None
+        if win is not None and at < win["start"]:
+            why = "window_start"
+        elif until is not None and now >= until:
+            why = "window_end"
+        if why is None:
+            return
+        with self.state_lock:
+            old = self.overrides.pop(name, None)
+            self.override_at.pop(name, None)
+            self.override_until.pop(name, None)
+        if old is None:
+            return
+        try:
+            self._save_state()
+        except OSError as e:
+            log.warning("saving state failed: %s", e)
+        self._record(name, {"event": "override_cleared", "override": old, "reason": why})
+
+    def effective_override(self, name: str, now: float | None = None) -> str | None:
+        """The manual override that is in force now (None while a window ignores or blocks it)."""
+        now = time.time() if now is None else now
+        win = self.active_window(name, now)
+        self._expire_override(name, now, win)
+        if win is not None and win["locked"]:
+            return None
+        return self.overrides.get(name)
+
+    def _wanted_mode(self, name: str, now: float) -> str:
+        """Precedence: a locked window > a manual override made inside the active (unlocked) window > the window >
+        override > `mode`. Overrides older than the active window, or made inside a window that ended, are dropped."""
+        ctl = self.cams[name]
+        cfg = getattr(ctl, "base_cfg", ctl.cfg)
+        win = self.active_window(name, now)
+        self._expire_override(name, now, win)
         ov = self.overrides.get(name)
-        win = cfg.window_mode(now) if getattr(cfg, "mode_windows", None) else None
         if win is not None:
-            wmode, start = win
-            if ov and self.override_at.get(name, 0.0) >= start:
-                return ov
-            return wmode
+            if win["locked"]:
+                return win["mode"]
+            return ov or win["mode"]          # any override left here was made inside this window
         return ov or cfg.mode
+
+    def silent_wanted(self, name: str, now: float | None = None) -> bool:
+        """True when the camera's speakers must stay mute: the wanted mode is silent, even while paused or held
+        back to dry_run (a locked silent window can never become audible)."""
+        return self._wanted_mode(name, time.time() if now is None else now) == "silent"
+
+    def window_state(self, name: str, now: float) -> dict | None:
+        win = self.active_window(name, now)
+        if win is None:
+            return None
+        return {"mode": win["mode"], "from": win["from"], "to": win["to"], "locked": win["locked"],
+                "until": round(win["end"], 1), "note": win["note"], "index": win["index"],
+                "start": _dt.datetime.fromtimestamp(win["start"]).isoformat(timespec="minutes")}
 
     @staticmethod
     def moves(mode: str) -> bool:
@@ -422,15 +490,34 @@ class Service:
         if name not in self.cams or mode not in MODES + ("default",):
             log.warning("ignoring mode request %s=%s", name, mode)
             return
+        now = time.time()
+        win = self.active_window(name, now)
+        if win is not None and win["locked"] and mode != "default":
+            # the calendar rules: nothing is stored, so nothing lingers after the window (pause still works)
+            reason = f"ventana de calendario bloqueada (hasta {win['to']})"
+            log.warning("%s: mode %s refused: %s", name, mode, reason)
+            self.last_refusal[name] = {"requested": mode, "reason": reason, "ts": round(now, 1)}
+            self._record(name, {"event": "mode_refused", "requested": mode, "reason": reason,
+                                "window": {"mode": win["mode"], "from": win["from"], "to": win["to"]},
+                                "effective": self.mode(name)})
+            self.publish_state(name, force=True)
+            return
         if mode in ("live", "silent") and not self.cams[name].cfg.allow_live:
             log.warning("%s: %s refused (allow_live=false); staying dry_run", name, mode)
             self._record(name, {"event": "mode_refused", "requested": mode})
             mode = "dry_run"
-        if mode == "default":
-            self.overrides.pop(name, None)
-        else:
-            self.overrides[name] = mode
-        self.override_at[name] = time.time()
+        with self.state_lock:
+            if mode == "default":
+                self.overrides.pop(name, None)
+                self.override_at.pop(name, None)
+                self.override_until.pop(name, None)
+            else:
+                self.overrides[name] = mode
+                self.override_at[name] = now
+                if win is not None:
+                    self.override_until[name] = win["end"]     # ends with the window it was made in
+                else:
+                    self.override_until.pop(name, None)
         self._save_state()
         self._record(name, {"event": "mode_set", "requested": mode, "effective": self.mode(name)})
         self.publish_state(name, force=True)
@@ -458,8 +545,11 @@ class Service:
             return
         self.last_state_pub[name] = now
         ctl = self.cams[name]
+        win = self.window_state(name, now)
         st = {"ts": round(now, 1), "mode": self.mode(name), "configured_mode": ctl.cfg.mode,
-              "override": self.overrides.get(name), "allow_live": ctl.cfg.allow_live,
+              "override": self.effective_override(name, now), "allow_live": ctl.cfg.allow_live,
+              "window": win, "override_blocked": bool(win and win["locked"]),
+              "silent": self.silent_wanted(name, now), "last_refusal": self.last_refusal.get(name),
               "paused": self.paused(name), "pause_reason": self.pause_reason(name),
               "busy": self.busy.get(name), "last": self.last_logged.get(name), **ctl.status(),
               **self.manual_status(name, now)}
@@ -633,7 +723,7 @@ class Service:
             return
         for h in hits:
             rec = h.as_dict()
-            if self.mode(h.camera) == "silent":
+            if self.mode(h.camera) == "silent" or self.silent_wanted(h.camera, now):
                 rec["silent"] = True   # silent surveillance: the alert player must not sound this camera's speaker
             self._record(h.camera, {"event": "zone_hit", **rec})
             self.publish(f"{self.tp}/{h.camera}/zone", json.dumps(rec))

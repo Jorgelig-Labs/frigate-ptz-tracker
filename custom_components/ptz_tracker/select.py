@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from homeassistant.components.select import SelectEntity
 
+from homeassistant.exceptions import HomeAssistantError
+
 from .const import SET_PAYLOADS
 from .entity import CameraEntity, setup_camera_platform
 
@@ -26,8 +28,12 @@ class ModeSelect(CameraEntity, SelectEntity):
     @property
     def extra_state_attributes(self) -> dict:
         return {"configured_mode": self.st.get("configured_mode"), "override": self.st.get("override"),
-                "allow_live": self.st.get("allow_live"),
+                "allow_live": self.st.get("allow_live"), "window": self.st.get("window"),
+                "override_blocked": bool(self.st.get("override_blocked")),
                 "note": "`default` returns to the configured mode / calendar window"}
 
     async def async_select_option(self, option: str) -> None:
-        await self.hub.async_set_mode(self.cam, option)
+        try:
+            await self.hub.async_set_mode(self.cam, option)
+        except ValueError as e:      # locked calendar window: say why instead of silently snapping back
+            raise HomeAssistantError(str(e)) from e

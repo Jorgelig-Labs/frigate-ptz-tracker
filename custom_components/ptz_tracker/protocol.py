@@ -285,7 +285,7 @@ def validate_mode_windows(windows: Any) -> list[str]:
         if not isinstance(w, dict):
             errs.append(f"{at}: must be an object")
             continue
-        extra = set(w) - {"mode", "from", "to", "days", "dates", "note"}
+        extra = set(w) - {"mode", "from", "to", "days", "dates", "note", "lock"}
         if extra:
             errs.append(f"{at}: unknown keys {sorted(extra)}")
         if w.get("mode") not in MODES:
@@ -312,13 +312,15 @@ def validate_mode_windows(windows: Any) -> list[str]:
                         errs.append(f"{at}: bad date {d!r}")
         if "note" in w and not isinstance(w["note"], str):
             errs.append(f"{at}: note must be text")
+        if "lock" in w and not isinstance(w["lock"], bool):
+            errs.append(f"{at}: lock must be true or false")
     return errs
 
 
 def active_window(windows: Any, now: _dt.datetime) -> dict | None:
     """First active window at local time `now` (tracker semantics: `to` exclusive, wraps belong to the start day).
 
-    Returns {"index", "mode", "from", "to", "note", "start"} or None."""
+    Returns {"index", "mode", "from", "to", "note", "locked", "start"} or None."""
     if not isinstance(windows, list):
         return None
     t = now.strftime("%H:%M")
@@ -335,8 +337,42 @@ def active_window(windows: Any, now: _dt.datetime) -> dict | None:
             continue
         hh, mm = map(int, a.split(":"))
         return {"index": i, "mode": w.get("mode"), "from": a, "to": b, "note": w.get("note") or "",
+                "locked": w.get("lock") is True,
                 "start": _dt.datetime.combine(start_day, _dt.time(hh, mm)).isoformat(timespec="minutes")}
     return None
+
+
+MODE_LABELS = {
+    "es": {"off": "Apagado", "dry_run": "Simulación", "live": "Seguimiento normal", "privacy": "Privacidad",
+           "silent": "Vigilancia silenciosa"},
+    "en": {"off": "Off", "dry_run": "Simulation", "live": "Normal tracking", "privacy": "Privacy",
+           "silent": "Silent surveillance"},
+}
+_WINDOW_TEXT = {"es": ("{mode} hasta {to}", " (bloqueada)"), "en": ("{mode} until {to}", " (locked)")}
+
+
+def lang_of(language: Any) -> str:
+    """HA language -> "es" | "en" (Spanish by default, English for en*)."""
+    return "en" if str(language or "").lower().startswith("en") else "es"
+
+
+def window_text(w: dict | None, language: Any = "es") -> str:
+    """Plain text of an active window: 'Vigilancia silenciosa hasta 12:00 (bloqueada)'; 'none' without a window."""
+    if not isinstance(w, dict):
+        return "none"
+    lg = lang_of(language)
+    mode = MODE_LABELS[lg].get(w.get("mode"), str(w.get("mode")))
+    base, locked = _WINDOW_TEXT[lg]
+    return base.format(mode=mode, to=w.get("to") or "?") + (locked if w.get("locked") else "")
+
+
+def window_refusal(st: dict | None, option: str) -> str | None:
+    """Why a mode change would be refused right now (locked calendar window), else None. `default` is allowed."""
+    st = st or {}
+    w = st.get("window")
+    if option == "default" or not st.get("override_blocked") or not isinstance(w, dict):
+        return None
+    return f"ventana de calendario bloqueada (hasta {w.get('to')})"
 
 
 # --------------------------------------------------------------------------------------------- config layers

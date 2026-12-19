@@ -109,6 +109,26 @@ class HubTest(unittest.TestCase):
             self.assertFalse(ov["config_available"])
         self.run_async(main())
 
+    def test_locked_window_refuses_mode_change(self):
+        async def main():
+            hub = await self.started()
+            win = {"mode": "silent", "from": "09:00", "to": "12:00", "locked": True, "until": 1.0, "note": ""}
+            BUS["subs"]["p/+/state"](Msg("p/cam1/state", json.dumps(
+                {"mode": "silent", "window": win, "override_blocked": True})))
+            self.assertEqual(hub.active_window("cam1"), win)           # the tracker's own window wins
+            n = len(BUS["published"])
+            with self.assertRaises(ValueError) as cm:
+                await hub.async_set_mode("cam1", "live")
+            self.assertIn("ventana de calendario bloqueada (hasta 12:00)", str(cm.exception))
+            self.assertEqual(len(BUS["published"]), n)                  # nothing sent
+            await hub.async_set_mode("cam1", "default")                 # harmless: allowed
+            self.assertEqual(BUS["published"][-1], ("p/cam1/set", "default"))
+            BUS["subs"]["p/+/state"](Msg("p/cam1/state", json.dumps({"mode": "live", "window": None})))
+            self.assertIsNone(hub.active_window("cam1"))                # tracker says: no window
+            await hub.async_set_mode("cam1", "silent")
+            self.assertEqual(BUS["published"][-1], ("p/cam1/set", "silent"))
+        self.run_async(main())
+
     def test_preview_then_save_with_rev(self):
         current = {"rev": 4, "tracker": {"cameras": [{"name": "cam1", "mode": "live",
                                                       "mode_windows": [{"mode": "silent", "from": "09:00",

@@ -43,14 +43,14 @@ siguen funcionando.
 
 | Entidad | Comportamiento |
 | --- | --- |
-| `select` modo | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publica en `<prefix>/<camera>/set`. `default` quita el override manual (vuelve al modo configurado o a la ventana de calendario activa). Atributos: modo configurado, override, allow_live |
+| `select` modo | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publica en `<prefix>/<camera>/set`. `default` quita el override manual (vuelve al modo configurado o a la ventana de calendario activa). Dentro de una ventana bloqueada cualquier otra opción falla con el motivo (no se envía nada). Atributos: modo configurado, override, allow_live, window, override_blocked |
 | `switch` vigilancia silenciosa | ON publica `silent`, OFF publica `default` |
 | `switch` pausa | publica `ON`/`OFF` en `<prefix>/<camera>/pause/set`; atributo `pause_reason` |
 | `sensor` estado del tracker | SEGUIR / BUSCAR / PATRULLA / HOME / RECUPERAR / PRIVACY; el JSON de estado completo como atributos |
 | `sensor` pose | `angle, elevation`; atributos origen de la pose, incertidumbre, home, parked |
 | `sensor` override manual | el modo del override o `none` |
 | `sensor` modo configurado | `mode` de `tracker.json` |
-| `sensor` ventana de calendario activa | primera entrada activa de `mode_windows` (`modo desde-hasta`, atributos index/note/start) o `none` |
+| `sensor` ventana de calendario activa | la entrada activa de `mode_windows` en palabras, p. ej. `Vigilancia silenciosa hasta 12:00 (bloqueada)` (en inglés si HA está en inglés), atributos mode/from/to/locked/until/note/index/start/override_blocked; `none` sin ventana. Sale del campo `window` del estado del tracker (trackers antiguos: se calcula de la configuración) |
 | `button` PTZ izquierda / derecha / arriba / abajo / HOME | PTZ manual en `<prefix>/<camera>/ptz/set` (un paso por defecto; direcciones de la vista). **No disponible** mientras el tracker informa que la cámara no puede moverse (privacy sin `allow_manual_in_privacy`, off, en pausa, dry_run); el atributo `manual_refusal` dice por qué |
 | `button` PTZ detener / PTZ reanudar automático | `stop` (nunca mueve) / `resume` (termina ya la retención manual); siempre disponibles |
 | `sensor` PTZ manual retenido hasta | marca de tiempo de `manual_until` (el seguimiento automático vuelve entonces) o desconocido; atributos `active`, `allowed`, `refusal`, `last_result` (`ok`, `reason`, `pose`...), `hold_s`, `step` |
