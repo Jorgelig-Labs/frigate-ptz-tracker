@@ -27,6 +27,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Home Assistant integration
 
+- Panel: **no more raw JSON for alert sounds and speakers.** The Alerts tab now has a step editor (beeps, siren, tone,
+  melody, pause, voice with `{name}` / `text_anon` explained, units, ranges, reorder, one-line summary, `max_seconds`
+  warning), a speaker editor (add/remove, `codec`/`rate`/`header_rate`/`input`; an in-use speaker cannot be removed),
+  `notify` / `clip` forms (inherit / off / adjust here) and `names` rows. Every field that stays JSON (zone
+  `calibration`, camera structures, the *Advanced JSON* tab) now shows its allowed keys with type/unit/default, an
+  example, *Insert example* / *Restore default* buttons and live validation that names the offending key. Disabled
+  controls state why; the "no calibration, cannot draw" message now says what to do. Coverage matrix: `steps`,
+  `notify`, `clip`, `names` and `speakers` move from `json` to `form`. No tracker behaviour or file format changed.
 - Entity state translations (EN + ES): the mode `select` options and the tracker state, manual override and
   configured mode sensors now show labels (e.g. `privacy` → *Privacidad* / *Privacy*) instead of raw keys.
   Select option values are unchanged. The three sensors are now `device_class: enum`; **the tracker state sensor

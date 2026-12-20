@@ -42,14 +42,14 @@ CAMERA_FORM_SPECIAL = {
     "manual_hold_s": "number (seconds the automatic logic waits after a manual PTZ command)",
     "allow_manual_in_privacy": "switch (manual PTZ in mode privacy; refused by default)",
 }
-ZONE_JSON = {"calibration": "per camera calibration object"}
+ZONE_JSON = {"calibration": "per camera calibration object; JSON field with a key table, example, 'Insert example' and live validation"}
 LAYER_ROWS = {
     "defaults": ("form", "site defaults tab: schema form of every camera key"),
     "profile": ("form", "protocol list"),
     "zone_alerts.defaults": ("form", "zones tab, 'zone defaults' form"),
     "zone_alerts.templates": ("form", "zones tab, template forms (add/remove/rename)"),
     "template": ("form", "select in the zone form"),
-    "zone_alerts.calibration": ("json", "per camera pan/tilt calibration object (measured with tools/)"),
+    "zone_alerts.calibration": ("json", "per camera pan/tilt calibration object (measured with tools/); JSON field with key table, example and live validation"),
 }
 ALERTS_TOP_ROWS = {
     "topics": ("json", "raw JSON; changes the MQTT contract of the alert player (it re-subscribes on reload)"),
@@ -61,13 +61,13 @@ ALERTS_TOP_ROWS = {
     "http": ("json", "raw JSON (bind/port of the clip server)"),
     "tts": ("json", "raw JSON (wyoming/http endpoint, voice)"),
     "notifiers": ("json", "raw JSON for type and env var NAMES; secret values stay in the container environment"),
-    "speakers": ("json", "alerts tab: one JSON field per camera speaker format"),
-    "alerts": ("form", "alerts tab: speakers, schedule, cooldown_s, max_seconds, notify, clip; `steps` as JSON"),
+    "speakers": ("form", "alerts tab: speaker editor (add/remove a camera speaker; codec, rate, header_rate, input fields)"),
+    "alerts": ("form", "alerts tab: speakers, schedule, cooldown_s, max_seconds, steps editor, notify, clip and names forms"),
 }
 TRACKER_TOP_ROWS = {
     "cameras": ("json", "add/remove a camera in the raw JSON editor; per-key edits through the camera form"),
     "defaults": ("form", "site defaults tab"),
-    "zone_alerts": ("form", "zones tab (zones, defaults, templates); calibration as JSON"),
+    "zone_alerts": ("form", "zones tab (zones, defaults, templates); calibration as a guided JSON field"),
     "topic_prefix": ("json", "raw JSON; changing it also needs the integration re-added with the new prefix"),
     "tracker_topic_prefix": ("json", "legacy alias of topic_prefix"),
     "frigate_topic_prefix": ("json", "raw JSON"),
@@ -84,12 +84,12 @@ CONFIG_SERVICE_ROWS = {
 }
 ALERT_ROWS = {
     "speakers": ("form", "list of cameras (speaker names)"),
-    "steps": ("json", "sound program (beeps/siren/tone/melody/pause/tts) as a JSON field"),
+    "steps": ("form", "step editor: ordered cards per type (beeps/siren/tone/melody/pause/tts) with units, ranges, reorder, summary line"),
     "cooldown_s": ("form", "number"), "max_seconds": ("form", "number"), "lead_s": ("form", "number"),
     "tail_s": ("form", "number"), "schedule": ("form", "list of HH:MM-HH:MM"),
-    "clip": ("json", "object (pre_s, post_s, delay_s, retries, retry_s) or null to opt out; merged over alert_defaults"),
-    "notify": ("json", "object (to, min_gap_s, title, unknown_label...) or null; merged over alert_defaults"),
-    "names": ("json", "identity -> display name map"),
+    "clip": ("form", "form (pre_s, post_s, delay_s, retries, retry_s): inherit / off (null) / adjust here; merged over alert_defaults"),
+    "notify": ("form", "form (to, min_gap_s, title, unknown_label, retries, retry_s): inherit / off (null) / adjust here; merged over alert_defaults"),
+    "names": ("form", "key/value rows: identity -> spoken name (used by the {name} TTS placeholder)"),
 }
 OUTSIDE_CONFIG = [
     ("runtime", "manual mode override (`<tp>/<cam>/set`)", "form", "mode select + silent switch + set_mode service"),

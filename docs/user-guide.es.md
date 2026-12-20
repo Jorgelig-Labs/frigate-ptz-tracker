@@ -213,6 +213,26 @@ ni manda mensaje)» o «siempre»), si manda **mensaje** (WhatsApp con foto e id
 espera entre alertas. En **Vigilancia silenciosa** la bocina no suena, pero el mensaje y el clip sí (casilla «En modo
 silencioso, las alertas igual mandan mensaje»).
 
+Para nada de esto tienes que escribir JSON. Abre una alerta y encontrarás:
+
+* **Pasos (sonidos y voz)**: la alerta ejecuta sus pasos de arriba abajo. Elige un tipo (*Pitidos, Sirena, Tono,
+  Melodía, Pausa, Voz*) y pulsa **Agregar paso**; cada tarjeta muestra sus campos con la unidad y el rango permitido, y
+  los botones subir / bajar / quitar. La línea de arriba lo resume («2 pitidos, luego dice «…»»). En un paso de *Voz*
+  escribe `{name}` donde debe ir el nombre de la persona reconocida; rellena **Texto si no hay nombre** (`text_anon`)
+  para que la frase tenga sentido con una persona no reconocida. **Insertar ejemplo** agrega tres pasos de ejemplo;
+  **Restaurar valor por defecto** los quita todos.
+* **Mensaje con foto** y **Clip de video**: elige *Heredar* (usa «Valores de todas las alertas»), *Desactivado para esta
+  alerta* o *Ajustar aquí*; un campo vacío usa el valor heredado o el de fábrica, que se ve en gris. **Volver al
+  heredado** quita el ajuste.
+* **Nombres para saludar**: qué nombre dice la voz para cada identidad registrada en Frigate.
+* **Formato de cada bocina** (al final de la pestaña): **Agregar bocina** con el nombre de la cámara y un formato
+  inicial (Opus 48 kHz o el de Xiaomi MISS 16 kHz). Una bocina que todavía usa una alerta no se puede quitar; el botón
+  dice cuáles.
+
+Lo que sigue siendo JSON (calibración de zonas, estructuras de cámara, la pestaña *JSON avanzado*) tiene una sección
+**Formato y valores permitidos**: las claves, su tipo, unidad y valor por defecto, un ejemplo y validación en vivo que
+nombra la clave equivocada. Nada se guarda hasta que pulsas **Revisar** y luego **Guardar**.
+
 ### 4.7 Respaldos
 
 Cada vez que guardas, se hace un respaldo automático. La lista muestra **fecha**, **qué archivo** (seguimiento y
@@ -228,7 +248,9 @@ los datos completos.
 
 ### 4.9 JSON avanzado
 
-Para técnicos: el archivo completo. Si no sabes qué es, no lo necesitas.
+Para técnicos: el archivo completo. Si no sabes qué es, no lo necesitas. Bajo el título está la lista de claves que
+acepta cada archivo y, mientras escribes, el panel señala errores de JSON (con la línea), claves desconocidas y valores
+fuera de rango.
 
 ### 4.10 Historial (quién fue, foto y clip)
 

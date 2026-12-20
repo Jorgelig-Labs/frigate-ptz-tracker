@@ -124,7 +124,7 @@ const I18N = {
     zone: "Zona", zone_new_ph: "nombre de la zona nueva", zone_add: "Agregar zona", delete: "Eliminar",
     zone_del_confirm: "¿Eliminar la zona {n}?", tpl: "Plantilla", tpl_new_ph: "nombre de la plantilla nueva", tpl_add: "Agregar plantilla",
     tpl_del_confirm: "¿Eliminar la plantilla {n}?", tpls_title: "Plantillas de zona (protocolos)", zdefaults: "Valores de todas las zonas",
-    calibration: "Calibración (JSON)", zone_layers: "Orden: valores de zona < plantilla < zona.",
+    zone_layers: "Orden: valores de zona < plantilla < zona.",
     zone_sum: "Zona «{z}» en {cam}: {alert} cuando ve {labels} (score ≥ {s}) durante {d} s.",
     zone_sum_alert: "avisa con «{a}»", zone_sum_noalert: "no tiene alerta asignada", zone_sum_sched: " Horario: {h}.",
     zone_sum_known: " Personas reconocidas que no disparan la alarma: {p}.", zone_sum_welcome: " Bienvenida: «{w}».",
@@ -141,7 +141,7 @@ const I18N = {
     al_sched_txt: "de {a} a {b}", al_sched_note: "(fuera de ese horario no suena ni manda mensaje)", al_msg: "Mensaje",
     al_clip: "Clip de video", al_cool: "Espera entre alertas", al_on: "sí", al_off: "no", al_defaults: "Valores de todas las alertas",
     al_silent_notify: "En modo silencioso, las alertas igual mandan mensaje (silent_notify)",
-    al_speakers_title: "Formato de cada bocina", al_speakers_help: "Para agregar o quitar una bocina usa «JSON avanzado».",
+    al_speakers_title: "Formato de cada bocina",
     // raw
     raw_help: "Para cualquier ajuste sin formulario. Los valores [REDACTED] son secretos: déjalos igual. «Aplicar a la copia» solo valida el JSON; luego «Revisar cambios».",
     raw_apply: "Aplicar a la copia de trabajo", raw_applied: "copia de trabajo reemplazada (revisa antes de guardar)", raw_bad: "JSON inválido: {v}",
@@ -228,7 +228,6 @@ const I18N = {
     area_draw_help: "Arrastra sobre la foto para dibujar el área. Se convierte a pan/tilt con la calibración y la pose actual ({p}).",
     area_out: "La zona está fuera de la vista actual de la cámara.", area_goto: "Ir a esta zona",
     area_goto_help: "Mueve la cámara (control manual) al centro de la zona. Solo se mueve si pulsas.",
-    area_nocal: "Esta cámara no tiene calibración, así que no se puede dibujar: falta saber cuántas unidades del motor abarca una imagen. Elige «Toda la imagen» o escribe el rango a mano. Cómo calibrar: con la cámara en pausa, barrido de poses (tools/ptz_sweep.py) y cálculo con tools/ptz_panorama.py (docs/zone-alerts.md, sección 1); después pega el resultado en «Calibración».",
     area_nopose: "Todavía no hay una pose leída de la cámara: no se puede dibujar sobre la foto.", area_nosnap: "No hay foto de la cámara (entidad camera.{c} de Frigate).",
     pan_l: "Pan (horizontal)", tilt_l: "Tilt (vertical)", range_help: "[mínimo, máximo] en unidades absolutas del motor. Ej.: 86, 95.",
     minimap_title: "Mapa del rango de movimiento (unidades del motor)",
@@ -349,7 +348,7 @@ const I18N = {
     zone: "Zone", zone_new_ph: "new zone name", zone_add: "Add zone", delete: "Delete",
     zone_del_confirm: "Delete zone {n}?", tpl: "Template", tpl_new_ph: "new template name", tpl_add: "Add template",
     tpl_del_confirm: "Delete template {n}?", tpls_title: "Zone templates (protocols)", zdefaults: "Values for every zone",
-    calibration: "Calibration (JSON)", zone_layers: "Order: zone defaults < template < zone.",
+    zone_layers: "Order: zone defaults < template < zone.",
     zone_sum: "Zone “{z}” on {cam}: {alert} when it sees {labels} (score ≥ {s}) for {d} s.",
     zone_sum_alert: "raises “{a}”", zone_sum_noalert: "has no alert", zone_sum_sched: " Schedule: {h}.",
     zone_sum_known: " Recognised people who never fire the alarm: {p}.", zone_sum_welcome: " Welcome: “{w}”.",
@@ -365,7 +364,7 @@ const I18N = {
     al_sched_txt: "from {a} to {b}", al_sched_note: "(outside it there is no sound and no message)", al_msg: "Message",
     al_clip: "Video clip", al_cool: "Gap between alerts", al_on: "yes", al_off: "no", al_defaults: "Values for every alert",
     al_silent_notify: "In silent mode, alerts still send their message (silent_notify)",
-    al_speakers_title: "Speaker formats", al_speakers_help: "Add or remove a speaker in “Advanced JSON”.",
+    al_speakers_title: "Speaker formats",
     raw_help: "For any setting without a form. [REDACTED] values are secrets: leave them unchanged. “Apply to working copy” only parses; then “Review changes”.",
     raw_apply: "Apply to working copy", raw_applied: "working copy replaced (review before saving)", raw_bad: "invalid JSON: {v}",
     bk_help: "Every save makes a backup. Restoring also backs up the current configuration first.",
@@ -449,7 +448,6 @@ const I18N = {
     area_draw_help: "Drag on the picture to draw the area. It is converted to pan/tilt with the calibration and the current pose ({p}).",
     area_out: "The zone is outside the camera's current view.", area_goto: "Go to this zone",
     area_goto_help: "Moves the camera (manual control) to the centre of the zone. It only moves when you press.",
-    area_nocal: "This camera has no calibration, so drawing is disabled: the number of motor units one image spans is unknown. Choose “Whole image” or type the range by hand. To calibrate: with the camera paused, sweep a pose grid (tools/ptz_sweep.py) and compute it with tools/ptz_panorama.py (docs/zone-alerts.md, section 1); then paste the result in “Calibration”.",
     area_nopose: "No pose read from the camera yet: cannot draw on the picture.", area_nosnap: "No camera picture (Frigate entity camera.{c}).",
     pan_l: "Pan (horizontal)", tilt_l: "Tilt (vertical)", range_help: "[min, max] in absolute motor units. E.g. 86, 95.",
     minimap_title: "Map of the range of movement (motor units)",
@@ -464,6 +462,492 @@ const I18N = {
     ptz_timeout: "The tracker did not answer in {s} s.", ptz_sent: "{a}: command sent…",
   },
 };
+// ---- texts of the JSON guidance and the alert editors (steps, speakers, notify, clip, names)
+Object.assign(I18N.es, {
+  "g_e_num": "{f}: debe ser un número.",
+  "g_e_range": "{f}: usa un valor entre {min} y {max}{u}.",
+  "g_e_sign": "{f}: solo puede ser 1 o -1.",
+  "g_e_str": "{f}: debe ser texto.",
+  "g_e_unknown": "«{k}» no es una clave válida aquí. Permitidas: {list}.",
+  "g_e_req": "{f}: es obligatorio.",
+  "g_e_obj": "debe ser un objeto { … }.",
+  "g_e_obj_null": "debe ser un objeto { … } o null.",
+  "g_e_list": "debe ser una lista [ … ].",
+  "g_e_strlist": "{f}: debe ser una lista de textos.",
+  "g_e_nonneg": "{f}: debe ser un número mayor o igual a 0.",
+  "g_e_type": "debe ser {want}, pero es {got}.",
+  "st_e_type": "el tipo de paso debe ser uno de: {list}.",
+  "st_e_text": "text: escribe lo que debe decir la voz (no puede estar vacío).",
+  "st_e_brace": "Llaves mal cerradas. Solo {name} se sustituye; para escribir una llave literal usa {{ o }}.",
+  "st_w_placeholder": "Aviso: {v} no tiene valor y se leerá vacío; solo {name} existe.",
+  "st_w_anon_name": "Aviso: text_anon se usa cuando NO hay nombre; {name} saldría vacío.",
+  "st_e_notes": "notes: escribe al menos una nota con formato frecuencia:segundos (p. ej. 880:0.2, 0:0.1).",
+  "st_e_notes_item": "nota {i}: debe ser [frecuencia, segundos].",
+  "st_e_notes_range": "nota {i}: frecuencia 0–8000 Hz (0 = silencio) y duración 0.02–5 s.",
+  "st_e_notes_fmt": "Nota no válida: «{v}». Usa frecuencia:segundos separadas por comas (p. ej. 880:0.2, 0:0.1).",
+  "al_e_steps_req": "steps: una alerta con bocinas necesita sus pasos (aunque sea una lista vacía).",
+  "al_e_speaker": "la bocina «{c}» no está definida en «Formato de cada bocina»: agrégala allí o quítala de la alerta.",
+  "ex_tts_text": "Hola {name}, bienvenido.",
+  "ex_tts_anon": "Hola, bienvenido.",
+  "sum_beeps_1": "1 pitido ({f} Hz)",
+  "sum_beeps_n": "{n} pitidos ({f} Hz)",
+  "sum_siren": "sirena {lo}–{hi} Hz durante {s} s",
+  "sum_tone": "tono de {f} Hz durante {s} s",
+  "sum_melody": "melodía de {n} notas",
+  "sum_pause": "pausa de {s} s",
+  "sum_tts": "dice «{t}»",
+  "sum_then": ", luego ",
+  "sum_none": "Sin pasos: la alerta no hará ruido.",
+  "sum_label": "Resumen",
+  "stype_beeps": "Pitidos",
+  "stdesc_beeps": "Pitidos repetidos a una frecuencia fija.",
+  "stype_siren": "Sirena",
+  "stdesc_siren": "Sonido que sube y baja entre dos frecuencias.",
+  "stype_tone": "Tono",
+  "stdesc_tone": "Un tono continuo.",
+  "stype_melody": "Melodía",
+  "stdesc_melody": "Notas cortas tipo campana (0 Hz = silencio).",
+  "stype_pause": "Pausa",
+  "stdesc_pause": "Silencio entre dos pasos.",
+  "stype_tts": "Voz",
+  "stdesc_tts": "Dice un texto con la voz local (TTS).",
+  "kl_freq": "Frecuencia",
+  "kd_freq": "Tono en hertz (grave ≈ 200, agudo ≈ 2000). Por defecto 1200 en pitidos, 440 en tono.",
+  "kl_on": "Pitido suena",
+  "kd_on": "Segundos que suena cada pitido. Por defecto 0.15.",
+  "kl_off": "Silencio entre pitidos",
+  "kd_off": "Segundos de silencio entre pitidos. Por defecto 0.15.",
+  "kl_seconds": "Duración",
+  "kd_seconds": "Duración total del paso en segundos. Por defecto 1.",
+  "kl_low": "Frecuencia baja",
+  "kd_low": "Frecuencia más grave de la sirena (Hz). Por defecto 600.",
+  "kl_high": "Frecuencia alta",
+  "kd_high": "Frecuencia más aguda de la sirena (Hz). Por defecto 1000.",
+  "kl_period": "Ciclo de la sirena",
+  "kd_period": "Segundos que tarda en subir y bajar una vez. Por defecto 1.4.",
+  "kl_level": "Volumen del paso",
+  "kd_level": "De 0 (mudo) a 1 (máximo). Por defecto 0.7 (sonidos) y 1 (voz).",
+  "kl_decay": "Caída de cada nota",
+  "kd_decay": "Qué tan rápido se apaga cada nota: más alto = más seco. Por defecto 4.",
+  "kl_notes": "Notas",
+  "kd_notes": "Lista de frecuencia:segundos separadas por comas. Frecuencia 0 = silencio. Ej.: 880:0.2, 0:0.1, 1175:0.4.",
+  "kl_text": "Texto que dice la voz",
+  "kd_text": "Frase en texto normal. Escribe {name} donde debe ir el nombre de la persona reconocida (ver «Nombres»). Para una llave literal usa {{ y }}.",
+  "kl_text_anon": "Texto si no hay nombre (opcional)",
+  "kd_text_anon": "Se usa en lugar de «Texto» cuando no hay una persona reconocida con nombre, así {name} no sale vacío. Sin este campo se usa «Texto» y {name} se lee vacío.",
+  "kl_notify_to": "Enviar a (notificadores)",
+  "kd_notify_to": "Nombres de los notificadores (definidos en «notifiers» de alerts.json), separados por comas. Sin ninguno no se envía nada.",
+  "kl_notify_min_gap_s": "Espera entre mensajes (s)",
+  "kd_notify_min_gap_s": "Un mensaje por objeto cada tanto tiempo. Por defecto 120.",
+  "kl_notify_title": "Título del mensaje",
+  "kd_notify_title": "Texto en negrita al inicio del mensaje. Vacío = el nombre de la alerta.",
+  "kl_notify_unknown_label": "Texto si no se conoce a la persona",
+  "kd_notify_unknown_label": "Se muestra como identidad cuando Frigate no reconoce a nadie. Vacío = «unknown».",
+  "kl_notify_retries": "Intentos de buscar la foto",
+  "kd_notify_retries": "Veces que se pregunta a Frigate por la foto del evento (puede tardar). Por defecto 5.",
+  "kl_notify_retry_s": "Espera entre intentos (s)",
+  "kd_notify_retry_s": "Segundos entre intentos de buscar la foto. Por defecto 2.",
+  "kl_pre_s": "Segundos antes de la alarma",
+  "kd_pre_s": "Cuánto video previo incluye el clip. Por defecto 10.",
+  "kl_post_s": "Segundos después de la alarma",
+  "kd_post_s": "Cuánto video posterior incluye el clip. Por defecto 10.",
+  "kl_delay_s": "Espera extra antes de exportar (s)",
+  "kd_delay_s": "Frigate necesita tiempo para guardar los segmentos. Por defecto 60.",
+  "kl_clip_retries": "Intentos de exportar",
+  "kd_clip_retries": "Veces que se pide la exportación a Frigate si falla. Por defecto 3.",
+  "kl_clip_retry_s": "Espera entre intentos (s)",
+  "kd_clip_retry_s": "Segundos entre intentos de exportar. Por defecto 30.",
+  "kl_sp_codec": "Códec de audio",
+  "kd_sp_codec": "Formato que go2rtc envía a la bocina: opus (típico) o pcma (Xiaomi MISS). Por defecto opus.",
+  "kl_sp_rate": "Frecuencia de muestreo real (Hz)",
+  "kd_sp_rate": "A cuántas muestras por segundo reproduce realmente la bocina (48000 opus, 16000 Xiaomi). Por defecto 16000.",
+  "kl_sp_header_rate": "Frecuencia anunciada en el archivo (Hz, opcional)",
+  "kd_sp_header_rate": "Solo para engañar a go2rtc cuando la cámara anuncia otra frecuencia (Xiaomi MISS: 8000). Vacío = igual a la real.",
+  "kl_sp_input": "Plantilla de entrada de go2rtc (opcional)",
+  "kd_sp_input": "Nombre de una plantilla ffmpeg definida en go2rtc.yaml (p. ej. speaker2x). Vacío = file.",
+  "kl_cal_pan_units_per_frame": "Unidades de paneo por imagen",
+  "kd_cal_pan_units_per_frame": "Cuántas unidades del motor de paneo abarca la imagen completa (obligatorio, mayor que 0). Se mide con tools/ptz_panorama.py.",
+  "kl_cal_tilt_units_per_frame": "Unidades de inclinación por imagen",
+  "kd_cal_tilt_units_per_frame": "Cuántas unidades del motor de inclinación abarca la imagen completa (obligatorio, mayor que 0).",
+  "kl_cal_pan_sign": "Sentido del paneo",
+  "kd_cal_pan_sign": "-1 si el contenido se desplaza a la derecha cuando el paneo crece; 1 en el caso contrario. Por defecto -1.",
+  "kl_cal_tilt_sign": "Sentido de la inclinación",
+  "kd_cal_tilt_sign": "1 o -1, igual que el paneo. Por defecto 1.",
+  "ed_steps_title": "Pasos (sonidos y voz)",
+  "ed_steps_help": "La alerta ejecuta los pasos en orden, de arriba abajo. Agrega, reordena o quita pasos; no necesitas escribir JSON.",
+  "st_add": "Agregar paso",
+  "st_pick_aria": "Tipo de paso nuevo",
+  "st_up": "Subir",
+  "st_down": "Bajar",
+  "st_del": "Quitar paso",
+  "st_first": "Ya es el primer paso: no se puede subir más.",
+  "st_last": "Ya es el último paso: no se puede bajar más.",
+  "st_example": "Insertar ejemplo",
+  "st_example_tip": "Agrega al final tres pasos de ejemplo (pitidos, pausa, voz).",
+  "st_clear": "Restaurar valor por defecto",
+  "st_clear_tip": "Quita todos los pasos (el valor por defecto es una lista vacía).",
+  "st_clear_off": "No hay pasos que quitar.",
+  "st_clear_confirm": "¿Quitar todos los pasos de la alerta {n}?",
+  "st_over": "Los pasos suman unos {used} s sin contar la voz, pero el límite es {cap} s (max_seconds − lead_s − tail_s): el final se recortará.",
+  "st_budget": "Sin contar la voz: unos {used} s de {cap} s disponibles.",
+  "st_no_default": "Sin valor",
+  "g_title": "Formato y valores permitidos",
+  "g_keys": "Claves permitidas",
+  "g_key": "Clave",
+  "g_type": "Tipo",
+  "g_default": "Por defecto",
+  "g_desc": "Significado",
+  "g_example": "Ejemplo",
+  "g_insert": "Insertar ejemplo",
+  "g_restore": "Restaurar valor por defecto",
+  "g_then_set": "Después de editar pulsa «{b}» para llevarlo a la copia de trabajo.",
+  "g_valid": "Formato válido.",
+  "g_empty_ok": "Vacío = sin valor (hereda).",
+  "g_range": "{min} a {max}",
+  "g_required": "obligatorio",
+  "g_kind_object": "objeto { }",
+  "g_kind_list": "lista [ ]",
+  "g_kind_string": "texto",
+  "g_kind_number": "número",
+  "g_kind_boolean": "sí/no",
+  "g_kind_null": "vacío",
+  "g_kind_any": "libre",
+  "t_number": "número",
+  "t_integer": "entero",
+  "t_text": "texto",
+  "t_list": "lista separada por comas",
+  "t_notes": "frecuencia:segundos, …",
+  "t_sign": "1 o -1",
+  "g_generic_desc": "Sin descripción en el esquema; el formato es el del valor actual.",
+  "g_remove_hint": "Para quitar el ajuste y volver al valor heredado usa «Volver al heredado».",
+  "g_inherit_btn": "Volver al heredado",
+  "sp_tip_ed": "Cada cámara con bocina necesita su formato: cómo se envía el audio a esa bocina (ver docs/speaker.md).",
+  "sp_none": "Aún no hay bocinas definidas. Agrega una para poder usarla en las alertas.",
+  "sp_add": "Agregar bocina",
+  "sp_new_ph": "cámara (p. ej. cam1)",
+  "sp_new_aria": "Nombre de la cámara de la bocina nueva",
+  "sp_preset_aria": "Formato inicial",
+  "sp_preset_opus_48k": "Opus 48 kHz (típico)",
+  "sp_preset_pcma_16k": "Xiaomi MISS 16 kHz (rate 16000, header 8000)",
+  "sp_del": "Quitar bocina",
+  "sp_in_use": "No se puede quitar: la usan las alertas {l}. Quítala primero de esas alertas.",
+  "sp_used_by": "Usada por: {l}",
+  "sp_unused": "No la usa ninguna alerta.",
+  "sp_need_name": "Escribe primero el nombre de la cámara de la bocina.",
+  "sp_dup": "La bocina «{c}» ya existe.",
+  "sp_unknown_cam": "«{c}» no es una cámara del tracker; revisa el nombre (debe coincidir con la clave que usan las alertas).",
+  "sp_added": "Bocina «{c}» agregada (revisa su formato).",
+  "sp_speakers_field_hint": "Bocinas disponibles: {l}. Una bocina nueva se agrega en «Formato de cada bocina».",
+  "sp_speakers_none": "ninguna",
+  "al_speakers_help": "Agrega o quita una bocina aquí; cada alerta elige cuáles usa en su campo «Suena en».",
+  "ob_notify_title": "Mensaje con foto (notify)",
+  "ob_clip_title": "Clip de video (clip)",
+  "ob_notify_help": "Manda la foto del evento y quién es a los notificadores elegidos.",
+  "ob_clip_help": "Pide a Frigate un clip de video alrededor de la alarma.",
+  "ob_inherit": "Heredar de «Valores de todas las alertas»",
+  "ob_off": "Desactivado para esta alerta",
+  "ob_custom": "Ajustar aquí",
+  "ob_none": "Desactivado",
+  "ob_mode_aria": "Modo de {n}",
+  "ob_blank_inherits": "Un campo vacío usa el valor heredado o el de fábrica (se muestra como sugerencia gris).",
+  "ob_no_to": "Aviso: sin «Enviar a» no se manda ningún mensaje.",
+  "ob_notifiers": "Notificadores definidos: {l}",
+  "ob_no_notifiers": "No hay notificadores definidos en alerts.json (clave «notifiers», en JSON avanzado).",
+  "ob_extra": "Otras claves guardadas que este formulario no edita: {l}",
+  "nm_title": "Nombres para saludar",
+  "nm_help": "Qué nombre dice la voz en lugar de {name}. Izquierda: la identidad registrada en Frigate (en minúsculas); derecha: cómo debe sonar. Si falta, se usa la identidad con la primera letra en mayúscula.",
+  "nm_key": "Identidad (Frigate)",
+  "nm_val": "Nombre que se dice",
+  "nm_add": "Agregar nombre",
+  "nm_del": "Quitar nombre (vuelve a la identidad)",
+  "nm_need": "Escribe la identidad y el nombre que se dice.",
+  "nm_dup": "Ya hay un nombre para «{k}».",
+  "nm_empty": "Sin nombres: se dice la identidad con mayúscula inicial.",
+  "nm_example": "Insertar ejemplo",
+  "al_keys_help": "Cada ajuste vacío hereda de «Valores de todas las alertas» o del valor de fábrica.",
+  "guide_hint_json": "Este campo es JSON: abre «Formato y valores permitidos» para ver las claves, un ejemplo y qué hace cada una.",
+  "g_schema_type": "Tipo esperado: {t}",
+  "raw_guide_title": "Qué claves existen en cada archivo",
+  "raw_guide_help": "Se valida mientras escribes: aquí aparecen errores de JSON, claves que el tracker no conoce y valores fuera de rango, con la clave exacta. Los secretos se ven como [REDACTED]: déjalos igual.",
+  "raw_ok": "JSON válido; no se encontró nada raro.",
+  "raw_note": "Aviso en {w}: {m}",
+  "raw_err": "Error en {w}: {m}",
+  "calibration": "Calibración por cámara (zone_alerts.calibration)",
+  "calz_help": "Para dibujar un área en una cámara hay que decir cuántas unidades del motor abarca su imagen. Es un objeto por cámara.",
+  "area_nocal": "No se puede dibujar el área de la cámara {c} porque no tiene calibración (cuántas unidades del motor abarca su imagen). Qué hacer: mide la calibración (barrido con tools/ptz_sweep.py y tools/ptz_panorama.py, docs/zone-alerts.md §1) y escríbela en «Calibración por cámara». Mientras tanto elige «Toda la imagen» o escribe el rango a mano.",
+  "cal_goto": "Ir a «Calibración por cámara»",
+  "wz_ar_why": "No disponible: la cámara no tiene calibración (ver explicación abajo).",
+  "st_n": "paso {i}",
+  "ex_title": "Alerta",
+  "ex_unknown": "desconocido",
+  "sp_no_free": "Todas las cámaras del tracker ya tienen bocina.",
+  "rk_help": "Claves de primer nivel",
+  "rk_alerts_topics": "Tópicos MQTT donde escucha el reproductor de alertas.",
+  "rk_alerts_state_topics": "Tópicos de estado del tracker (para el modo silencioso).",
+  "rk_alerts_silent_notify": "true/false: en modo silencioso se manda el mensaje aunque no suene.",
+  "rk_alerts_alert_defaults": "Valores de todas las alertas (notify y clip se combinan; null desactiva).",
+  "rk_alerts_go2rtc": "URL de la API de go2rtc que envía el audio a las bocinas.",
+  "rk_alerts_journal": "Archivo donde se anota cada alerta (ruta dentro del contenedor).",
+  "rk_alerts_http": "Servidor local {bind, port} desde el que go2rtc descarga los audios.",
+  "rk_alerts_tts": "Voz local: {wyoming: \"host:puerto\", voice} o {http: url, voice, rate}.",
+  "rk_alerts_notifiers": "Notificadores con nombre; los secretos van solo como NOMBRES de variables de entorno.",
+  "rk_alerts_speakers": "Formato de audio de la bocina de cada cámara (se edita en la pestaña Alertas).",
+  "rk_alerts_alerts": "Las alertas: bocinas, pasos, horario, mensaje, clip (pestaña Alertas).",
+  "rk_tracker_cameras": "Lista de cámaras; cada una con su «name» igual al de Frigate.",
+  "rk_tracker_defaults": "Valores de todas las cámaras (pestaña Valores del sitio).",
+  "rk_tracker_zone_alerts": "Zonas, plantillas, valores de zona y calibración por cámara.",
+  "rk_tracker_topic_prefix": "Prefijo MQTT de este servicio (cambiarlo requiere reiniciar).",
+  "rk_tracker_tracker_topic_prefix": "Alias antiguo de topic_prefix.",
+  "rk_tracker_frigate_topic_prefix": "Prefijo MQTT de Frigate (cambiarlo requiere reiniciar).",
+  "rk_tracker_profiles_dir": "Carpeta extra con protocolos (perfiles) JSON.",
+  "rk_tracker_map_dir": "Carpeta del mapa PTZ (para geofence from_map).",
+  "rk_tracker_watchdog": "Bloque del vigilante de streams.",
+  "rk_tracker_site": "Notas libres del sitio.",
+  "rk_tracker_config_service": "Interruptores del servicio de configuración (solo se cambian en el host)."
+});
+Object.assign(I18N.en, {
+  "g_e_num": "{f}: must be a number.",
+  "g_e_range": "{f}: use a value between {min} and {max}{u}.",
+  "g_e_sign": "{f}: can only be 1 or -1.",
+  "g_e_str": "{f}: must be text.",
+  "g_e_unknown": "“{k}” is not a valid key here. Allowed: {list}.",
+  "g_e_req": "{f}: is required.",
+  "g_e_obj": "must be an object { … }.",
+  "g_e_obj_null": "must be an object { … } or null.",
+  "g_e_list": "must be a list [ … ].",
+  "g_e_strlist": "{f}: must be a list of text values.",
+  "g_e_nonneg": "{f}: must be a number ≥ 0.",
+  "g_e_type": "must be {want}, but it is {got}.",
+  "st_e_type": "the step type must be one of: {list}.",
+  "st_e_text": "text: write what the voice should say (cannot be empty).",
+  "st_e_brace": "Unbalanced braces. Only {name} is replaced; to write a literal brace use {{ or }}.",
+  "st_w_placeholder": "Notice: {v} has no value and will be read as empty; only {name} exists.",
+  "st_w_anon_name": "Notice: text_anon is used when there is NO name; {name} would be empty.",
+  "st_e_notes": "notes: write at least one note as frequency:seconds (e.g. 880:0.2, 0:0.1).",
+  "st_e_notes_item": "note {i}: must be [frequency, seconds].",
+  "st_e_notes_range": "note {i}: frequency 0–8000 Hz (0 = rest) and length 0.02–5 s.",
+  "st_e_notes_fmt": "Invalid note: “{v}”. Use frequency:seconds separated by commas (e.g. 880:0.2, 0:0.1).",
+  "al_e_steps_req": "steps: an alert with speakers needs its steps (even an empty list).",
+  "al_e_speaker": "speaker “{c}” is not defined under “Speaker formats”: add it there or remove it from the alert.",
+  "ex_tts_text": "Hello {name}, welcome.",
+  "ex_tts_anon": "Hello, welcome.",
+  "sum_beeps_1": "1 beep ({f} Hz)",
+  "sum_beeps_n": "{n} beeps ({f} Hz)",
+  "sum_siren": "siren {lo}–{hi} Hz for {s} s",
+  "sum_tone": "{f} Hz tone for {s} s",
+  "sum_melody": "melody of {n} notes",
+  "sum_pause": "pause of {s} s",
+  "sum_tts": "says “{t}”",
+  "sum_then": ", then ",
+  "sum_none": "No steps: the alert will make no sound.",
+  "sum_label": "Summary",
+  "stype_beeps": "Beeps",
+  "stdesc_beeps": "Repeated beeps at a fixed pitch.",
+  "stype_siren": "Siren",
+  "stdesc_siren": "Sound sweeping up and down between two pitches.",
+  "stype_tone": "Tone",
+  "stdesc_tone": "One continuous tone.",
+  "stype_melody": "Melody",
+  "stdesc_melody": "Short bell-like notes (0 Hz = rest).",
+  "stype_pause": "Pause",
+  "stdesc_pause": "Silence between two steps.",
+  "stype_tts": "Voice",
+  "stdesc_tts": "Says a text with the local voice (TTS).",
+  "kl_freq": "Pitch",
+  "kd_freq": "Pitch in hertz (low ≈ 200, high ≈ 2000). Default 1200 for beeps, 440 for a tone.",
+  "kl_on": "Beep on",
+  "kd_on": "Seconds each beep sounds. Default 0.15.",
+  "kl_off": "Gap between beeps",
+  "kd_off": "Seconds of silence between beeps. Default 0.15.",
+  "kl_seconds": "Length",
+  "kd_seconds": "Total length of the step in seconds. Default 1.",
+  "kl_low": "Low pitch",
+  "kd_low": "Lowest pitch of the siren (Hz). Default 600.",
+  "kl_high": "High pitch",
+  "kd_high": "Highest pitch of the siren (Hz). Default 1000.",
+  "kl_period": "Siren cycle",
+  "kd_period": "Seconds for one up-and-down sweep. Default 1.4.",
+  "kl_level": "Step volume",
+  "kd_level": "From 0 (mute) to 1 (full). Default 0.7 (sounds) and 1 (voice).",
+  "kl_decay": "Note decay",
+  "kd_decay": "How fast each note fades: higher = drier. Default 4.",
+  "kl_notes": "Notes",
+  "kd_notes": "List of frequency:seconds separated by commas. Frequency 0 = rest. E.g.: 880:0.2, 0:0.1, 1175:0.4.",
+  "kl_text": "Text the voice says",
+  "kd_text": "Plain sentence. Write {name} where the recognised person's name goes (see “Names”). For a literal brace use {{ and }}.",
+  "kl_text_anon": "Text when there is no name (optional)",
+  "kd_text_anon": "Used instead of “Text” when no named person was recognised, so {name} is not read empty. Without it “Text” is used and {name} reads empty.",
+  "kl_notify_to": "Send to (notifiers)",
+  "kd_notify_to": "Names of the notifiers (defined under “notifiers” in alerts.json), comma-separated. With none, nothing is sent.",
+  "kl_notify_min_gap_s": "Gap between messages (s)",
+  "kd_notify_min_gap_s": "One message per object per this many seconds. Default 120.",
+  "kl_notify_title": "Message title",
+  "kd_notify_title": "Bold text at the top of the message. Empty = the alert name.",
+  "kl_notify_unknown_label": "Text when the person is unknown",
+  "kd_notify_unknown_label": "Shown as the identity when Frigate recognises nobody. Empty = “unknown”.",
+  "kl_notify_retries": "Snapshot attempts",
+  "kd_notify_retries": "Times Frigate is asked for the event snapshot (it can lag). Default 5.",
+  "kl_notify_retry_s": "Wait between attempts (s)",
+  "kd_notify_retry_s": "Seconds between snapshot attempts. Default 2.",
+  "kl_pre_s": "Seconds before the alarm",
+  "kd_pre_s": "How much video before the alarm the clip includes. Default 10.",
+  "kl_post_s": "Seconds after the alarm",
+  "kd_post_s": "How much video after the alarm the clip includes. Default 10.",
+  "kl_delay_s": "Extra wait before export (s)",
+  "kd_delay_s": "Frigate needs time to write the recording segments. Default 60.",
+  "kl_clip_retries": "Export attempts",
+  "kd_clip_retries": "Times the export is requested from Frigate if it fails. Default 3.",
+  "kl_clip_retry_s": "Wait between attempts (s)",
+  "kd_clip_retry_s": "Seconds between export attempts. Default 30.",
+  "kl_sp_codec": "Audio codec",
+  "kd_sp_codec": "Format go2rtc sends to the speaker: opus (typical) or pcma (Xiaomi MISS). Default opus.",
+  "kl_sp_rate": "Real sample rate (Hz)",
+  "kd_sp_rate": "Samples per second the speaker really plays at (48000 opus, 16000 Xiaomi). Default 16000.",
+  "kl_sp_header_rate": "Rate written in the file (Hz, optional)",
+  "kd_sp_header_rate": "Only to fool go2rtc when the camera announces another rate (Xiaomi MISS: 8000). Empty = same as the real one.",
+  "kl_sp_input": "go2rtc input template (optional)",
+  "kd_sp_input": "Name of an ffmpeg template defined in go2rtc.yaml (e.g. speaker2x). Empty = file.",
+  "kl_cal_pan_units_per_frame": "Pan units per frame",
+  "kd_cal_pan_units_per_frame": "How many pan motor units the whole image spans (required, > 0). Measure it with tools/ptz_panorama.py.",
+  "kl_cal_tilt_units_per_frame": "Tilt units per frame",
+  "kd_cal_tilt_units_per_frame": "How many tilt motor units the whole image spans (required, > 0).",
+  "kl_cal_pan_sign": "Pan direction",
+  "kd_cal_pan_sign": "-1 if the content moves right as pan grows; 1 otherwise. Default -1.",
+  "kl_cal_tilt_sign": "Tilt direction",
+  "kd_cal_tilt_sign": "1 or -1, like pan. Default 1.",
+  "ed_steps_title": "Steps (sounds and voice)",
+  "ed_steps_help": "The alert runs the steps in order, top to bottom. Add, reorder or remove steps; you do not need to write JSON.",
+  "st_add": "Add step",
+  "st_pick_aria": "New step type",
+  "st_up": "Move up",
+  "st_down": "Move down",
+  "st_del": "Remove step",
+  "st_first": "Already the first step: cannot move up.",
+  "st_last": "Already the last step: cannot move down.",
+  "st_example": "Insert example",
+  "st_example_tip": "Appends three example steps (beeps, pause, voice).",
+  "st_clear": "Restore default",
+  "st_clear_tip": "Removes every step (the default is an empty list).",
+  "st_clear_off": "There are no steps to remove.",
+  "st_clear_confirm": "Remove every step of alert {n}?",
+  "st_over": "Steps add up to about {used} s without the voice, but the limit is {cap} s (max_seconds − lead_s − tail_s): the end will be cut.",
+  "st_budget": "Not counting the voice: about {used} s of {cap} s available.",
+  "st_no_default": "No value",
+  "g_title": "Format and allowed values",
+  "g_keys": "Allowed keys",
+  "g_key": "Key",
+  "g_type": "Type",
+  "g_default": "Default",
+  "g_desc": "Meaning",
+  "g_example": "Example",
+  "g_insert": "Insert example",
+  "g_restore": "Restore default",
+  "g_then_set": "After editing press “{b}” to move it to the working copy.",
+  "g_valid": "Valid format.",
+  "g_empty_ok": "Empty = no value (inherits).",
+  "g_range": "{min} to {max}",
+  "g_required": "required",
+  "g_kind_object": "object { }",
+  "g_kind_list": "list [ ]",
+  "g_kind_string": "text",
+  "g_kind_number": "number",
+  "g_kind_boolean": "yes/no",
+  "g_kind_null": "empty",
+  "g_kind_any": "free",
+  "t_number": "number",
+  "t_integer": "integer",
+  "t_text": "text",
+  "t_list": "comma-separated list",
+  "t_notes": "frequency:seconds, …",
+  "t_sign": "1 or -1",
+  "g_generic_desc": "No description in the schema; the format is that of the current value.",
+  "g_remove_hint": "To remove the adjustment and go back to the inherited value use “Back to inherited”.",
+  "g_inherit_btn": "Back to inherited",
+  "sp_tip_ed": "Every camera with a speaker needs its format: how the audio is sent to that speaker (see docs/speaker.md).",
+  "sp_none": "No speakers defined yet. Add one to use it in alerts.",
+  "sp_add": "Add speaker",
+  "sp_new_ph": "camera (e.g. cam1)",
+  "sp_new_aria": "Camera name of the new speaker",
+  "sp_preset_aria": "Starting format",
+  "sp_preset_opus_48k": "Opus 48 kHz (typical)",
+  "sp_preset_pcma_16k": "Xiaomi MISS 16 kHz (rate 16000, header 8000)",
+  "sp_del": "Remove speaker",
+  "sp_in_use": "Cannot remove: used by alerts {l}. Remove it from those alerts first.",
+  "sp_used_by": "Used by: {l}",
+  "sp_unused": "No alert uses it.",
+  "sp_need_name": "Type the camera name of the speaker first.",
+  "sp_dup": "Speaker “{c}” already exists.",
+  "sp_unknown_cam": "“{c}” is not a tracker camera; check the name (it must match the key alerts use).",
+  "sp_added": "Speaker “{c}” added (check its format).",
+  "sp_speakers_field_hint": "Available speakers: {l}. Add a new speaker under “Speaker formats”.",
+  "sp_speakers_none": "none",
+  "al_speakers_help": "Add or remove a speaker here; each alert picks which ones it uses in its “Plays on” field.",
+  "ob_notify_title": "Message with photo (notify)",
+  "ob_clip_title": "Video clip (clip)",
+  "ob_notify_help": "Sends the event photo and who it is to the chosen notifiers.",
+  "ob_clip_help": "Asks Frigate for a video clip around the alarm.",
+  "ob_inherit": "Inherit from “Values for all alerts”",
+  "ob_off": "Off for this alert",
+  "ob_custom": "Adjust here",
+  "ob_none": "Off",
+  "ob_mode_aria": "Mode of {n}",
+  "ob_blank_inherits": "An empty field uses the inherited or factory value (shown as grey hint).",
+  "ob_no_to": "Notice: without “Send to” no message is sent.",
+  "ob_notifiers": "Defined notifiers: {l}",
+  "ob_no_notifiers": "No notifiers defined in alerts.json (key “notifiers”, in Advanced JSON).",
+  "ob_extra": "Other stored keys this form does not edit: {l}",
+  "nm_title": "Names to greet",
+  "nm_help": "Which name the voice says in place of {name}. Left: the identity registered in Frigate (lowercase); right: how it should sound. If missing, the identity with a capital first letter is used.",
+  "nm_key": "Identity (Frigate)",
+  "nm_val": "Name spoken",
+  "nm_add": "Add name",
+  "nm_del": "Remove name (back to the identity)",
+  "nm_need": "Type the identity and the name to speak.",
+  "nm_dup": "There is already a name for “{k}”.",
+  "nm_empty": "No names: the identity is spoken with a capital first letter.",
+  "nm_example": "Insert example",
+  "al_keys_help": "Every empty setting inherits from “Values for all alerts” or the factory value.",
+  "guide_hint_json": "This field is JSON: open “Format and allowed values” to see the keys, an example and what each one does.",
+  "g_schema_type": "Expected type: {t}",
+  "raw_guide_title": "Which keys each file has",
+  "raw_guide_help": "It is validated as you type: JSON errors, keys the tracker does not know and out-of-range values appear here with the exact key. Secrets show as [REDACTED]: leave them as they are.",
+  "raw_ok": "Valid JSON; nothing unusual found.",
+  "raw_note": "Notice in {w}: {m}",
+  "raw_err": "Error in {w}: {m}",
+  "calibration": "Calibration per camera (zone_alerts.calibration)",
+  "calz_help": "To draw an area on a camera we need to know how many motor units its image spans. One object per camera.",
+  "area_nocal": "The area of camera {c} cannot be drawn because it has no calibration (how many motor units its image spans). What to do: measure it (sweep with tools/ptz_sweep.py and tools/ptz_panorama.py, docs/zone-alerts.md §1) and enter it under “Calibration per camera”. Meanwhile choose “Whole image” or type the range by hand.",
+  "cal_goto": "Go to “Calibration per camera”",
+  "wz_ar_why": "Unavailable: the camera has no calibration (see the explanation below).",
+  "st_n": "step {i}",
+  "ex_title": "Alert",
+  "ex_unknown": "unknown",
+  "sp_no_free": "Every tracker camera already has a speaker.",
+  "rk_help": "Top-level keys",
+  "rk_alerts_topics": "MQTT topics the alert player listens on.",
+  "rk_alerts_state_topics": "Tracker state topics (for silent mode).",
+  "rk_alerts_silent_notify": "true/false: in silent mode the message is still sent.",
+  "rk_alerts_alert_defaults": "Values under every alert (notify and clip merge; null opts out).",
+  "rk_alerts_go2rtc": "go2rtc API URL that sends audio to the speakers.",
+  "rk_alerts_journal": "File where every alert is logged (path inside the container).",
+  "rk_alerts_http": "Local server {bind, port} go2rtc downloads the audio from.",
+  "rk_alerts_tts": "Local voice: {wyoming: \"host:port\", voice} or {http: url, voice, rate}.",
+  "rk_alerts_notifiers": "Named notifiers; secrets only as environment variable NAMES.",
+  "rk_alerts_speakers": "Audio format of each camera's speaker (edited in the Alerts tab).",
+  "rk_alerts_alerts": "The alerts: speakers, steps, schedule, message, clip (Alerts tab).",
+  "rk_tracker_cameras": "List of cameras; each with its “name” equal to Frigate's.",
+  "rk_tracker_defaults": "Values under every camera (Site defaults tab).",
+  "rk_tracker_zone_alerts": "Zones, templates, zone defaults and per-camera calibration.",
+  "rk_tracker_topic_prefix": "MQTT prefix of this service (changing it needs a restart).",
+  "rk_tracker_tracker_topic_prefix": "Legacy alias of topic_prefix.",
+  "rk_tracker_frigate_topic_prefix": "Frigate's MQTT prefix (changing it needs a restart).",
+  "rk_tracker_profiles_dir": "Extra folder with protocol (profile) JSON files.",
+  "rk_tracker_map_dir": "PTZ map folder (for geofence from_map).",
+  "rk_tracker_watchdog": "Stream watchdog block.",
+  "rk_tracker_site": "Free-form site notes.",
+  "rk_tracker_config_service": "Config service switches (changed on the host only)."
+});
+
 
 const H_I18N = {
   es: {
@@ -642,6 +1126,236 @@ const clone = (o) => (o === undefined ? undefined : JSON.parse(JSON.stringify(o)
 const show = (v) => (v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v));
 const isObj = (o) => o && typeof o === "object" && !Array.isArray(o);
 const fmtScore = (v) => (v === null || v === undefined || v === "" || Number.isNaN(Number(v)) ? "?" : Number(v).toFixed(2));
+
+// ---------------------------------------------------------------------------------------- JSON guidance + alert editors
+// Built-in catalogue for the settings the schema only describes as free text. Formats come from tracker/alert_player.py
+// (render / tone_steps / notify / schedule_clip), tracker/zones.py (CAL_KEYS) and docs/zone-alerts.md. A field is
+// {k key, id i18n id (kl_<id> label, kd_<id> description), t number|integer|text|list, unit, min, max, def}.
+// min/max are the panel's "sane" limits (the tracker itself only needs numbers); `def` is what the tracker uses when the key is absent.
+const STEP_TYPES = ["beeps", "siren", "tone", "melody", "pause", "tts"];
+const nf = (k, unit, min, max, def, extra) => ({ k, id: k, t: "number", unit, min, max, def, ...(extra || {}) });
+const LVL = (def) => nf("level", "", 0, 1, def);
+const STEP_CAT = {
+  beeps: [nf("freq", "Hz", 100, 8000, 1200), nf("on", "s", 0.02, 5, 0.15), nf("off", "s", 0, 5, 0.15), nf("seconds", "s", 0.1, 30, 1), LVL(0.7)],
+  siren: [nf("low", "Hz", 100, 4000, 600), nf("high", "Hz", 100, 4000, 1000), nf("period", "s", 0.2, 10, 1.4), nf("seconds", "s", 0.1, 30, 1), LVL(0.7)],
+  tone: [nf("freq", "Hz", 50, 8000, 440), nf("seconds", "s", 0.1, 30, 1), LVL(0.7)],
+  melody: [{ k: "notes", id: "notes", t: "notes", unit: "", req: true }, nf("decay", "", 0.5, 20, 4), LVL(0.7)],
+  pause: [nf("seconds", "s", 0.05, 10, 1)],
+  tts: [{ k: "text", id: "text", t: "text", req: true }, { k: "text_anon", id: "text_anon", t: "text" }, LVL(1)],
+};
+const stepExample = (type, lang) => clone({
+  beeps: { type: "beeps", freq: 1200, on: 0.15, off: 0.15, seconds: 1.2 },
+  siren: { type: "siren", low: 600, high: 1000, period: 1.4, seconds: 2.8 },
+  tone: { type: "tone", freq: 440, seconds: 0.6 },
+  melody: { type: "melody", notes: [[880, 0.2], [0, 0.1], [1175, 0.4]] },
+  pause: { type: "pause", seconds: 0.25 },
+  tts: { type: "tts", text: tr(lang, "ex_tts_text"), text_anon: tr(lang, "ex_tts_anon") },
+}[type]);
+const stepsExample = (lang) => [stepExample("beeps", lang), stepExample("pause", lang), stepExample("tts", lang)];
+const CAP = 8;   // alert_player default max_seconds
+const NOTIFY_F = [{ k: "to", id: "notify_to", t: "list" }, nf("min_gap_s", "s", 0, 86400, 120, { id: "notify_min_gap_s" }),
+  { k: "title", id: "notify_title", t: "text" }, { k: "unknown_label", id: "notify_unknown_label", t: "text" },
+  { ...nf("retries", "", 1, 20, 5, { id: "notify_retries" }), t: "integer" }, nf("retry_s", "s", 0, 300, 2, { id: "notify_retry_s" })];
+const CLIP_F = [nf("pre_s", "s", 0, 600, 10), nf("post_s", "s", 0, 600, 10), nf("delay_s", "s", 0, 3600, 60),
+  { ...nf("retries", "", 1, 10, 3, { id: "clip_retries" }), t: "integer" }, nf("retry_s", "s", 1, 600, 30, { id: "clip_retry_s" })];
+const SPEAKER_F = [{ k: "codec", id: "sp_codec", t: "text", def: "opus", sugg: ["opus", "pcma"] },
+  { ...nf("rate", "Hz", 8000, 48000, 16000, { id: "sp_rate" }), t: "integer" },
+  { ...nf("header_rate", "Hz", 8000, 48000, undefined, { id: "sp_header_rate" }), t: "integer" },
+  { k: "input", id: "sp_input", t: "text", def: "file" }];
+const CAL_F = [nf("pan_units_per_frame", "", 0.1, 1000, undefined, { id: "cal_pan_units_per_frame", req: true }),
+  nf("tilt_units_per_frame", "", 0.1, 1000, undefined, { id: "cal_tilt_units_per_frame", req: true }),
+  { k: "pan_sign", id: "cal_pan_sign", t: "sign", def: -1 }, { k: "tilt_sign", id: "cal_tilt_sign", t: "sign", def: 1 }];
+const SPEAKER_EXAMPLES = { opus_48k: { codec: "opus", rate: 48000 }, pcma_16k: { codec: "pcma", rate: 16000, header_rate: 8000, input: "speaker2x" } };
+const ALERT_KEYSET = new Set(["speakers", "steps", "cooldown_s", "max_seconds", "lead_s", "tail_s", "schedule", "clip", "notify", "names", "comment", "note"]);
+const ALERTS_TOP_KEYS = ["topics", "state_topics", "silent_notify", "alert_defaults", "go2rtc", "journal", "http", "tts", "notifiers", "speakers", "alerts"];
+const TRACKER_TOP_KEYS = ["cameras", "defaults", "zone_alerts", "topic_prefix", "tracker_topic_prefix", "frigate_topic_prefix", "profiles_dir", "map_dir", "watchdog", "site", "config_service"];
+const EDITOR_KEYS = ["steps", "notify", "clip", "names"];
+
+const fieldsOf = (kind, type) => (kind === "steps" ? STEP_CAT[type] : kind === "notify" ? NOTIFY_F : kind === "clip" ? CLIP_F : kind === "speaker" ? SPEAKER_F : kind === "calibration" ? CAL_F : []);
+
+// Python str.format_map as the player uses it on `text` / `text_anon`: only {name} has a value; {{ }} are literal braces
+function fmtIssue(text) {
+  const unknown = []; let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === "{") {
+      if (text[i + 1] === "{") { i += 2; continue; }
+      const j = text.indexOf("}", i + 1); if (j < 0) return { bad: true, unknown };
+      const f = text.slice(i + 1, j);
+      if (!/^[A-Za-z_]\w*$/.test(f)) return { bad: true, unknown };
+      if (f !== "name") unknown.push(f);
+      i = j + 1; continue;
+    }
+    if (c === "}") { if (text[i + 1] === "}") { i += 2; continue; } return { bad: true, unknown }; }
+    i++;
+  }
+  return { bad: false, unknown };
+}
+function notesText(n) { return Array.isArray(n) ? n.map((x) => (Array.isArray(x) ? x.join(":") : String(x))).join(", ") : ""; }
+function notesParse(s) {   // "880:0.2, 0:0.1" -> [[880, 0.2], [0, 0.1]] (0 Hz = rest)
+  const t = (s || "").trim(); if (!t) return null;
+  return t.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean).map((p) => {
+    const m = /^(\d+(?:\.\d+)?)\s*[:\s]\s*(\d+(?:\.\d+)?)$/.exec(p); if (!m) throw err("st_e_notes_fmt", p);
+    return [Number(m[1]), Number(m[2])];
+  });
+}
+// one issue = { path, key (i18n error), v (vars) }; the same shape for steps, speakers, notify, clip, calibration
+const issue = (path, key, v) => ({ path, key, v: v || {} });
+function numIssues(obj, fields, base, out) {
+  for (const f of fields) {
+    const v = obj[f.k]; if (v === undefined) continue;
+    const p = base ? `${base}.${f.k}` : f.k;
+    if (f.t === "number" || f.t === "integer") {
+      if (typeof v !== "number" || !Number.isFinite(v)) out.push(issue(p, "g_e_num", { f: f.k }));
+      else if (f.t === "integer" && !Number.isInteger(v)) out.push(issue(p, "err_int", { f: f.k }));
+      else if (v < f.min || v > f.max) out.push(issue(p, "g_e_range", { f: f.k, min: f.min, max: f.max, u: f.unit ? ` ${f.unit}` : "" }));
+    } else if (f.t === "sign") { if (v !== 1 && v !== -1) out.push(issue(p, "g_e_sign", { f: f.k })); }
+    else if (f.t === "text") { if (typeof v !== "string") out.push(issue(p, "g_e_str", { f: f.k })); }
+  }
+}
+function stepIssues(st, base) {
+  const out = [];
+  if (!isObj(st) || !STEP_TYPES.includes(st.type)) return [issue(base || "type", "st_e_type", { list: STEP_TYPES.join(", ") })];
+  const b = base || ""; const P = (k) => (b ? `${b}.${k}` : k);
+  numIssues(st, STEP_CAT[st.type].filter((f) => f.t === "number"), b, out);
+  const known = new Set(["type", ...STEP_CAT[st.type].map((f) => f.k), "comment", "note"]);
+  for (const k of Object.keys(st)) if (!known.has(k) && !k.startsWith("_")) out.push(issue(P(k), "g_e_unknown", { k, list: [...known].filter((x) => x !== "comment" && x !== "note").join(", ") }));
+  if (st.type === "tts") {
+    if (typeof st.text !== "string" || !st.text.trim()) out.push(issue(P("text"), "st_e_text"));
+    for (const k of ["text", "text_anon"]) {
+      if (st[k] === undefined) continue;
+      if (typeof st[k] !== "string") { if (k !== "text") out.push(issue(P(k), "g_e_str", { f: k })); continue; }
+      const fi = fmtIssue(st[k]);
+      if (fi.bad) out.push(issue(P(k), "st_e_brace")); else if (fi.unknown.length) out.push(issue(P(k), "st_w_placeholder", { v: fi.unknown.join(", "), w: 1 }));
+      if (k === "text_anon" && /\{name\}/.test(st[k])) out.push(issue(P(k), "st_w_anon_name", { w: 1 }));
+    }
+  }
+  if (st.type === "melody") {
+    if (!Array.isArray(st.notes) || !st.notes.length) out.push(issue(P("notes"), "st_e_notes"));
+    else st.notes.forEach((n, i) => {
+      if (!Array.isArray(n) || n.length !== 2 || typeof n[0] !== "number" || typeof n[1] !== "number") out.push(issue(`${P("notes")}[${i}]`, "st_e_notes_item", { i: i + 1 }));
+      else if (n[0] < 0 || n[0] > 8000 || n[1] < 0.02 || n[1] > 5) out.push(issue(`${P("notes")}[${i}]`, "st_e_notes_range", { i: i + 1 }));
+    });
+  }
+  return out;
+}
+const stepSeconds = (st) => (!isObj(st) ? 0 : st.type === "melody" ? (Array.isArray(st.notes) ? st.notes.reduce((a, n) => a + (Array.isArray(n) ? Number(n[1]) || 0 : 0), 0) : 0)
+  : st.type === "tts" ? 0 : Number(st.seconds !== undefined ? st.seconds : 1) || 0);
+function beepCount(st) {
+  const s = Number(st.seconds !== undefined ? st.seconds : 1), per = Number(st.on !== undefined ? st.on : 0.15) + Number(st.off !== undefined ? st.off : 0.15);
+  if (!(per > 0) || !(s > 0)) return 0;
+  const full = Math.floor(s / per + 1e-9); return full + (s - full * per > 0.0005 ? 1 : 0);
+}
+const fmtN = (n) => String(Math.round(Number(n) * 100) / 100);
+function stepSummary(lang, st) {
+  if (!isObj(st)) return "?";
+  switch (st.type) {
+    case "beeps": { const n = beepCount(st); return tr(lang, n === 1 ? "sum_beeps_1" : "sum_beeps_n", { n, f: fmtN(st.freq !== undefined ? st.freq : 1200) }); }
+    case "siren": return tr(lang, "sum_siren", { lo: fmtN(st.low !== undefined ? st.low : 600), hi: fmtN(st.high !== undefined ? st.high : 1000), s: fmtN(stepSeconds(st)) });
+    case "tone": return tr(lang, "sum_tone", { f: fmtN(st.freq !== undefined ? st.freq : 440), s: fmtN(stepSeconds(st)) });
+    case "melody": return tr(lang, "sum_melody", { n: Array.isArray(st.notes) ? st.notes.length : 0 });
+    case "pause": return tr(lang, "sum_pause", { s: fmtN(stepSeconds(st)) });
+    case "tts": { const t = String(st.text || ""); return tr(lang, "sum_tts", { t: t.length > 60 ? `${t.slice(0, 57)}…` : t }); }
+    default: return String(st.type);
+  }
+}
+function stepsSummary(lang, steps) {
+  const l = (Array.isArray(steps) ? steps : []).filter(isObj); if (!l.length) return tr(lang, "sum_none");
+  return l.map((s) => stepSummary(lang, s)).join(tr(lang, "sum_then"));
+}
+function speakerIssues(sp, base) {
+  if (!isObj(sp)) return [issue(base, "g_e_obj")];
+  const out = []; numIssues(sp, SPEAKER_F, base, out);
+  const known = SPEAKER_F.map((f) => f.k);
+  for (const k of Object.keys(sp)) if (!known.includes(k) && !k.startsWith("_") && k !== "comment") out.push(issue(`${base}.${k}`, "g_e_unknown", { k, list: known.join(", ") }));
+  return out;
+}
+function objIssues(kind, o, base) {   // notify / clip
+  if (o === null) return [];
+  if (!isObj(o)) return [issue(base, "g_e_obj_null")];
+  const out = []; const fs = fieldsOf(kind);
+  numIssues(o, fs, base, out);
+  if (kind === "notify" && o.to !== undefined && (!Array.isArray(o.to) || o.to.some((x) => typeof x !== "string"))) out.push(issue(`${base}.to`, "g_e_strlist", { f: "to" }));
+  const known = fs.map((f) => f.k);
+  for (const k of Object.keys(o)) if (!known.includes(k) && !k.startsWith("_") && k !== "comment") out.push(issue(`${base}.${k}`, "g_e_unknown", { k, list: known.join(", ") }));
+  return out;
+}
+function namesIssues(n, base) {
+  if (!isObj(n)) return [issue(base, "g_e_obj")];
+  return Object.entries(n).filter(([, v]) => typeof v !== "string").map(([k]) => issue(`${base}.${k}`, "g_e_str", { f: k }));
+}
+function calibrationIssues(c, base) {
+  if (!isObj(c)) return [issue(base || "calibration", "g_e_obj")];
+  const out = [];
+  for (const [cam, v] of Object.entries(c)) {
+    const b = `${cam}`;
+    if (!isObj(v)) { out.push(issue(b, "g_e_obj")); continue; }
+    const known = [...CAL_F.map((f) => f.k), "comment", "_comment"];
+    for (const f of CAL_F) if (f.req && v[f.k] === undefined) out.push(issue(`${b}.${f.k}`, "g_e_req", { f: f.k }));
+    numIssues(v, CAL_F, b, out);
+    for (const k of Object.keys(v)) if (!known.includes(k)) out.push(issue(`${b}.${k}`, "g_e_unknown", { k, list: CAL_F.map((f) => f.k).join(", ") }));
+  }
+  return out;
+}
+function alertIssues(a, speakers, name) {   // one alert (resolved or not): what the tracker/alert player would reject, plus numeric sanity
+  if (!isObj(a)) return [issue(name, "g_e_obj")];
+  const out = []; const b = (k) => k;
+  for (const k of Object.keys(a)) if (!ALERT_KEYSET.has(k) && !k.startsWith("_")) out.push(issue(b(k), "g_e_unknown", { k, list: [...ALERT_KEYSET].filter((x) => x !== "comment" && x !== "note").join(", ") }));
+  if (a.steps === undefined && Array.isArray(a.speakers) && a.speakers.length) out.push(issue("steps", "al_e_steps_req"));
+  else if (a.steps !== undefined && !Array.isArray(a.steps)) out.push(issue("steps", "g_e_list"));
+  else (a.steps || []).forEach((s, i) => out.push(...stepIssues(s, `steps[${i + 1}]`).map((x) => ({ ...x, step: i + 1 }))));
+  for (const c of Array.isArray(a.speakers) ? a.speakers : []) if (!speakers || !(c in speakers)) out.push(issue("speakers", "al_e_speaker", { c }));
+  if (a.speakers !== undefined && !Array.isArray(a.speakers)) out.push(issue("speakers", "g_e_strlist", { f: "speakers" }));
+  if (a.notify !== undefined) out.push(...objIssues("notify", a.notify, "notify"));
+  if (a.clip !== undefined) out.push(...objIssues("clip", a.clip, "clip"));
+  if (a.names !== undefined) out.push(...namesIssues(a.names, "names"));
+  for (const k of ["cooldown_s", "max_seconds", "lead_s", "tail_s"]) if (a[k] !== undefined && a[k] !== null && (typeof a[k] !== "number" || a[k] < 0)) out.push(issue(k, "g_e_nonneg", { f: k }));
+  return out;
+}
+function allAlertIssues(alerts) {   // [{where: "alert:a1"|"speaker:cam1"|"alerts", ...issue}]
+  const out = []; if (!isObj(alerts)) return out;
+  const spk = isObj(alerts.speakers) ? alerts.speakers : {};
+  for (const [c, v] of Object.entries(spk)) out.push(...speakerIssues(v, c).map((x) => ({ where: `speaker:${c}`, ...x })));
+  for (const k of Object.keys(alerts)) if (!ALERTS_TOP_KEYS.includes(k) && !k.startsWith("_") && k !== "comment") out.push({ where: "alerts", ...issue(k, "g_e_unknown", { k, list: ALERTS_TOP_KEYS.join(", ") }) });
+  for (const k of ["notify", "clip"]) if (isObj(alerts.alert_defaults) && alerts.alert_defaults[k] !== undefined) out.push(...objIssues(k, alerts.alert_defaults[k], k).map((x) => ({ where: "alert_defaults", ...x })));
+  for (const [n, a] of Object.entries(isObj(alerts.alerts) ? alerts.alerts : {})) out.push(...alertIssues(a, spk, n).map((x) => ({ where: `alert:${n}`, ...x })));
+  return out;
+}
+// the steps of a play are cut at max_seconds - lead_s - tail_s (alert_player.render): say so before it happens
+function stepsBudget(a, d) {
+  const g = (k, def) => { const v = a[k] !== undefined && a[k] !== null ? a[k] : d && d[k] !== undefined && d[k] !== null ? d[k] : def; return Number(v) || 0; };
+  const cap = g("max_seconds", CAP) - g("lead_s", 0.2) - g("tail_s", 0.6);
+  const used = (Array.isArray(a.steps) ? a.steps : []).reduce((s, x) => s + stepSeconds(x), 0);
+  return { cap: Math.round(cap * 100) / 100, used: Math.round(used * 100) / 100, over: used > cap };
+}
+
+// guidance for the JSON text areas that stay (and for the editors' help): keys, types, defaults, example, check(text)
+function jsonKind(v) { return v === null ? "null" : Array.isArray(v) ? "list" : typeof v === "object" ? "object" : typeof v; }
+function parseErrLine(text, msg) {
+  const m = /position (\d+)/.exec(msg || "") || /line (\d+)/.exec(msg || ""); if (!m) return "";
+  if (/line/.test(m[0])) return ` (L${m[1]})`;
+  const pos = Number(m[1]); return ` (L${text.slice(0, pos).split("\n").length})`;
+}
+function checkJsonText(key, text, expect, cams) {   // -> { ok, issues: [{path,key,v}], parsed }
+  let v; const s = (text || "").trim();
+  if (!s) return { ok: true, issues: [], parsed: null, empty: true };
+  try { v = JSON.parse(s); } catch (e) { return { ok: false, issues: [issue("", "err_json", { v: `${e.message}${parseErrLine(s, e.message)}` })] }; }
+  let is = [];
+  if (key === "calibration") is = calibrationIssues(v);
+  else if (key === "speakers") is = isObj(v) ? Object.entries(v).flatMap(([c, sp]) => speakerIssues(sp, c)) : [issue("speakers", "g_e_obj")];
+  else if (key === "notify" || key === "clip") is = objIssues(key, v, key);
+  else if (key === "names") is = namesIssues(v, key);
+  else if (key === "steps") is = !Array.isArray(v) ? [issue("steps", "g_e_list")] : v.flatMap((st, i) => stepIssues(st, `steps[${i + 1}]`));
+  else if (expect && expect !== "any" && jsonKind(v) !== expect && !(v === null)) is = [issue(key, "g_e_type", { want: expect, got: jsonKind(v) })];
+  return { ok: !is.some((x) => !x.v.w), issues: is, parsed: v };
+}
+const JSON_EXAMPLES = {   // only formats documented in docs/configuration.md (reference) or the config docstrings
+  waypoints: [{ name: "door", pose: [50, 10] }, { name: "sofa", pose: [20, 5] }],
+  view_aliases: [{ names: ["wp1", "wp2"], keep: "wp1" }],
+  target_overrides: { dog: { priority: 5, min_score: 0.5 }, cat: null },
+  schedule: [{ name: "night", from: "22:00", to: "08:00", home: [1, 55], geofence: "off" }],
+};
+const JSON_EXPECT = { waypoints: "list", exit_hints: "list", view_aliases: "list", schedule: "list", targets: "list", mode_windows: "list", geofence: "object", ptz: "object", target_overrides: "object" };
 
 function tr(lang, key, vars) {
   const d = I18N[lang] || I18N.es;
@@ -1434,6 +2148,13 @@ class PtzTrackerPanel extends HTMLElement {
       if (a === "zone-pick") { this.sel.zone = this.sel.zone === d.n && d.toggle ? null : d.n; this.wz = null; this.forms = {}; this.render(); this.loadForm(); return; }
       if (a === "tpl-add") { const n = this.q("#tpl-new").value.trim(); if (!n) return; this.target(`template:${n}`); this.sel.tpl = n; this.changed(); return; }
       if (a === "tpl-del") { if (!confirm(this.t("tpl_del_confirm", { n: d.n }))) return; delete this.za().templates[d.n]; this.sel.tpl = null; this.changed(); return; }
+      if (a.startsWith("st-") && this.stepClick(a, d)) return;
+      if (a.startsWith("nm-") && this.namesClick(a, d)) return;
+      if (a.startsWith("spk-") && this.speakerClick(a, d)) return;
+      if (a === "g-ins" || a === "g-def") { const t = this.q(`#in-${d.id}`); if (t) { t.value = a === "g-ins" ? d.ex : d.df; const g = t.dataset || {}; this.liveGuide(g.g, g.gid, t.value, g.ge); } return; }
+      if (a === "g-obex") { const h = this.target(d.ctx); if (h) { h[d.key] = this.guideExample(d.key); this.changed(); } return; }
+      if (a === "g-obdef") { const h = this.target(d.ctx); if (h) { delete h[d.key]; this.changed(); } return; }
+      if (a === "cal-goto") { this.advOpen.zones_all = true; this.advOpen.cal = true; this.render(); return; }
       if (a === "alert-add") { const n = this.q("#alert-new").value.trim(); if (!n) return; const al = this.work.alerts; al.alerts = al.alerts || {}; al.alerts[n] = { speakers: [], steps: [] }; this.sel.alert = n; this.changed(); this.loadForm(); return; }
       if (a === "alert-del") { if (!confirm(this.t("alert_del_confirm", { n: d.n }))) return; delete this.work.alerts.alerts[d.n]; this.sel.alert = null; this.changed(); return; }
       if (a === "alert-pick") { this.sel.alert = d.n; this.forms = {}; this.render(); this.loadForm(); return; }
@@ -1484,6 +2205,10 @@ class PtzTrackerPanel extends HTMLElement {
         });
         this.changed(); return;
       }
+      if (d.c === "stf") { this.stepChange(d, el); return; }
+      if (d.c === "obf" || d.c === "obmode") { this.objChange(d, el); return; }
+      if (d.c === "nmk" || d.c === "nmv") { this.namesChange(d, el); return; }
+      if (d.c === "spf") { this.speakerChange(d, el); return; }
       if (d.c === "snotify") { this.work.alerts.silent_notify = el.checked; this.changed(); return; }
     } catch (ex) { this.err = ex.key ? this.t(ex.key, { v: ex.v }) : ex.message; this.render(); }
   }
@@ -1510,6 +2235,8 @@ class PtzTrackerPanel extends HTMLElement {
   // live preview sentence while typing (no full re-render: the cursor stays where it is)
   onInput(e) {
     const el = e.target, d = el.dataset || {};
+    if (d.g) { this.liveGuide(d.g, d.gid, el.value, d.ge); return; }
+    if (d.raw) { const box = this.q(`#rv-${d.raw}`); if (box) box.innerHTML = this.rawHtml(d.raw, el.value); return; }
     if (d.c !== "zf") return;
     const z = this.zoneObj(d.z); const box = this.q("#zone-preview"); if (!z || !box) return;
     const tmp = { ...z }; const v = this.parseZoneValue(d.t, el);
@@ -1667,6 +2394,7 @@ class PtzTrackerPanel extends HTMLElement {
       if (before[z.name] === JSON.stringify(z)) continue;   // only zones you added or edited can block your save
       for (const [, [k, v]] of Object.entries(this.zoneErrors(z))) out.push({ where: `${this.t("zone")} ${z.name || "?"}`, text: this.t(k, { v, c: v }) });
     }
+    out.push(...this.guideErrors());
     for (const [id, t] of Object.entries(this.fieldErr)) out.push({ where: id, text: t });
     return out;
   }
@@ -2143,7 +2871,7 @@ class PtzTrackerPanel extends HTMLElement {
     const optName = (o) => (MODES.includes(o) ? `${T(`mode_${o}`)} (${o})` : f.key === "exempt_scope" ? `${T(`scope_n_${o}`)} (${o})` : o);
     if (f.widget === "select") input = `<select id="in-${id}" ${lab}>${["", ...(f.options || [])].map((o) => `<option value="${esc(o)}" ${o === f.value ? "selected" : ""}>${esc(optName(o))}</option>`).join("")}</select>`;
     else if (f.widget === "boolean") input = `<select id="in-${id}" ${lab}><option value="true" ${f.value === true ? "selected" : ""}>${esc(T("yes"))}</option><option value="false" ${f.value === false ? "selected" : ""}>${esc(T("no"))}</option></select>`;
-    else if (f.widget === "json") input = `<textarea id="in-${id}" ${lab} rows="${Math.min(12, toInput("json", f.value).split("\n").length + 1)}">${esc(toInput("json", f.value))}</textarea>`;
+    else if (f.widget === "json") input = `<textarea id="in-${id}" ${lab} data-g="${esc(f.key)}" data-gid="${esc(id)}" data-ge="${esc(JSON_EXPECT[f.key] || (f.key === "calibration" || f.key === "speakers" ? "object" : f.inherited !== undefined && f.inherited !== null ? jsonKind(f.inherited) : "any"))}" rows="${Math.min(12, toInput("json", f.value).split("\n").length + 1)}">${esc(toInput("json", f.value))}</textarea>${this.jsonGuideHtml(f, id)}`;
     else input = `<input id="in-${id}" ${lab} value="${esc(toInput(f.widget, f.value))}">`;
     const own = opts.own !== undefined ? opts.own : f.overridden;
     const pose = f.widget === "pose" && opts.cam ? `<button class="icon" data-a="usepose" data-cam="${esc(opts.cam)}" data-id="${id}" title="${esc(T("use_pose"))}" aria-label="${esc(T("use_pose"))}">⌖</button>` : "";
@@ -2310,8 +3038,8 @@ class PtzTrackerPanel extends HTMLElement {
     if (w.step === 5) body = `<label class="block">${esc(T("wz_sched"))} <input data-c="wz" data-k="schedule" value="${esc(w.schedule)}" placeholder="08:00-22:00"><span class="hint">${esc(T("h_sched"))}</span></label>${er("schedule")}
       <fieldset><legend>${esc(T("wz_area"))}</legend>
         <label class="block"><input type="radio" name="wzarea" data-c="wz" data-k="area" value="whole" ${w.area !== "rect" ? "checked" : ""}> ${esc(T("wz_area_whole"))}</label>
-        <label class="block"><input type="radio" name="wzarea" data-c="wz" data-k="area" value="rect" ${w.area === "rect" ? "checked" : ""} ${cal ? "" : "disabled"}> ${esc(T("wz_area_draw"))}</label>
-        ${cal ? "" : `<div class="info">ℹ ${esc(T("area_nocal"))}</div>`}</fieldset>`;
+        <label class="block"><input type="radio" name="wzarea" data-c="wz" data-k="area" value="rect" ${w.area === "rect" ? "checked" : ""} ${cal ? "" : `disabled title="${esc(T("wz_ar_why"))}"`}> ${esc(T("wz_area_draw"))}</label>
+        ${cal ? "" : `<div class="info">ℹ ${esc(T("area_nocal", { c: w.camera }))} <button data-a="cal-goto">${esc(T("cal_goto"))}</button></div>`}</fieldset>`;
     return `<section class="card wizard" aria-label="${esc(T("zone_new"))}"><h2>${esc(T("wz_title", { i: w.step, n: N }))}</h2>${body}
       <div class="row">${w.step > 1 ? `<button data-a="wz-back">${esc(T("wz_back"))}</button>` : ""}
         <button class="primary" data-a="wz-next">${esc(w.step < N ? T("wz_next") : T("wz_finish"))}</button>
@@ -2389,7 +3117,7 @@ class PtzTrackerPanel extends HTMLElement {
         ${errs.pan || errs.tilt ? `<div class="err">${esc(T("e_range"))}</div>` : ""}`;
       let pic = "";
       const url = this.snapUrl(z.camera);
-      if (!g.cal) pic = `<div class="info">ℹ ${esc(T("area_nocal"))}</div>`;
+      if (!g.cal) pic = `<div class="info">ℹ ${esc(T("area_nocal", { c: z.camera }))} <button data-a="cal-goto">${esc(T("cal_goto"))}</button></div>`;
       else if (!g.pose) pic = `<div class="info">ℹ ${esc(T("area_nopose"))}</div>`;
       else if (!url) pic = `<div class="info">ℹ ${esc(T("area_nosnap", { c: z.camera }))}</div>`;
       else {
@@ -2459,7 +3187,7 @@ class PtzTrackerPanel extends HTMLElement {
     const dform = `<details><summary>${esc(T("zdefaults"))} <code class="key">zone_alerts.defaults</code></summary><table class="stack form">${this.schemaFields("zone", za.defaults || {}).filter((f) => !["name", "camera", "template", "pan", "tilt", "alert"].includes(f.key)).map((f) => this.fieldRow("zdefaults", f)).join("")}</table></details>`;
     const advAll = `<details class="adv" data-adv="zones_all" ${this.advOpen.zones_all ? "open" : ""}><summary>${esc(T("adv_zones"))}</summary>
       <h3>${esc(T("tpls_title"))} <code class="key">zone_alerts.templates</code></h3>${tsel}${tform}${dform}
-      <details><summary>${esc(T("calibration"))}</summary><table class="stack form">${this.fieldRow("zcal", { key: "calibration", value: za.calibration || {}, widget: "json", description: "per camera: pan_units_per_frame, tilt_units_per_frame, pan_sign, tilt_sign (docs/zone-alerts.md §1)", overridden: true })}</table></details></details>`;
+      <details data-adv="cal" ${this.advOpen.cal ? "open" : ""}><summary>${esc(T("calibration"))} <code class="key">zone_alerts.calibration</code></summary><table class="stack form">${this.fieldRow("zcal", { key: "calibration", value: za.calibration || {}, widget: "json", description: T("calz_help"), overridden: true })}</table></details></details>`;
     return `${top}${this.wz ? this.rWizard() : ""}${cards}${editor}${advAll}`;
   }
 
@@ -2478,6 +3206,319 @@ class PtzTrackerPanel extends HTMLElement {
       <div>${esc(T("al_msg"))}: ${esc(notify ? T("al_on") : T("al_off"))}${al.notify && al.notify.title ? ` («${esc(al.notify.title)}»)` : ""} · ${esc(T("al_clip"))}: ${esc(clip ? T("al_on") : T("al_off"))}${cool !== undefined && cool !== null ? ` · ${esc(T("al_cool"))}: ${esc(cool)} s` : ""}</div>`;
   }
 
+  // ------------------------------------------------------------------ guidance + alert editors (steps, speakers, notify, clip, names)
+  sid(s) { return String(s).replace(/[^A-Za-z0-9_-]/g, "_"); }
+  alertObj(n) { return ((this.work.alerts || {}).alerts || {})[n]; }
+  notifierNames() { return Object.keys((this.work.alerts && this.work.alerts.notifiers) || {}); }
+  typeText(f) {
+    const T = (k, v) => this.t(k, v); let s = T(`t_${f.t}`);
+    if (f.unit) s += ` (${f.unit})`;
+    if (f.min !== undefined) s += `, ${T("g_range", { min: f.min, max: f.max })}`;
+    return s;
+  }
+  keysTable(kind, type) {
+    const T = (k, v) => this.t(k, v);
+    const rows = fieldsOf(kind, type).map((f) => `<tr><td><b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code></td><td>${esc(this.typeText(f))}</td>
+      <td>${f.def !== undefined ? esc(`${f.def}${f.unit ? ` ${f.unit}` : ""}`) : f.req ? esc(T("g_required")) : "—"}</td><td class="hint">${esc(T(`kd_${f.id}`))}</td></tr>`).join("");
+    return `<table class="stack keys"><thead><tr><th>${esc(T("g_key"))}</th><th>${esc(T("g_type"))}</th><th>${esc(T("g_default"))}</th><th>${esc(T("g_desc"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  guideExample(kind) {
+    const cam = this.cameras()[0] || "cam1", nn = this.notifierNames();
+    switch (kind) {
+      case "steps": return stepsExample(this.lang);
+      case "notify": return { to: [nn[0] || "notifier1"], min_gap_s: 120, title: this.t("ex_title"), unknown_label: this.t("ex_unknown"), retries: 5, retry_s: 2 };
+      case "clip": return { pre_s: 10, post_s: 10, delay_s: 60, retries: 3, retry_s: 30 };
+      case "names": return { person1: "Person 1" };
+      case "speakers": return { [cam]: clone(SPEAKER_EXAMPLES.opus_48k) };
+      case "calibration": return { [cam]: { pan_units_per_frame: 21.5, tilt_units_per_frame: 104, pan_sign: -1, tilt_sign: 1 } };
+      default: return JSON_EXAMPLES[kind] !== undefined ? clone(JSON_EXAMPLES[kind]) : undefined;
+    }
+  }
+  guideBox(kind, gid) {   // collapsed "Format and allowed values": keys, types, units, defaults and an example
+    const T = (k, v) => this.t(k, v); const id = `g:${gid || kind}`;
+    let body;
+    if (kind === "steps") body = STEP_TYPES.map((s) => `<h4>${esc(T(`stype_${s}`))} <code class="key">${s}</code></h4><p class="hint">${esc(T(`stdesc_${s}`))}</p>${this.keysTable("steps", s)}`).join("");
+    else if (kind === "names") body = `<p class="hint">${esc(T("nm_help"))}</p>`;
+    else body = this.keysTable(kind === "speakers" ? "speaker" : kind);
+    const ex = this.guideExample(kind);
+    return `<details class="guide" data-adv="${esc(id)}" ${this.advOpen[id] ? "open" : ""}><summary>${esc(T("g_title"))}</summary>${body}
+      ${ex !== undefined ? `<div><b>${esc(T("g_example"))}</b></div><pre>${esc(JSON.stringify(ex, null, 1))}</pre>` : ""}</details>`;
+  }
+  issueHtml(list) {
+    return `<ul class="gv">${list.map((x) => `<li class="${x.v && x.v.w ? "warn" : "err"}">${x.path ? `<code class="key">${esc(x.path)}</code> ` : ""}${esc(this.t(x.key, x.v))}</li>`).join("")}</ul>`;
+  }
+  gvalHtml(chk) {
+    if (chk.empty) return `<span class="hint">${esc(this.t("g_empty_ok"))}</span>`;
+    return `${chk.issues.length ? this.issueHtml(chk.issues) : ""}${chk.ok ? `<div class="msg">✓ ${esc(this.t("g_valid"))}</div>` : ""}`;
+  }
+  // guidance under every JSON text area that stays a text area (calibration, camera structures, anything unknown)
+  jsonGuideHtml(f, id) {
+    const T = (k, v) => this.t(k, v); const key = f.key;
+    const expect = JSON_EXPECT[key] || (key === "calibration" || key === "speakers" ? "object" : f.inherited !== undefined && f.inherited !== null ? jsonKind(f.inherited) : "any");
+    const ex = this.guideExample(key);
+    const dflt = f.inherited !== undefined && f.inherited !== null ? f.inherited : undefined;
+    const known = key === "calibration" || key === "speakers";
+    const chk = checkJsonText(key, toInput("json", f.value), expect, this.cameras());
+    const keys = known ? this.keysTable(key === "speakers" ? "speaker" : key) : "";
+    const kindName = T(`g_kind_${expect}`) !== `g_kind_${expect}` ? T(`g_kind_${expect}`) : expect;
+    return `<details class="guide" data-adv="g:${esc(id)}" ${this.advOpen[`g:${id}`] ? "open" : ""}><summary>${esc(T("g_title"))}</summary>
+      <p class="hint">${esc(f.description || T("g_generic_desc"))}</p>
+      <p class="hint">${esc(T("g_schema_type", { t: kindName }))}${dflt !== undefined && JSON.stringify(dflt) !== "{}" && JSON.stringify(dflt) !== "[]" ? ` · ${esc(T("g_default"))}: <code>${esc(JSON.stringify(dflt))}</code>` : ""}</p>
+      ${keys}${ex !== undefined ? `<div><b>${esc(T("g_example"))}</b></div><pre>${esc(JSON.stringify(ex, null, 1))}</pre>` : ""}
+      <div class="row">${ex !== undefined ? `<button data-a="g-ins" data-id="${esc(id)}" data-ex="${esc(JSON.stringify(ex, null, 1))}">${esc(T("g_insert"))}</button>` : ""}
+        <button data-a="g-def" data-id="${esc(id)}" data-df="${esc(dflt !== undefined ? JSON.stringify(dflt, null, 1) : "")}">${esc(T("g_restore"))}</button></div>
+      <div class="hint">${esc(T("g_then_set", { b: T("set") }))}</div></details>
+      <div class="gval" id="gv-${esc(id)}" role="status" aria-live="polite">${this.gvalHtml(chk)}</div>`;
+  }
+  liveGuide(key, id, text, expect) {
+    const box = this.q(`#gv-${id}`); if (!box) return;
+    box.innerHTML = this.gvalHtml(checkJsonText(key, text, expect, this.cameras()));
+  }
+  // ---- steps editor
+  stepFieldHtml(n, i, st, f, errs) {
+    const T = (k, v) => this.t(k, v);
+    const id = `st-${this.sid(n)}-${i}-${f.k}`; const v = st[f.k];
+    const val = f.t === "notes" ? notesText(v) : v === undefined ? "" : String(v);
+    const ph = f.def !== undefined ? String(f.def) : "";
+    const data = `data-c="stf" data-n="${esc(n)}" data-i="${i}" data-k="${esc(f.k)}"`;
+    const lab = `${T(`kl_${f.id}`)}${f.unit ? ` (${f.unit})` : ""}`;
+    const input = f.k === "text" ? `<textarea id="in-${id}" rows="2" ${data} aria-label="${esc(lab)}">${esc(val)}</textarea>`
+      : `<input id="in-${id}" ${data} aria-label="${esc(lab)}" value="${esc(val)}" placeholder="${esc(ph)}" ${f.t === "number" ? 'inputmode="decimal" size="8"' : ""}>`;
+    const mine = errs.filter((x) => x.path === f.k); const fe = this.fieldErr[id];
+    return `<div class="sf"><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code></label>${input}
+      <div class="hint">${esc(T(`kd_${f.id}`))}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))}${f.unit ? ` ${esc(f.unit)}` : ""})` : ""}</div>
+      ${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</div>`;
+  }
+  rSteps(n) {
+    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const steps = Array.isArray(al.steps) ? al.steps : [];
+    const sid = this.sid(n); const d = (this.work.alerts || {}).alert_defaults || {};
+    const bud = stepsBudget(al, d);
+    const cards = steps.map((st, i) => {
+      const ok = isObj(st) && STEP_CAT[st.type]; const errs = stepIssues(st, "");
+      const up = i === 0 ? `disabled title="${esc(T("st_first"))}"` : `title="${esc(T("st_up"))}"`;
+      const dn = i === steps.length - 1 ? `disabled title="${esc(T("st_last"))}"` : `title="${esc(T("st_down"))}"`;
+      return `<article class="card step"><header><b>${i + 1}. ${esc(ok ? T(`stype_${st.type}`) : "?")}</b> ${ok ? `<code class="key">${esc(st.type)}</code>` : ""}<span class="grow"></span>
+        <button class="icon" data-a="st-up" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_up"))}" ${up}>↑</button>
+        <button class="icon" data-a="st-down" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_down"))}" ${dn}>↓</button>
+        <button class="danger icon" data-a="st-del" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_del"))}" title="${esc(T("st_del"))}">✕</button></header>
+        <div class="hint">${esc(stepSummary(this.lang, st))}</div>
+        ${ok ? `<div class="sfgrid">${STEP_CAT[st.type].map((f) => this.stepFieldHtml(n, i, st, f, errs)).join("")}</div>${errs.filter((x) => !STEP_CAT[st.type].some((f) => f.k === x.path)).length ? this.issueHtml(errs.filter((x) => !STEP_CAT[st.type].some((f) => f.k === x.path))) : ""}` : this.issueHtml(errs)}</article>`;
+    }).join("");
+    const opts = STEP_TYPES.map((s) => `<option value="${s}">${esc(T(`stype_${s}`))} (${s}) — ${esc(T(`stdesc_${s}`))}</option>`).join("");
+    return `<section class="ed" aria-label="${esc(T("ed_steps_title"))}"><h3>${esc(T("ed_steps_title"))} <code class="key">steps</code></h3>
+      <p class="hint">${esc(T("ed_steps_help"))}</p>
+      <div class="card summary" role="status"><b>${esc(T("sum_label"))}:</b> ${esc(stepsSummary(this.lang, steps))}
+        ${steps.length ? `<div class="hint">${esc(T("st_budget", { used: bud.used, cap: bud.cap }))}</div>` : ""}${bud.over ? `<div class="warn">${esc(T("st_over", { used: bud.used, cap: bud.cap }))}</div>` : ""}</div>
+      ${cards}
+      <div class="row"><select id="st-new-${sid}" aria-label="${esc(T("st_pick_aria"))}">${opts}</select><button class="primaryish" data-a="st-add" data-n="${esc(n)}">＋ ${esc(T("st_add"))}</button>
+        <button data-a="st-example" data-n="${esc(n)}" title="${esc(T("st_example_tip"))}">${esc(T("st_example"))}</button>
+        <button data-a="st-clear" data-n="${esc(n)}" ${steps.length ? `title="${esc(T("st_clear_tip"))}"` : `disabled title="${esc(T("st_clear_off"))}"`}>${esc(T("st_clear"))}</button></div>
+      ${this.guideBox("steps", `steps:${n}`)}</section>`;
+  }
+  stepsClearErr(n) { const p = `st-${this.sid(n)}-`; for (const k of Object.keys(this.fieldErr)) if (k.startsWith(p)) delete this.fieldErr[k]; }
+  stepChange(d, el) {
+    const al = this.alertObj(d.n); const st = al && Array.isArray(al.steps) && al.steps[Number(d.i)]; if (!isObj(st)) return;
+    const f = (STEP_CAT[st.type] || []).find((x) => x.k === d.k); if (!f) return;
+    const id = `st-${this.sid(d.n)}-${d.i}-${d.k}`; delete this.fieldErr[id];
+    try {
+      let v;
+      if (f.t === "notes") v = notesParse(el.value);
+      else if (f.t === "number") v = parseInput("number", el.value);
+      else v = el.value.trim() === "" ? null : el.value.trim();
+      if (v === null) delete st[d.k]; else st[d.k] = v;
+    } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
+    this.changed();
+  }
+  stepClick(a, d) {
+    const al = this.alertObj(d.n); if (!al) return false;
+    if (a !== "st-clear" && !Array.isArray(al.steps)) al.steps = [];
+    const i = Number(d.i);
+    if (a === "st-add") { const sel = this.q(`#st-new-${this.sid(d.n)}`); al.steps.push(stepExample((sel && sel.value) || "beeps", this.lang)); }
+    else if (a === "st-example") al.steps.push(...stepsExample(this.lang));
+    else if (a === "st-del") al.steps.splice(i, 1);
+    else if (a === "st-up" && i > 0) [al.steps[i - 1], al.steps[i]] = [al.steps[i], al.steps[i - 1]];
+    else if (a === "st-down" && i < al.steps.length - 1) [al.steps[i + 1], al.steps[i]] = [al.steps[i], al.steps[i + 1]];
+    else if (a === "st-clear") { if (!confirm(this.t("st_clear_confirm", { n: d.n }))) return true; al.steps = []; }
+    this.stepsClearErr(d.n); this.changed(); return true;
+  }
+  // ---- notify / clip (object forms). ctx = "alert:NAME" or "adefaults"
+  rObjForm(kind, ctx) {
+    const T = (k, v) => this.t(k, v); const isAlert = ctx.startsWith("alert:"); const holder = (isAlert ? this.alertObj(ctx.slice(6)) : (this.work.alerts || {}).alert_defaults) || {};
+    const cur = holder[kind]; const dfl = ((this.work.alerts || {}).alert_defaults || {})[kind];
+    const mode = cur === undefined ? "inherit" : cur === null ? "off" : "custom";
+    const fs = fieldsOf(kind); const sid = this.sid(`${ctx}-${kind}`);
+    const modeOpts = isAlert ? [["inherit", "ob_inherit"], ["off", "ob_off"], ["custom", "ob_custom"]] : [["inherit", "ob_none"], ["custom", "ob_custom"]];
+    const title = T(kind === "notify" ? "ob_notify_title" : "ob_clip_title");
+    let body = "";
+    if (mode === "custom") {
+      const o = isObj(cur) ? cur : {};
+      const issues = objIssues(kind, o, kind);
+      const rows = fs.map((f) => {
+        const id = `ob-${sid}-${f.k}`; const iv = isObj(dfl) && dfl[f.k] !== undefined ? dfl[f.k] : f.def;
+        const val = o[f.k] === undefined ? "" : Array.isArray(o[f.k]) ? o[f.k].join(", ") : String(o[f.k]);
+        const mine = issues.filter((x) => x.path === `${kind}.${f.k}`); const fe = this.fieldErr[id];
+        return `<tr class="${o[f.k] !== undefined ? "own" : ""}"><td><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b></label> <code class="key">${esc(f.k)}</code><div class="hint">${esc(T(`kd_${f.id}`))}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))}${f.unit ? ` ${esc(f.unit)}` : ""})` : ""}</div></td>
+          <td><input id="in-${id}" data-c="obf" data-ctx="${esc(ctx)}" data-key="${kind}" data-k="${esc(f.k)}" aria-label="${esc(T(`kl_${f.id}`))}" value="${esc(val)}" placeholder="${esc(iv === undefined ? "" : Array.isArray(iv) ? iv.join(", ") : String(iv))}" ${f.k === "to" ? `list="nl-${sid}"` : ""}>
+            ${f.k === "to" ? `<datalist id="nl-${sid}">${this.notifierNames().map((x) => `<option value="${esc(x)}">`).join("")}</datalist>` : ""}
+            ${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</td></tr>`;
+      }).join("");
+      const extra = Object.keys(o).filter((k) => !fs.some((f) => f.k === k));
+      const effTo = kind === "notify" ? (o.to !== undefined ? o.to : isObj(dfl) ? dfl.to : undefined) : true;
+      const nn = this.notifierNames();
+      body = `<div class="hint">${esc(T("ob_blank_inherits"))}</div><table class="stack form">${rows}</table>
+        ${kind === "notify" ? `<div class="hint">${esc(nn.length ? T("ob_notifiers", { l: nn.join(", ") }) : T("ob_no_notifiers"))}</div>` : ""}
+        ${kind === "notify" && !(Array.isArray(effTo) && effTo.length) ? `<div class="warn">${esc(T("ob_no_to"))}</div>` : ""}
+        ${extra.length ? `<div class="hint">${esc(T("ob_extra", { l: extra.join(", ") }))}</div>` : ""}`;
+    }
+    return `<section class="ed" aria-label="${esc(title)}"><h3>${esc(title)} <code class="key">${kind}</code></h3><p class="hint">${esc(T(kind === "notify" ? "ob_notify_help" : "ob_clip_help"))}</p>
+      <div class="row"><select data-c="obmode" data-ctx="${esc(ctx)}" data-key="${kind}" aria-label="${esc(T("ob_mode_aria", { n: title }))}">${modeOpts.map(([v, k]) => `<option value="${v}" ${v === mode ? "selected" : ""}>${esc(T(k))}</option>`).join("")}</select>
+        <button data-a="g-obex" data-ctx="${esc(ctx)}" data-key="${kind}">${esc(T("g_insert"))}</button>
+        <button data-a="g-obdef" data-ctx="${esc(ctx)}" data-key="${kind}" ${cur === undefined ? `disabled title="${esc(T("o_unset"))}: ${esc(T("g_inherit_btn"))}"` : ""}>${esc(T("g_inherit_btn"))}</button></div>
+      ${body}${this.guideBox(kind, `${kind}:${ctx}`)}</section>`;
+  }
+  objChange(d, el) {
+    const holder = this.target(d.ctx); if (!holder) return;
+    if (d.c === "obmode") {
+      if (el.value === "inherit") delete holder[d.key]; else if (el.value === "off") holder[d.key] = null; else if (!isObj(holder[d.key])) holder[d.key] = {};
+      this.changed(); return;
+    }
+    const f = fieldsOf(d.key).find((x) => x.k === d.k); const o = holder[d.key]; if (!f || !isObj(o)) return;
+    const id = `ob-${this.sid(`${d.ctx}-${d.key}`)}-${d.k}`; delete this.fieldErr[id];
+    try {
+      let v;
+      if (f.t === "number" || f.t === "integer") v = parseInput(f.t, el.value);
+      else if (f.t === "list") v = parseInput("string_list", el.value);
+      else v = el.value.trim() === "" ? null : el.value.trim();
+      if (v === null || (Array.isArray(v) && !v.length)) delete o[d.k]; else o[d.k] = v;
+    } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
+    this.changed();
+  }
+  // ---- names (identity -> spoken name)
+  rNames(n) {
+    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const nm = isObj(al.names) ? al.names : {}; const sid = this.sid(n);
+    const rows = Object.entries(nm).map(([k, v]) => `<tr><td><input data-c="nmk" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_key"))}" value="${esc(k)}"></td>
+      <td><input data-c="nmv" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_val"))}" value="${esc(v)}"></td>
+      <td><button class="danger icon" data-a="nm-del" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_del"))}" title="${esc(T("nm_del"))}">✕</button></td></tr>`).join("");
+    return `<section class="ed" aria-label="${esc(T("nm_title"))}"><h3>${esc(T("nm_title"))} <code class="key">names</code></h3><p class="hint">${esc(T("nm_help"))}</p>
+      ${rows ? `<table class="stack form"><thead><tr><th>${esc(T("nm_key"))}</th><th>${esc(T("nm_val"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="card empty">${esc(T("nm_empty"))}</div>`}
+      <div class="row"><input id="nm-k-${sid}" aria-label="${esc(T("nm_key"))}" placeholder="${esc(T("nm_key"))}"><input id="nm-v-${sid}" aria-label="${esc(T("nm_val"))}" placeholder="${esc(T("nm_val"))}">
+        <button data-a="nm-add" data-n="${esc(n)}">＋ ${esc(T("nm_add"))}</button>
+        <button data-a="nm-example" data-n="${esc(n)}">${esc(T("nm_example"))}</button>
+        <button data-a="nm-clear" data-n="${esc(n)}" ${Object.keys(nm).length ? "" : `disabled title="${esc(T("nm_empty"))}"`}>${esc(T("g_inherit_btn"))}</button></div></section>`;
+  }
+  namesClick(a, d) {
+    const al = this.alertObj(d.n); if (!al) return false; const T = (k, v) => this.t(k, v);
+    if (a === "nm-add") {
+      const k = ((this.q(`#nm-k-${this.sid(d.n)}`) || {}).value || "").trim(), v = ((this.q(`#nm-v-${this.sid(d.n)}`) || {}).value || "").trim();
+      if (!k || !v) { this.err = T("nm_need"); this.render(); return true; }
+      if (isObj(al.names) && k in al.names) { this.err = T("nm_dup", { k }); this.render(); return true; }
+      al.names = { ...(isObj(al.names) ? al.names : {}), [k]: v };
+    } else if (a === "nm-example") al.names = { ...(isObj(al.names) ? al.names : {}), ...this.guideExample("names") };
+    else if (a === "nm-del") { if (isObj(al.names)) { delete al.names[d.k]; if (!Object.keys(al.names).length) delete al.names; } }
+    else if (a === "nm-clear") delete al.names;
+    this.changed(); return true;
+  }
+  namesChange(d, el) {
+    const al = this.alertObj(d.n); if (!al || !isObj(al.names)) return; const T = (k, v) => this.t(k, v);
+    if (d.c === "nmv") { if (!el.value.trim()) { this.err = T("nm_need"); this.render(); return; } al.names[d.k] = el.value.trim(); this.changed(); return; }
+    const nk = el.value.trim(); if (!nk) { this.err = T("nm_need"); this.render(); return; }
+    if (nk !== d.k && nk in al.names) { this.err = T("nm_dup", { k: nk }); this.render(); return; }
+    al.names = Object.fromEntries(Object.entries(al.names).map(([k, v]) => [k === d.k ? nk : k, v])); this.changed();
+  }
+  // ---- speakers (alerts.json top level `speakers`: camera -> audio format)
+  speakerUsers() {
+    const out = {}; for (const [n, a] of Object.entries((this.work.alerts || {}).alerts || {})) for (const c of Array.isArray(a.speakers) ? a.speakers : []) (out[c] = out[c] || []).push(n);
+    return out;
+  }
+  rSpeakers() {
+    const T = (k, v) => this.t(k, v); const a = this.work.alerts; const spk = isObj(a.speakers) ? a.speakers : {}; const users = this.speakerUsers();
+    const free = this.cameras().filter((c) => !(c in spk));
+    const cards = Object.entries(spk).map(([cam, sp]) => {
+      const used = users[cam] || []; const issues = speakerIssues(sp, cam);
+      const del = used.length ? `disabled title="${esc(T("sp_in_use", { l: used.join(", ") }))}"` : `title="${esc(T("sp_del"))}"`;
+      return `<article class="card spk"><header><b>🔊 ${esc(cam)}</b> <span class="hint">${esc(used.length ? T("sp_used_by", { l: used.join(", ") }) : T("sp_unused"))}</span><span class="grow"></span>
+        <button class="danger" data-a="spk-del" data-cam="${esc(cam)}" ${del}>${esc(T("sp_del"))}</button></header>
+        <div class="sfgrid">${SPEAKER_F.map((f) => { const id = `spk-${this.sid(cam)}-${f.k}`; const v = isObj(sp) ? sp[f.k] : undefined; const mine = issues.filter((x) => x.path === `${cam}.${f.k}`); const fe = this.fieldErr[id];
+          return `<div class="sf"><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code></label>
+            <input id="in-${id}" data-c="spf" data-cam="${esc(cam)}" data-k="${esc(f.k)}" aria-label="${esc(T(`kl_${f.id}`))}" value="${esc(v === undefined ? "" : v)}" placeholder="${esc(f.def === undefined ? "" : f.def)}" ${f.sugg ? `list="dl-codec"` : ""}>
+            <div class="hint">${esc(T(`kd_${f.id}`))}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))} ${esc(f.unit)})` : ""}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</div>`; }).join("")}</div>
+        ${issues.filter((x) => x.path === cam || !SPEAKER_F.some((f) => `${cam}.${f.k}` === x.path)).length ? this.issueHtml(issues.filter((x) => x.path === cam || !SPEAKER_F.some((f) => `${cam}.${f.k}` === x.path))) : ""}</article>`;
+    }).join("");
+    return `<details class="spks" data-adv="spk" ${this.advOpen.spk !== false ? "open" : ""}><summary>${esc(T("al_speakers_title"))} <code class="key">speakers</code></summary>
+      <p class="hint">${esc(T("sp_tip_ed"))} ${esc(T("al_speakers_help"))}</p><datalist id="dl-codec"><option value="opus"><option value="pcma"></datalist>
+      ${cards || `<div class="card empty">${esc(T("sp_none"))}</div>`}
+      <div class="row"><input id="spk-new" list="spk-cams" aria-label="${esc(T("sp_new_aria"))}" placeholder="${esc(T("sp_new_ph"))}"><datalist id="spk-cams">${free.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+        <select id="spk-preset" aria-label="${esc(T("sp_preset_aria"))}">${Object.keys(SPEAKER_EXAMPLES).map((k) => `<option value="${k}">${esc(T(`sp_preset_${k}`))}</option>`).join("")}</select>
+        <button class="primaryish" data-a="spk-add">＋ ${esc(T("sp_add"))}</button>
+        <button data-a="spk-example" ${free.length ? `title="${esc(T("g_example"))}: ${esc(free[0])}"` : `disabled title="${esc(T("sp_no_free"))}"`}>${esc(T("g_insert"))}</button></div>
+      ${this.guideBox("speakers")}</details>`;
+  }
+  speakerClick(a, d) {
+    const al = this.work.alerts; const T = (k, v) => this.t(k, v);
+    if (a === "spk-add") {
+      const cam = ((this.q("#spk-new") || {}).value || "").trim(); const pre = (this.q("#spk-preset") || {}).value || "opus_48k";
+      if (!cam) { this.err = T("sp_need_name"); this.render(); return true; }
+      if (isObj(al.speakers) && cam in al.speakers) { this.err = T("sp_dup", { c: cam }); this.render(); return true; }
+      al.speakers = { ...(isObj(al.speakers) ? al.speakers : {}), [cam]: clone(SPEAKER_EXAMPLES[pre] || SPEAKER_EXAMPLES.opus_48k) };
+      this.msg = T("sp_added", { c: cam }) + (this.cameras().includes(cam) ? "" : ` ${T("sp_unknown_cam", { c: cam })}`);
+    } else if (a === "spk-example") {
+      const spk = isObj(al.speakers) ? al.speakers : {}; const cam = this.cameras().find((c) => !(c in spk)); if (!cam) return true;
+      al.speakers = { ...spk, [cam]: clone(SPEAKER_EXAMPLES.opus_48k) };
+    } else if (a === "spk-del") {
+      if ((this.speakerUsers()[d.cam] || []).length) return true;   // the button is disabled with the reason; never trust the DOM
+      delete al.speakers[d.cam];
+    }
+    this.changed(); return true;
+  }
+  speakerChange(d, el) {
+    const sp = ((this.work.alerts || {}).speakers || {})[d.cam]; if (!isObj(sp)) return;
+    const f = SPEAKER_F.find((x) => x.k === d.k); const id = `spk-${this.sid(d.cam)}-${d.k}`; delete this.fieldErr[id];
+    try {
+      const v = f.t === "integer" ? parseInput("integer", el.value) : el.value.trim() === "" ? null : el.value.trim();
+      if (v === null) delete sp[d.k]; else sp[d.k] = v;
+    } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_int", { v: ex.v }); this.render(); return; }
+    this.changed();
+  }
+  // ---- JSON advanced tab: live validation with the exact key
+  rawCheck(file, text) {
+    let v; const s = (text || "").trim();
+    try { v = JSON.parse(s); } catch (e) { return [issue("", "err_json", { v: `${e.message}${parseErrLine(s, e.message)}` })]; }
+    if (!isObj(v)) return [issue("", "g_e_obj")];
+    if (file === "alerts") return allAlertIssues(v).map((x) => ({ ...x, path: x.where === "alerts" ? x.path : `${x.where.replace(":", " ")} → ${x.path}` }));
+    const out = [];
+    for (const k of Object.keys(v)) if (!TRACKER_TOP_KEYS.includes(k) && !k.startsWith("_") && k !== "comment") out.push(issue(k, "g_e_unknown", { k, list: TRACKER_TOP_KEYS.join(", ") }));
+    if (v.cameras !== undefined && !Array.isArray(v.cameras)) out.push(issue("cameras", "g_e_list"));
+    if (isObj(v.zone_alerts) && v.zone_alerts.calibration !== undefined) out.push(...calibrationIssues(v.zone_alerts.calibration).map((x) => ({ ...x, path: `zone_alerts.calibration.${x.path}` })));
+    return out;
+  }
+  rawHtml(file, text) {
+    const list = this.rawCheck(file, text);
+    return `${list.length ? this.issueHtml(list) : ""}${list.some((x) => !x.v.w) ? "" : `<div class="msg">✓ ${esc(this.t("raw_ok"))}</div>`}`;
+  }
+  rawKeys(file) {
+    const keys = file === "alerts" ? ALERTS_TOP_KEYS : TRACKER_TOP_KEYS;
+    return `<details class="guide" data-adv="g:raw-${file}" ${this.advOpen[`g:raw-${file}`] ? "open" : ""}><summary>${esc(`${file}.json — ${this.t("rk_help")}`)}</summary>
+      <table class="stack keys"><tbody>${keys.map((k) => `<tr><td><code class="key">${esc(k)}</code></td><td class="hint">${esc(this.t(`rk_${file}_${k}`))}</td></tr>`).join("")}</tbody></table></details>`;
+  }
+  pathText(x) {   // "steps[2].seconds" -> "step 2 → seconds: "
+    if (!x.path) return "";
+    const p = x.step ? x.path.replace(/^steps\[\d+\]\.?/, "") : x.path;
+    return `${x.step ? this.t("st_n", { i: x.step }) : ""}${x.step && p ? " → " : ""}${p}: `;
+  }
+  whereText(w) {
+    const [k, ...r] = String(w).split(":"); const n = r.join(":");
+    return k === "alert" ? `${this.t("alert")} ${n}` : k === "speaker" ? `${this.t("al_speakers_title")} ${n}` : k === "alert_defaults" ? this.t("al_defaults") : k === "zcal" ? this.t("calibration") : "alerts.json";
+  }
+  guideErrors() {   // new problems only (those already in the saved file never block an unrelated edit)
+    const sig = (x) => JSON.stringify([x.where, x.path, x.key, x.v]);
+    const old = new Set(allAlertIssues(this.cur && this.cur.alerts).map(sig)); const out = [];
+    for (const x of allAlertIssues(this.work.alerts)) if (!(x.v && x.v.w) && !old.has(sig(x))) out.push({ where: this.whereText(x.where), text: `${this.pathText(x)}${this.t(x.key, x.v)}` });
+    const zc = (o) => (((o || {}).zone_alerts || {}).calibration);
+    const oc = new Set(calibrationIssues(zc(this.cur && this.cur.tracker) || {}).map((x) => JSON.stringify(x)));
+    if (zc(this.work.tracker) !== undefined) for (const x of calibrationIssues(zc(this.work.tracker))) if (!oc.has(JSON.stringify(x))) out.push({ where: this.whereText("zcal"), text: `${x.path}: ${this.t(x.key, x.v)}` });
+    return out;
+  }
+
   r_alerts() {
     const T = (k, v) => this.t(k, v);
     const a = this.work.alerts; const names = Object.keys(a.alerts || {});
@@ -2485,26 +3526,34 @@ class PtzTrackerPanel extends HTMLElement {
       : `<div class="card empty">${esc(T("alerts_empty"))}</div>`;
     const add = `<div class="row"><input id="alert-new" aria-label="${esc(T("alert_new_ph"))}" placeholder="${esc(T("alert_new_ph"))}"><button data-a="alert-add">＋ ${esc(T("alert_add"))}</button></div>`;
     let aform = "";
+    const spkNames = Object.keys(isObj(a.speakers) ? a.speakers : {});
     if (this.sel.alert && a.alerts[this.sel.alert]) {
-      const rows = this.forms.alert || [];
+      const n = this.sel.alert; const rows = this.forms.alert || [];
       const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
-      const keys = [...new Set([...ALERT_KEYS.map((x) => x[0]), ...rows.map((r) => r.key)])];
-      aform = `<h2>${esc(T("alert"))} ${esc(this.sel.alert)} <button class="danger" data-a="alert-del" data-n="${esc(this.sel.alert)}">${esc(T("delete"))}</button></h2>
-        <p class="hint">${esc(T("alert_layers"))}</p>
-        ${this.splitRows("alert", keys.map((k) => { const r = byKey[k] || { value: undefined, origin: "unset" }; const w = r.widget || (ALERT_KEYS.find((x) => x[0] === k) || [k, "json"])[1];
-          return { ...r, key: k, widget: w, overridden: !!(r.origin && r.origin.startsWith("alert") && r.origin !== "alert_defaults") }; }), ALERT_ESSENTIAL, (f) => this.fieldRow(`alert:${this.sel.alert}`, f))}`;
+      const keys = [...new Set([...ALERT_KEYS.map((x) => x[0]), ...rows.map((r) => r.key)])].filter((k) => !EDITOR_KEYS.includes(k));
+      const simple = keys.map((k) => { const r = byKey[k] || { value: undefined, origin: "unset" }; const w = r.widget || (ALERT_KEYS.find((x) => x[0] === k) || [k, "json"])[1];
+        const f = { ...r, key: k, widget: w, overridden: !!(r.origin && r.origin.startsWith("alert") && r.origin !== "alert_defaults") };
+        if (k === "speakers") f.description = `${r.description || ""} ${T("sp_speakers_field_hint", { l: spkNames.length ? spkNames.join(", ") : T("sp_speakers_none") })}`.trim();
+        return f; });
+      aform = `<h2>${esc(T("alert"))} ${esc(n)} <button class="danger" data-a="alert-del" data-n="${esc(n)}">${esc(T("delete"))}</button></h2>
+        <p class="hint">${esc(T("alert_layers"))} ${esc(T("al_keys_help"))}</p>
+        ${this.splitRows("alert", simple, ALERT_ESSENTIAL, (f) => this.fieldRow(`alert:${n}`, f))}
+        ${this.rSteps(n)}${this.rObjForm("notify", `alert:${n}`)}${this.rObjForm("clip", `alert:${n}`)}${this.rNames(n)}`;
     }
     const d = a.alert_defaults || {};
-    const dform = `<details><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary><table class="stack form">${ALERT_KEYS.filter(([k]) => k !== "steps" && k !== "names").map(([k, w]) => this.fieldRow("adefaults", { key: k, widget: w, value: d[k], overridden: k in d, origin: k in d ? "alert_defaults" : "unset" })).join("")}</table></details>`;
-    const spk = `<details><summary>${esc(T("al_speakers_title"))} <code class="key">speakers</code></summary><table class="stack form">${Object.entries(a.speakers || {}).map(([cam, v]) => this.fieldRow("speakers", { key: cam, widget: "json", value: v, overridden: true, origin: "here" })).join("")}</table>
-      <p class="hint">${esc(T("al_speakers_help"))}</p></details>`;
-    return `${list}${add}${aform}<label class="block"><input type="checkbox" ${a.silent_notify !== false ? "checked" : ""} data-c="snotify"> ${esc(T("al_silent_notify"))} <code class="key">silent_notify</code></label>${dform}${spk}`;
+    const dform = `<details data-adv="adef" ${this.advOpen.adef ? "open" : ""}><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary><table class="stack form">${ALERT_KEYS.filter(([k]) => !EDITOR_KEYS.includes(k)).map(([k, w]) => this.fieldRow("adefaults", { key: k, widget: w, value: d[k], overridden: k in d, origin: k in d ? "alert_defaults" : "unset" })).join("")}</table>
+      ${this.rObjForm("notify", "adefaults")}${this.rObjForm("clip", "adefaults")}</details>`;
+    return `${list}${add}${aform}<label class="block"><input type="checkbox" ${a.silent_notify !== false ? "checked" : ""} data-c="snotify"> ${esc(T("al_silent_notify"))} <code class="key">silent_notify</code></label>${dform}${this.rSpeakers()}`;
   }
 
   r_raw() {
-    return `<p class="hint">${esc(this.t("raw_help"))}</p>
-      <div class="raw"><div><h3>tracker.json</h3><textarea id="raw-tracker" aria-label="tracker.json" rows="30">${esc(JSON.stringify(this.work.tracker, null, 2))}</textarea></div>
-      <div><h3>alerts.json</h3><textarea id="raw-alerts" aria-label="alerts.json" rows="30">${esc(JSON.stringify(this.work.alerts, null, 2))}</textarea></div></div>
+    const tj = JSON.stringify(this.work.tracker, null, 2), aj = JSON.stringify(this.work.alerts, null, 2);
+    return `<p class="hint">${esc(this.t("raw_help"))}</p><p class="hint">${esc(this.t("raw_guide_help"))}</p>
+      <h3>${esc(this.t("raw_guide_title"))}</h3>${this.rawKeys("tracker")}${this.rawKeys("alerts")}
+      <div class="raw"><div><h3>tracker.json</h3><textarea id="raw-tracker" data-raw="tracker" aria-label="tracker.json" rows="30">${esc(tj)}</textarea>
+        <div class="gval" id="rv-tracker" role="status" aria-live="polite">${this.rawHtml("tracker", tj)}</div></div>
+      <div><h3>alerts.json</h3><textarea id="raw-alerts" data-raw="alerts" aria-label="alerts.json" rows="30">${esc(aj)}</textarea>
+        <div class="gval" id="rv-alerts" role="status" aria-live="polite">${this.rawHtml("alerts", aj)}</div></div></div>
       <button data-a="raw-apply">${esc(this.t("raw_apply"))}</button>`;
   }
 
@@ -3114,6 +4163,12 @@ function guessWidget(k, spec, v, sec) {   // mirror of protocol.field_for
 
 // Colours come from the HA theme (works in dark and light); fallbacks only for old themes.
 const CSS = `
+.ed{border-top:1px solid var(--divider-color);margin-top:14px;padding-top:4px}
+.card.step,.card.spk{margin:8px 0} .card.step header,.card.spk header{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sfgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 14px;margin-top:6px} .sf label{display:block;margin:0 0 2px} .sf input,.sf textarea{width:100%;box-sizing:border-box}
+details.guide{margin:6px 0} details.guide summary{cursor:pointer;color:var(--primary-color)} table.keys td,table.keys th{font-size:12px}
+.gval{margin:4px 0;font-size:12px} ul.gv{margin:2px 0;padding-left:18px} ul.gv li.err{color:var(--bad)} ul.gv li.warn{color:var(--wrn)}
+
 :host{display:block;padding:12px 16px 96px;color:var(--primary-text-color);background:var(--primary-background-color);font-family:var(--paper-font-body1_-_font-family,Roboto,sans-serif);font-size:14px;
   --ok:var(--success-color,#2e7d32);--bad:var(--error-color,#c62828);--wrn:var(--warning-color,#b45309);--inf:var(--info-color,#0277bd)}
 h1{font-size:20px;margin:0 8px 0 0;display:inline} h1 small{color:var(--secondary-text-color);font-size:13px}

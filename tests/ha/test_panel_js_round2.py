@@ -168,7 +168,7 @@ async function make(o = {}) {
   click(p, { a: "zone-pick", n: "z2" }); await tick(); p.render();
   out.whole_fz = /Solo dentro de estas zonas de Frigate/.test(text(p)) && /Zonas de Frigate en esta cámara: porch/.test(text(p));
   click(p, { a: "area-mode", z: "z2", v: "rect" }); await tick(); p.render();
-  out.nocal = /no tiene calibración, así que no se puede dibujar/.test(text(p)) && !/id="area-draw"/.test(html(p)) && /tools\/ptz_panorama.py/.test(text(p));
+  out.nocal = /No se puede dibujar el área de la cámara cam2 porque no tiene calibración/.test(text(p)) && /data-a="cal-goto"/.test(html(p)) && !/id="area-draw"/.test(html(p)) && /tools\/ptz_panorama.py/.test(text(p));
   out.nocal_err = /La cámara cam2 no tiene calibración/.test(text(p));
   click(p, { a: "area-mode", z: "z2", v: "whole" }); await tick();
   out.back_whole = p.zoneObj("z2").pan === undefined && p.zoneObj("z2").tilt === undefined;
