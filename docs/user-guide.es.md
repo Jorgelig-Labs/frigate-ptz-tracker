@@ -213,7 +213,25 @@ ni manda mensaje)» o «siempre»), si manda **mensaje** (WhatsApp con foto e id
 espera entre alertas. En **Vigilancia silenciosa** la bocina no suena, pero el mensaje y el clip sí (casilla «En modo
 silencioso, las alertas igual mandan mensaje»).
 
-Para nada de esto tienes que escribir JSON. Abre una alerta y encontrarás:
+La lista muestra una frase sencilla por alerta (por ejemplo «Suena en cam1, solo de 22:00 a 06:00, no manda mensaje,
+sin clip de video y espera 30 s antes de repetirse.»). Toca una alerta para abrirla; el editor sigue el orden en que lo
+pensarías:
+
+1. **Qué suena**, 2. **Dónde suena**, 3. **Cuándo**, 4. **Mensaje al teléfono**, 5. **Clip de video**, y después
+   **Opciones avanzadas** y **Cómo probar esta alerta**. La frase de arriba del editor se actualiza mientras cambias
+   cosas y dice qué zonas activan la alerta.
+
+* **Dónde suena**: una casilla por cada bocina configurada. Una bocina que ya no está configurada sigue visible con un
+  aviso, para que nada desaparezca sin que lo notes. **Volver a lo heredado** quita la lista propia de la alerta.
+* **Cuándo**: elige *Igual que todas las alertas*, *Siempre* o *Solo en estas horas*. Cada horario tiene selectores de
+  hora **Desde** y **Hasta** y un botón **Quitar**; **Agregar horario** añade otro. Si «Hasta» es menor que «Desde», el
+  horario cruza la medianoche (lo dice). Fuera de los horarios la alerta ni suena ni manda mensaje. Justo debajo está
+  la espera entre avisos; vacío = heredado (se ve en gris).
+* **Cómo probar**: todavía no hay botón de prueba. La alerta suena cuando una zona que la usa detecta algo; pasa frente
+  a esa cámara y busca en **Bitácora técnica** `alert_played` (sonó) o `alert_skipped` (no sonó, con el motivo:
+  horario o espera).
+
+Dentro del editor también encontrarás:
 
 * **Pasos (sonidos y voz)**: la alerta ejecuta sus pasos de arriba abajo. Elige un tipo (*Pitidos, Sirena, Tono,
   Melodía, Pausa, Voz*) y pulsa **Agregar paso**; cada tarjeta muestra sus campos con la unidad y el rango permitido, y

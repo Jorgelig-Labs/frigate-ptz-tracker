@@ -204,12 +204,30 @@ the object only counts while Frigate reports it inside one of them.
 
 ### 4.6 Alert settings (speaker, WhatsApp and clip)
 
-Each alert is a card: **which speakers** it plays on, **schedule** ("from 10:00 to 22:00 (outside it there is no
+Each alert has: **which speakers** it plays on, **schedule** ("from 10:00 to 22:00 (outside it there is no
 sound and no message)" or "always"), whether it sends a **message** (WhatsApp with photo and identity) and a video
 **clip**, and the gap between alerts. In **Silent surveillance** the speaker stays quiet but the message and the clip
 are still sent (checkbox "In silent mode, alerts still send their message").
 
-You do not have to write JSON for any of this. Open an alert and you will find:
+The list shows one plain sentence per alert (for example "Plays on cam1, only from 22:00 to 06:00, sends no message,
+no video clip and waits 30 s before repeating."). Tap an alert to open it; the editor follows the order in which you
+would think about it:
+
+1. **What plays**, 2. **Where it plays**, 3. **When**, 4. **Phone message**, 5. **Video clip**, then **Advanced options**
+   and **How to test this alert**. The sentence at the top of the editor updates as you change things, and says which
+   zones trigger the alert.
+
+* **Where it plays**: one checkbox per configured speaker. A speaker that is no longer configured stays visible with a
+  note so nothing disappears silently. **Back to inherited** removes the alert's own list.
+* **When**: choose *Same as all alerts*, *Always* or *Only during these hours*. Each hour window has **From** and **To**
+  time pickers and a **Remove** button; **Add time window** adds another. If "To" is earlier than "From" the window
+  crosses midnight (it says so). Outside the windows the alert neither plays nor sends a message. The gap between
+  alerts is right below; empty = inherited (shown in grey).
+* **How to test**: there is no test button yet. The alert plays when a zone that uses it detects something; walk in
+  front of that camera and look in **Technical log** for `alert_played` (it played) or `alert_skipped` (it did not,
+  with the reason: schedule or gap).
+
+Inside the editor you will also find:
 
 * **Steps (sounds and voice)**: the alert runs its steps from top to bottom. Pick a type (*Beeps, Siren, Tone,
   Melody, Pause, Voice*) and press **Add step**; each card shows its fields with the unit and the allowed range, and

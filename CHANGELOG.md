@@ -35,6 +35,15 @@ All notable changes to this project are documented here. The format follows
   example, *Insert example* / *Restore default* buttons and live validation that names the offending key. Disabled
   controls state why; the "no calibration, cannot draw" message now says what to do. Coverage matrix: `steps`,
   `notify`, `clip`, `names` and `speakers` move from `json` to `form`. No tracker behaviour or file format changed.
+- Panel, **Alert settings tab redesigned for phones** (ES/EN, no tracker or file-format change): the list is one plain
+  sentence per alert ("Plays on cam1, only from 22:00 to 06:00, sends a message…"); the editor follows what people think —
+  1 What plays, 2 Where (one checkbox per configured speaker), 3 When (a time-window editor with From/To pickers,
+  *Same as all alerts / Always / Only during these hours*, midnight-crossing note), 4 Phone message, 5 Video clip,
+  then *Advanced options* (max duration, a note labelled as a reminder, names). Numbers apply on change, every override
+  has *Back to inherited*, disabled controls say why, informational notes never look like errors, touch targets are
+  ≥ 44 px, long names wrap, no horizontal scroll at 360–420 px. A *Probar sonido*/test button is **not** included: the
+  panel has no safe way to publish the existing zone message, so the tab explains how to test and where the result
+  shows in the technical log (follow-up). See `docs/ux/alerts-tab-review.md`.
 - Entity state translations (EN + ES): the mode `select` options and the tracker state, manual override and
   configured mode sensors now show labels (e.g. `privacy` → *Privacidad* / *Privacy*) instead of raw keys.
   Select option values are unchanged. The three sensors are now `device_class: enum`; **the tracker state sensor
