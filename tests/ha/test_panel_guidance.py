@@ -71,7 +71,7 @@ const noKeys = (t) => !/\b(?:st|kl|kd|g_e|g|sum|sp|ob|nm|al_e|rk|raw|calz|ex)_[a
   setIn("#alert-new", "a1"); click(p, { a: "alert-add" }); await tick();
   stubs["#in-alert_a1-speakers"] = { value: "cam1, cam2", type: "text" };
   click(p, { a: "set", ctx: "alert:a1", key: "speakers", w: "string_list", id: "alert_a1-speakers" });
-  for (const t of ["beeps", "pause", "tts", "siren", "tone", "melody"]) { setIn("#st-new-a1", t); click(p, { a: "st-add", n: "a1" }); }
+  for (const t of ["beeps", "pause", "tts", "siren", "tone", "melody"]) { click(p, { a: "st-add", n: "a1", t }); }
   out.steps_added = p.work.alerts.alerts.a1.steps.map((s) => s.type);
   stf(p, "a1", 0, "seconds", "0.9"); stf(p, "a1", 0, "freq", "1500");
   stf(p, "a1", 2, "text", "Hola {name}, bienvenido a {{casa}}"); stf(p, "a1", 2, "text_anon", "Hola, bienvenido");
@@ -81,7 +81,7 @@ const noKeys = (t) => !/\b(?:st|kl|kd|g_e|g|sum|sp|ob|nm|al_e|rk|raw|calz|ex)_[a
   click(p, { a: "st-down", n: "a1", i: "0" });
   click(p, { a: "st-del", n: "a1", i: "4" });    // drop the tone
   out.steps_final = J(p.work.alerts.alerts.a1.steps);
-  out.summary_es = text(p).match(/Resumen: ([^]*?) Sin contar/)?.[1] || "";
+  out.summary_es = text(p).match(/Resumen: ([^]*?) ≈ /)?.[1] || "";
   // notify / clip / names
   change(p, { value: "custom", dataset: { c: "obmode", ctx: "alert:a1", key: "notify" } });
   change(p, { value: "notifier1", dataset: { c: "obf", ctx: "alert:a1", key: "notify", k: "to" } });
@@ -108,7 +108,7 @@ const noKeys = (t) => !/\b(?:st|kl|kd|g_e|g|sum|sp|ob|nm|al_e|rk|raw|calz|ex)_[a
   // ---------------------------------------------------------------- B. live validation names the key and blocks Review
   p = await make("es"); p.tab = "alerts"; p.render(); await tick();
   setIn("#alert-new", "b1"); click(p, { a: "alert-add" }); await tick();
-  setIn("#st-new-b1", "beeps"); click(p, { a: "st-add", n: "b1" }); setIn("#st-new-b1", "tts"); click(p, { a: "st-add", n: "b1" });
+  click(p, { a: "st-add", n: "b1", t: "beeps" }); click(p, { a: "st-add", n: "b1", t: "tts" });
   stf(p, "b1", 0, "seconds", "999");
   stf(p, "b1", 0, "freq", "abc");
   stf(p, "b1", 1, "text", "Hola {nombre");
@@ -307,8 +307,8 @@ class PanelGuidanceTest(unittest.TestCase):
         self.assertTrue(self.out["guide_tts"])
         for lang in ("es", "en"):
             t = self.out[f"{lang}_alert_text"]
-            for w in (("Agregar paso", "Insertar ejemplo", "Restaurar valor por defecto", "Significado", "Formato y valores permitidos")
-                      if lang == "es" else ("Add step", "Insert example", "Restore default", "Meaning", "Format and allowed values")):
+            for w in (("Agregar un sonido", "Insertar ejemplo", "Restaurar valor por defecto", "Significado", "Formato y valores permitidos")
+                      if lang == "es" else ("Add a sound", "Insert example", "Restore default", "Meaning", "Format and allowed values")):
                 self.assertIn(w, t, f"{lang}: {w}")
             self.assertIn("text_anon", t)
             self.assertIn("{name}", t)

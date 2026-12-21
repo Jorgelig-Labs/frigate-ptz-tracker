@@ -44,6 +44,27 @@ All notable changes to this project are documented here. The format follows
   ≥ 44 px, long names wrap, no horizontal scroll at 360–420 px. A *Probar sonido*/test button is **not** included: the
   panel has no safe way to publish the existing zone message, so the tab explains how to test and where the result
   shows in the technical log (follow-up). See `docs/ux/alerts-tab-review.md`.
+- Panel, **Alert settings, second pass: guided controls and a real sound editor** (ES/EN, no tracker or file-format
+  change). Every remaining free text field became the right control: numbers are `type=number` with unit, min/max and
+  the inherited value ("Empty = uses 60 s (factory value)"); notify recipients are checkboxes; speaker `codec` is a radio
+  (opus / pcma), `rate` / `header_rate` / `input` are selects (an "another name" field only when none of the listed
+  go2rtc templates fits); the voice text and the alert note are textareas with an example placeholder and a character /
+  seconds estimate; "Values for all alerts" uses the same guided editors (speaker checkboxes, hour windows, numbers)
+  instead of a key table with Set/Reset. The few single-line text fields that remain (alert name, notify title and
+  "unknown" word, identity -> spoken name, custom template name) show an example and say what is valid; a test keeps
+  that list closed.
+- Panel, **sound catalogue and editor**: "Add a sound" lists beeps / siren / tone / melody / pause / voice, each with a
+  plain description and how it sounds ("4 short beeps at 1200 Hz, about 1.2 s"); ready-made sounds (*Alerta corta*,
+  *Sirena*, *Campanita*, *Aviso con voz*) insert pre-filled valid steps; every step shows its estimated length and a
+  meter compares the total with `max_seconds - lead_s - tail_s` (informational note when the end would be cut); melody
+  notes are picked by name (C4..B6 -> Hz) with duration chips, raw JSON stays under *Advanced*.
+- Panel, **"How it sounds"**: Play/Stop per step, per note, per catalogue entry and for the whole alert, rendered in the
+  browser with WebAudio (same envelopes as `alert_player.tone_steps`). It only starts from a click, never autoplays,
+  says it approximates the real speaker (some cameras play 8 kHz PCMA; optional "small speaker" low-pass) and cannot
+  preview the voice (shows the text and an estimated duration instead). No backend "play on speaker" command was added
+  (still a follow-up: needs an HA-side command and a tracker contract).
+- Fixed wrong help text: `max_seconds`, `lead_s` and `tail_s` default to 8 / 0.2 / 0.6 s (they said "empty = none"),
+  and `lead_s` / `tail_s` (silence around the sound) moved out of the "Video clip" section.
 - Entity state translations (EN + ES): the mode `select` options and the tracker state, manual override and
   configured mode sensors now show labels (e.g. `privacy` → *Privacidad* / *Privacy*) instead of raw keys.
   Select option values are unchanged. The three sensors are now `device_class: enum`; **the tracker state sensor

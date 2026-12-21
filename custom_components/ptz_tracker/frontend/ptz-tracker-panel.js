@@ -1120,7 +1120,6 @@ const AU_I18N = {
   "au_w_same": "«Desde» y «Hasta» son iguales: este horario nunca se activa.",
   "au_e_time": "Hora inválida: usa el selector de hora.",
   "au_num_inherit": "heredado: {v}",
-  "au_num_empty": "sin valor",
   "au_cool_label": "Espera entre avisos",
   "au_cool_help": "Si la alerta se vuelve a activar antes de este tiempo, no suena otra vez.",
   "au_max_label": "Duración máxima del sonido",
@@ -1193,7 +1192,6 @@ const AU_I18N = {
   "au_w_same": "“From” and “To” are equal: this window never matches.",
   "au_e_time": "Invalid time: use the time picker.",
   "au_num_inherit": "inherited: {v}",
-  "au_num_empty": "no value",
   "au_cool_label": "Gap between alerts",
   "au_cool_help": "If the alert fires again before this time, it does not play again.",
   "au_max_label": "Maximum sound length",
@@ -1217,6 +1215,273 @@ const AU_I18N = {
   },
 };
 Object.assign(I18N.es, AU_I18N.es); Object.assign(I18N.en, AU_I18N.en);
+
+// ---- Alerts tab, second pass (au_*): guided controls, sound catalogue, presets, browser preview
+const AU2_I18N = {
+  es: {
+  "au_cat_title": "Agregar un sonido",
+  "au_cat_help": "Elige un tipo de sonido. «Escuchar» reproduce un ejemplo aproximado en este dispositivo; «Agregar» lo pone al final de la alerta y luego ajustas sus valores.",
+  "au_cat_beeps_desc": "Pitidos repetidos, todos con el mismo tono. Ideal para llamar la atención.",
+  "au_cat_beeps_like": "Suena como: {n} pitidos cortos a {f} Hz (≈ {d} s).",
+  "au_cat_siren_desc": "Un sonido que sube y baja entre un tono grave y uno agudo. Es el más fuerte para disuadir.",
+  "au_cat_siren_like": "Suena como: una sirena que sube y baja entre {lo} y {hi} Hz (≈ {d} s).",
+  "au_cat_tone_desc": "Un solo tono continuo, sin cortes.",
+  "au_cat_tone_like": "Suena como: un tono continuo a {f} Hz (≈ {d} s).",
+  "au_cat_melody_desc": "Una melodía corta de notas tipo campanita. Eliges cada nota por su nombre.",
+  "au_cat_melody_like": "Suena como: {n} notas tipo campanita (≈ {d} s).",
+  "au_cat_pause_desc": "Silencio entre dos sonidos, para que no se pisen.",
+  "au_cat_pause_like": "Suena como: {d} s de silencio.",
+  "au_cat_tts_desc": "Una voz que dice el texto que escribas. Se genera en el servidor de voz, no en este navegador.",
+  "au_cat_tts_like": "Suena como: una voz diciendo el texto (≈ {d} s con el texto de ejemplo). Solo se oye en la bocina real.",
+  "au_cat_hear_aria": "Escuchar un ejemplo de: {t}",
+  "au_cat_add": "Agregar",
+  "au_cat_add_aria": "Agregar al final: {t}",
+  "au_pre_title": "Sonidos listos para usar",
+  "au_pre_help": "Combinaciones ya armadas y válidas. «Agregar» las pone al final; después puedes cambiar cualquier valor.",
+  "au_pre_short_name": "Alerta corta",
+  "au_pre_short_desc": "Tres pitidos cortos y agudos. Llama la atención sin asustar.",
+  "au_pre_siren_name": "Sirena",
+  "au_pre_siren_desc": "Sirena que sube y baja durante unos 3 segundos.",
+  "au_pre_bell_name": "Campanita",
+  "au_pre_bell_desc": "Cuatro notas ascendentes (C5, E5, G5, C6). Suave y amable.",
+  "au_pre_voice_name": "Aviso con voz",
+  "au_pre_voice_desc": "Dos pitidos, una pausa y una frase dicha por la voz.",
+  "au_pre_voice_text": "Atención, por favor.",
+  "au_pre_add": "Agregar",
+  "au_pre_add_aria": "Agregar al final el sonido listo: {t}",
+  "au_prev_note": "La vista previa la genera este navegador y solo es aproximada: la bocina real suena más delgada (algunas cámaras reproducen a 8 kHz y no pasan los tonos agudos) y su volumen lo fija la cámara. La voz no se puede previsualizar.",
+  "au_prev_sim": "Simular una bocina pequeña (sin agudos)",
+  "au_prev_sim_help": "Apaga los tonos agudos, como una cámara que reproduce a 8 kHz. Es una aproximación, no el sonido exacto.",
+  "au_prev_play": "Escuchar",
+  "au_prev_stop": "Detener",
+  "au_prev_all": "Escuchar toda la alerta",
+  "au_prev_all_aria": "Escuchar toda la alerta {n}",
+  "au_prev_stop_aria": "Detener la reproducción",
+  "au_prev_step_aria": "Escuchar el paso {i}",
+  "au_prev_note_aria": "Escuchar la nota {n}",
+  "au_prev_none": "Agrega un sonido primero para poder escucharlo.",
+  "au_prev_only_voice": "Esta alerta solo tiene voz y silencios: no hay nada que este navegador pueda reproducir.",
+  "au_prev_unsupported": "Este navegador no puede reproducir la vista previa (falta WebAudio).",
+  "au_prev_nothing": "No hay sonido que reproducir en este paso.",
+  "au_prev_voice_step": "La voz no se puede previsualizar aquí. Dirá: «{t}» · ≈ {d} s.",
+  "au_prev_voice_silent": "En «Escuchar toda la alerta» la voz se representa con un silencio de la misma duración estimada.",
+  "au_prev_status": "Reproduciendo la vista previa…",
+  "au_step_dur": "≈ {d} s",
+  "au_step_dur_aria": "Duración estimada: {d} segundos",
+  "au_step_hi": "Un tono sobre 3800 Hz casi no se oye en una bocina que reproduce a 8 kHz.",
+  "au_step_voice_empty": "Escribe el texto: sin él, la voz no dice nada.",
+  "au_meter_label": "Duración total de la alerta",
+  "au_meter_text": "≈ {used} s de {cap} s disponibles (máximo {max} s menos {lead} s de silencio al inicio y {tail} s al final).",
+  "au_meter_voice": "Incluye una estimación de la voz (≈ 14 caracteres por segundo); la real depende de la voz.",
+  "au_meter_over": "El sonido dura ≈ {used} s y caben {cap} s: el final se cortará con un desvanecido. Acorta los pasos o sube la «Duración máxima» en Opciones avanzadas.",
+  "au_tts_ph": "Ejemplo: Hola {name}, bienvenido.",
+  "au_tts_ph_anon": "Ejemplo: Hola, bienvenido.",
+  "au_tts_count": "{c} caracteres · ≈ {d} s de voz",
+  "au_tts_count_empty": "Aún sin texto.",
+  "au_tts_help": "Lo que dirá la voz, escrito como se habla. {name} se cambia por el nombre de la persona reconocida.",
+  "au_tts_anon_help": "Lo que dice si no se reconoce a la persona (o si el reconocimiento es dudoso). No uses {name} aquí. Vacío = se usa el texto de arriba.",
+  "au_level_val": "Volumen: {v}",
+  "au_mel_title": "Notas de la melodía",
+  "au_mel_help": "Cada nota tiene un nombre (C4 = do central, hasta B6) y una duración. «Silencio» deja un espacio entre notas.",
+  "au_mel_oct": "Octava {o}",
+  "au_mel_n": "Nota {n}",
+  "au_mel_pick": "Nota",
+  "au_mel_rest": "Silencio",
+  "au_mel_custom": "≈ {hz} Hz (valor propio)",
+  "au_mel_dur": "Duración (segundos)",
+  "au_mel_dur_aria": "Duración de la nota {n}",
+  "au_mel_add": "Agregar nota",
+  "au_mel_del_aria": "Quitar la nota {n}",
+  "au_mel_empty": "La melodía no tiene notas: agrega al menos una.",
+  "au_mel_raw": "Avanzado: notas como JSON",
+  "au_mel_raw_help": "Lista de pares [frecuencia en Hz, segundos]; 0 Hz = silencio; cada nota dura entre 0.02 y 5 s. Ejemplo: [[523, 0.2], [0, 0.1], [784, 0.4]]",
+  "au_mel_raw_err": "Ese JSON no se puede leer: {v}. No se guardó ningún cambio.",
+  "au_def_intro": "Estos valores los usan todas las alertas, salvo las que pongan los suyos. Lo que dejes vacío usa el valor de fábrica que se indica en cada campo.",
+  "au_def_where_help": "Bocinas que usan todas las alertas que no eligen las suyas.",
+  "au_def_when_help": "Horario de todas las alertas que no ponen el suyo.",
+  "au_def_audio": "Duración del sonido",
+  "au_def_clear": "Quitar este valor",
+  "au_def_not_set": "No hay valor puesto aquí: ya se usa el de fábrica",
+  "au_def_when_always": "Siempre (sin horario)",
+  "au_num_range": "Entre {min} y {max} {u}.",
+  "au_num_inh_def": "Vacío = usa {v} {u} (el de «Valores de todas las alertas»).",
+  "au_num_inh_builtin": "Vacío = usa {v} {u} (valor de fábrica).",
+  "au_e_range": "Pon un valor entre {min} y {max} {u}.",
+  "au_obj_inherit": "Vacío = usa {v}.",
+  "au_obj_inherit_none": "Vacío = no se usa.",
+  "au_to_help": "Marca a quién llega el mensaje. Sin ninguno marcado se usan los de «Valores de todas las alertas».",
+  "au_to_missing": "«{n}» ya no está definido en los notificadores.",
+  "au_title_ph": "Ejemplo: Perro en la mesa",
+  "au_title_help": "Primera línea del mensaje, en negrita. Texto simple de una línea, unos 60 caracteres como máximo. Vacío = el nombre de la alerta.",
+  "au_unknown_ph": "Ejemplo: desconocido",
+  "au_unknown_help": "Palabra que sale como identidad cuando Frigate no reconoce a nadie. Una o dos palabras. Vacío = «unknown».",
+  "au_sp_codec_opus": "opus — la mayoría de las cámaras",
+  "au_sp_codec_pcma": "pcma — Xiaomi MISS y similares",
+  "au_sp_codec_other": "{v} (no está en la lista)",
+  "au_sp_codec_help": "Formato de audio que go2rtc envía a la bocina. Si no sabes cuál, prueba opus.",
+  "au_sp_rate_auto": "Automático (16000 Hz)",
+  "au_sp_rate_help": "Frecuencia a la que la bocina reproduce de verdad. Más alta = más agudos (8000 Hz suena «telefónico»).",
+  "au_sp_hr_none": "La misma que la real",
+  "au_sp_hr_help": "Solo para Xiaomi MISS que reproducen a 16 kHz con un canal anunciado a 8 kHz: pon 8000. Si no, déjalo igual a la real.",
+  "au_sp_in_file": "file — velocidad normal (predeterminado)",
+  "au_sp_in_2x": "speaker2x — doble velocidad (Xiaomi MISS a 16 kHz)",
+  "au_sp_in_other": "Otro nombre…",
+  "au_sp_in_help": "Plantilla de entrada de go2rtc. «file» sirve para casi todas las cámaras.",
+  "au_sp_in_name": "Nombre de la plantilla",
+  "au_sp_in_ph": "Ejemplo: speaker2x",
+  "au_sp_in_name_help": "Nombre exacto de una plantilla definida en go2rtc.yaml, bajo ffmpeg: (por ejemplo speaker2x: «-readrate 2 -i {input}»). Solo letras, números, guion y guion bajo.",
+  "au_sp_in_bad": "Usa solo letras, números, guion o guion bajo.",
+  "au_sp_new_none": "Todas las cámaras configuradas ya tienen bocina.",
+  "au_sp_new_nocam": "No hay cámaras configuradas: agrega una primero en la pestaña Cámara.",
+  "au_sp_new_pick": "Elige una cámara…",
+  "au_sp_new_help": "La bocina es la de una cámara; solo salen las cámaras que aún no tienen una.",
+  "au_new_ph": "Ejemplo: entrada_noche",
+  "au_new_help": "Nombre corto para reconocerla; las zonas se refieren a la alerta por este nombre.",
+  "au_note_ph": "Ejemplo: Para el perro del mostrador; revisar en invierno.",
+  "au_note_count": "{c} caracteres",
+  "au_nm_key_ph": "Ejemplo: person1",
+  "au_nm_val_ph": "Ejemplo: Persona 1",
+  "au_nm_key_help": "La identidad exactamente como está registrada en Frigate.",
+  "au_nm_val_help": "Cómo debe decirlo la voz (puedes usar acentos).",
+  "au_lead_label": "Silencio antes del sonido",
+  "au_lead_help": "Segundos de silencio antes de que empiece el sonido (despierta la bocina). Vacío = 0.2 s.",
+  "au_tail_label": "Silencio al final",
+  "au_tail_help": "Segundos de silencio al final (evita que se corte la cola). Vacío = 0.6 s.",
+  "au_max_help": "Largo total máximo del audio, silencios incluidos. Si los pasos duran más, el final se corta. Vacío = 8 s."
+  },
+  en: {
+  "au_cat_title": "Add a sound",
+  "au_cat_help": "Pick a sound type. “Hear” plays a rough example on this device; “Add” puts it at the end of the alert and then you adjust its values.",
+  "au_cat_beeps_desc": "Repeated beeps, all at the same pitch. Good for getting attention.",
+  "au_cat_beeps_like": "Sounds like: {n} short beeps at {f} Hz (≈ {d} s).",
+  "au_cat_siren_desc": "A sound that rises and falls between a low and a high pitch. The strongest deterrent.",
+  "au_cat_siren_like": "Sounds like: a siren sweeping between {lo} and {hi} Hz (≈ {d} s).",
+  "au_cat_tone_desc": "A single continuous tone, with no gaps.",
+  "au_cat_tone_like": "Sounds like: one steady tone at {f} Hz (≈ {d} s).",
+  "au_cat_melody_desc": "A short tune of bell-like notes. You pick each note by name.",
+  "au_cat_melody_like": "Sounds like: {n} bell-like notes (≈ {d} s).",
+  "au_cat_pause_desc": "Silence between two sounds so they do not run together.",
+  "au_cat_pause_like": "Sounds like: {d} s of silence.",
+  "au_cat_tts_desc": "A voice reading the text you type. It is generated by the voice server, not in this browser.",
+  "au_cat_tts_like": "Sounds like: a voice reading the text (≈ {d} s with the example text). Only audible on the real speaker.",
+  "au_cat_hear_aria": "Hear an example of: {t}",
+  "au_cat_add": "Add",
+  "au_cat_add_aria": "Add to the end: {t}",
+  "au_pre_title": "Ready-made sounds",
+  "au_pre_help": "Ready, valid combinations. “Add” puts them at the end; afterwards you can change any value.",
+  "au_pre_short_name": "Short alert",
+  "au_pre_short_desc": "Three short, high beeps. Gets attention without being scary.",
+  "au_pre_siren_name": "Siren",
+  "au_pre_siren_desc": "A siren rising and falling for about 3 seconds.",
+  "au_pre_bell_name": "Little bell",
+  "au_pre_bell_desc": "Four rising notes (C5, E5, G5, C6). Soft and friendly.",
+  "au_pre_voice_name": "Notice with voice",
+  "au_pre_voice_desc": "Two beeps, a pause and a sentence read by the voice.",
+  "au_pre_voice_text": "Attention, please.",
+  "au_pre_add": "Add",
+  "au_pre_add_aria": "Add the ready-made sound to the end: {t}",
+  "au_prev_note": "The preview is made by this browser and is only approximate: the real speaker sounds thinner (some cameras play at 8 kHz and cannot reproduce high pitches) and its volume is set by the camera. The voice cannot be previewed.",
+  "au_prev_sim": "Simulate a small speaker (no highs)",
+  "au_prev_sim_help": "Cuts the high pitches, like a camera that plays at 8 kHz. An approximation, not the exact sound.",
+  "au_prev_play": "Hear",
+  "au_prev_stop": "Stop",
+  "au_prev_all": "Hear the whole alert",
+  "au_prev_all_aria": "Hear the whole alert {n}",
+  "au_prev_stop_aria": "Stop playback",
+  "au_prev_step_aria": "Hear step {i}",
+  "au_prev_note_aria": "Hear note {n}",
+  "au_prev_none": "Add a sound first so you can hear it.",
+  "au_prev_only_voice": "This alert has only voice and silences: this browser has nothing to play.",
+  "au_prev_unsupported": "This browser cannot play the preview (WebAudio is missing).",
+  "au_prev_nothing": "There is no sound to play in this step.",
+  "au_prev_voice_step": "The voice cannot be previewed here. It will say: “{t}” · ≈ {d} s.",
+  "au_prev_voice_silent": "In “Hear the whole alert” the voice is shown as a silence of the same estimated length.",
+  "au_prev_status": "Playing the preview…",
+  "au_step_dur": "≈ {d} s",
+  "au_step_dur_aria": "Estimated length: {d} seconds",
+  "au_step_hi": "A tone above 3800 Hz is almost inaudible on a speaker that plays at 8 kHz.",
+  "au_step_voice_empty": "Type the text: without it the voice says nothing.",
+  "au_meter_label": "Total length of the alert",
+  "au_meter_text": "≈ {used} s of {cap} s available (max {max} s minus {lead} s of silence at the start and {tail} s at the end).",
+  "au_meter_voice": "Includes an estimate for the voice (≈ 14 characters per second); the real length depends on the voice.",
+  "au_meter_over": "The sound lasts ≈ {used} s and only {cap} s fit: the end will be cut with a fade-out. Shorten the steps or raise “Maximum duration” in Advanced options.",
+  "au_tts_ph": "Example: Hello {name}, welcome.",
+  "au_tts_ph_anon": "Example: Hello, welcome.",
+  "au_tts_count": "{c} characters · ≈ {d} s of speech",
+  "au_tts_count_empty": "No text yet.",
+  "au_tts_help": "What the voice will say, written the way it is spoken. {name} is replaced by the recognised person's name.",
+  "au_tts_anon_help": "What it says when the person is not recognised (or recognition is doubtful). Do not use {name} here. Empty = the text above is used.",
+  "au_level_val": "Volume: {v}",
+  "au_mel_title": "Melody notes",
+  "au_mel_help": "Each note has a name (C4 = middle C, up to B6) and a length. “Rest” leaves a gap between notes.",
+  "au_mel_oct": "Octave {o}",
+  "au_mel_n": "Note {n}",
+  "au_mel_pick": "Note",
+  "au_mel_rest": "Rest",
+  "au_mel_custom": "≈ {hz} Hz (custom value)",
+  "au_mel_dur": "Length (seconds)",
+  "au_mel_dur_aria": "Length of note {n}",
+  "au_mel_add": "Add note",
+  "au_mel_del_aria": "Remove note {n}",
+  "au_mel_empty": "The melody has no notes: add at least one.",
+  "au_mel_raw": "Advanced: notes as JSON",
+  "au_mel_raw_help": "A list of [frequency in Hz, seconds] pairs; 0 Hz = rest; each note lasts between 0.02 and 5 s. Example: [[523, 0.2], [0, 0.1], [784, 0.4]]",
+  "au_mel_raw_err": "That JSON cannot be read: {v}. Nothing was changed.",
+  "au_def_intro": "These values are used by every alert unless an alert sets its own. Anything left empty uses the factory value shown on each field.",
+  "au_def_where_help": "Speakers used by every alert that does not choose its own.",
+  "au_def_when_help": "Schedule of every alert that does not set its own.",
+  "au_def_audio": "Sound length",
+  "au_def_clear": "Remove this value",
+  "au_def_not_set": "Nothing is set here: the factory value is already used",
+  "au_def_when_always": "Always (no schedule)",
+  "au_num_range": "Between {min} and {max} {u}.",
+  "au_num_inh_def": "Empty = uses {v} {u} (the one in “Values for all alerts”).",
+  "au_num_inh_builtin": "Empty = uses {v} {u} (factory value).",
+  "au_e_range": "Enter a value between {min} and {max} {u}.",
+  "au_obj_inherit": "Empty = uses {v}.",
+  "au_obj_inherit_none": "Empty = not used.",
+  "au_to_help": "Tick who receives the message. With none ticked, the ones in “Values for all alerts” are used.",
+  "au_to_missing": "“{n}” is no longer defined in the notifiers.",
+  "au_title_ph": "Example: Dog on the table",
+  "au_title_help": "First line of the message, in bold. Plain one-line text, about 60 characters at most. Empty = the alert name.",
+  "au_unknown_ph": "Example: unknown",
+  "au_unknown_help": "Word shown as the identity when Frigate recognises nobody. One or two words. Empty = “unknown”.",
+  "au_sp_codec_opus": "opus — most cameras",
+  "au_sp_codec_pcma": "pcma — Xiaomi MISS and similar",
+  "au_sp_codec_other": "{v} (not in the list)",
+  "au_sp_codec_help": "Audio format go2rtc sends to the speaker. If unsure, try opus.",
+  "au_sp_rate_auto": "Automatic (16000 Hz)",
+  "au_sp_rate_help": "Rate at which the speaker really plays. Higher = more high pitches (8000 Hz sounds “telephone-like”).",
+  "au_sp_hr_none": "Same as the real one",
+  "au_sp_hr_help": "Only for Xiaomi MISS cameras that play at 16 kHz on a channel announced as 8 kHz: use 8000. Otherwise leave it the same as the real one.",
+  "au_sp_in_file": "file — normal speed (default)",
+  "au_sp_in_2x": "speaker2x — double speed (Xiaomi MISS at 16 kHz)",
+  "au_sp_in_other": "Another name…",
+  "au_sp_in_help": "go2rtc input template. “file” works for almost every camera.",
+  "au_sp_in_name": "Template name",
+  "au_sp_in_ph": "Example: speaker2x",
+  "au_sp_in_name_help": "Exact name of a template defined in go2rtc.yaml under ffmpeg: (for example speaker2x: “-readrate 2 -i {input}”). Letters, numbers, dash and underscore only.",
+  "au_sp_in_bad": "Use only letters, numbers, dash or underscore.",
+  "au_sp_new_none": "Every configured camera already has a speaker.",
+  "au_sp_new_nocam": "No cameras are configured: add one first in the Camera tab.",
+  "au_sp_new_pick": "Pick a camera…",
+  "au_sp_new_help": "A speaker belongs to a camera; only cameras that do not have one yet are listed.",
+  "au_new_ph": "Example: night_door",
+  "au_new_help": "A short name you will recognise; zones refer to the alert by this name.",
+  "au_note_ph": "Example: For the counter dog; review in winter.",
+  "au_note_count": "{c} characters",
+  "au_nm_key_ph": "Example: person1",
+  "au_nm_val_ph": "Example: Person 1",
+  "au_nm_key_help": "The identity exactly as it is registered in Frigate.",
+  "au_nm_val_help": "How the voice should say it (accents are fine).",
+  "au_lead_label": "Silence before the sound",
+  "au_lead_help": "Seconds of silence before the sound starts (wakes the speaker). Empty = 0.2 s.",
+  "au_tail_label": "Silence at the end",
+  "au_tail_help": "Seconds of silence at the end (stops the tail from being cut). Empty = 0.6 s.",
+  "au_max_help": "Maximum total length of the audio, silences included. If the steps last longer, the end is cut. Empty = 8 s."
+  },
+};
+Object.assign(I18N.es, AU2_I18N.es); Object.assign(I18N.en, AU2_I18N.en);
 
 // Frigate/COCO labels shown in plain words (the key itself stays visible as small text)
 const LABELS = {
@@ -1490,8 +1755,73 @@ function stepsBudget(a, d) {
   const g = (k, def) => { const v = a[k] !== undefined && a[k] !== null ? a[k] : d && d[k] !== undefined && d[k] !== null ? d[k] : def; return Number(v) || 0; };
   const cap = g("max_seconds", CAP) - g("lead_s", 0.2) - g("tail_s", 0.6);
   const used = (Array.isArray(a.steps) ? a.steps : []).reduce((s, x) => s + stepSeconds(x), 0);
-  return { cap: Math.round(cap * 100) / 100, used: Math.round(used * 100) / 100, over: used > cap };
+  const est = (Array.isArray(a.steps) ? a.steps : []).reduce((s, x) => s + stepEst(x), 0);
+  const hasVoice = (Array.isArray(a.steps) ? a.steps : []).some((x) => isObj(x) && x.type === "tts");
+  return { cap: Math.round(cap * 100) / 100, used: Math.round(used * 100) / 100, over: used > cap, est: Math.round(est * 100) / 100, overEst: est > cap + 1e-9, hasVoice,
+    max: g("max_seconds", CAP), lead: g("lead_s", 0.2), tail: g("tail_s", 0.6) };
 }
+
+// ---- Alerts tab, sounds: note table, presets, duration estimates and the WebAudio plan.
+// The plan mirrors tracker/alert_player.tone_steps (same envelopes) so the browser preview is a fair sketch of what the
+// speaker gets; the speaker itself is band-limited (8 kHz PCMA on some cameras) and the voice (TTS) is rendered server-side.
+const AU_DEF = "@defaults";   // pseudo alert name: the same editors also edit `alert_defaults`
+const AU_EMPTY = Object.freeze({});
+const AU_BUILTIN = { cooldown_s: 60, max_seconds: 8, lead_s: 0.2, tail_s: 0.6 };   // alert_player defaults when nothing is set
+const AU_NUM = { cooldown_s: { unit: "s", min: 0, max: 86400, step: 1 }, max_seconds: { unit: "s", min: 1, max: 120, step: 0.5 },
+  lead_s: { unit: "s", min: 0, max: 10, step: 0.1 }, tail_s: { unit: "s", min: 0, max: 10, step: 0.1 } };
+const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+const NOTES = [];   // C4..B6 (equal temperament, A4 = 440 Hz), rounded to whole hertz like the examples in alert_player
+for (let o = 4; o <= 6; o++) NOTE_NAMES.forEach((nm, i) => NOTES.push({ name: `${nm}${o}`, hz: Math.round(440 * Math.pow(2, (12 * (o + 1) + i - 69) / 12)) }));
+const noteHz = (name) => { const n = NOTES.find((x) => x.name === name); return n ? n.hz : undefined; };
+const hzNote = (hz) => { const h = Number(hz); if (!(h > 0)) return null; const n = NOTES.find((x) => Math.abs(x.hz - h) <= 1); return n ? n.name : null; };
+const NOTE_DURS = [0.1, 0.2, 0.4, 0.8];
+const TTS_CPS = 14;   // spoken characters per second (normal speed): an estimate, the real length depends on the voice
+function ttsSeconds(text) {
+  const t = String(text || "").replace(/\{name\}/g, "Maria").trim();
+  return t ? Math.round((t.length / TTS_CPS + 0.4) * 10) / 10 : 0;
+}
+const stepEst = (st) => (isObj(st) && st.type === "tts" ? ttsSeconds(st.text) : stepSeconds(st));
+const SOUND_PRESETS = [
+  { id: "short", steps: () => [{ type: "beeps", freq: 1000, on: 0.15, off: 0.15, seconds: 0.9 }] },
+  { id: "siren", steps: () => [{ type: "siren", low: 600, high: 1000, period: 1.4, seconds: 2.8 }] },
+  { id: "bell", steps: () => [{ type: "melody", notes: [[noteHz("C5"), 0.15], [noteHz("E5"), 0.15], [noteHz("G5"), 0.15], [noteHz("C6"), 0.6]] }] },
+  { id: "voice", steps: (lang) => [{ type: "beeps", freq: 1000, on: 0.15, off: 0.15, seconds: 0.6 }, { type: "pause", seconds: 0.25 }, { type: "tts", text: tr(lang, "au_pre_voice_text") }] },
+];
+const AU_PREV_PEAK = 0.84;   // alert_player.PEAK
+function soundPlan(st) {   // one step -> { dur, ev: [events], voice? } in seconds from the start of the step
+  const g = (k, d) => { const v = st[k]; return v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d; };
+  const lvl = g("level", st.type === "tts" ? 1 : 0.7) * AU_PREV_PEAK; const secs = Math.max(0, g("seconds", 1));
+  switch (st.type) {
+    case "pause": return { dur: secs, ev: [] };
+    case "tts": return { dur: ttsSeconds(st.text), ev: [], voice: true };
+    case "beeps": {
+      const f = g("freq", 1200), on = Math.max(0.005, g("on", 0.15)), off = Math.max(0, g("off", 0.15)); const ev = [];
+      for (let s = 0; s < secs - 1e-9 && ev.length < 400; s += on + off) ev.push({ k: "tone", t: s, d: Math.min(on, secs - s), f, g: lvl, a: 0.005, r: 0.005 });
+      return { dur: secs, ev };
+    }
+    case "siren": return { dur: secs, ev: secs > 0 ? [{ k: "sweep", t: 0, d: secs, lo: g("low", 600), hi: g("high", 1000), per: Math.max(0.05, g("period", 1.4)), g: lvl }] : [] };
+    case "tone": return { dur: secs, ev: secs > 0 ? [{ k: "tone", t: 0, d: secs, f: g("freq", 440), g: lvl, a: 0.01, r: 0.05 }] : [] };
+    case "melody": {
+      let t = 0; const ev = [];
+      for (const n of Array.isArray(st.notes) ? st.notes : []) { const f = Array.isArray(n) ? Number(n[0]) || 0 : 0, d = Array.isArray(n) ? Number(n[1]) || 0 : 0; if (f > 0 && d > 0) ev.push({ k: "note", t, d, f, dec: g("decay", 4), g: lvl }); t += d; }
+      return { dur: t, ev };
+    }
+    default: return { dur: 0, ev: [] };
+  }
+}
+function planSteps(steps, cap) {   // whole alert: events cut at `cap` (alert_player cuts at max_seconds - lead_s - tail_s)
+  const ev = [], items = []; let t = 0;
+  for (const st of Array.isArray(steps) ? steps : []) {
+    if (!isObj(st) || !STEP_CAT[st.type]) { items.push({ t0: t, dur: 0 }); continue; }
+    const p = soundPlan(st); items.push({ t0: t, dur: p.dur, voice: !!p.voice });
+    for (const e of p.ev) ev.push({ ...e, t: e.t + t });
+    t += p.dur;
+  }
+  const lim = cap > 0 ? cap : Infinity; const out = [];
+  for (const e of ev) { if (e.t >= lim) continue; out.push(e.t + e.d > lim ? { ...e, d: lim - e.t } : e); }
+  return { ev: out, total: Math.min(t, lim), full: t, cut: t > lim + 1e-9, items };
+}
+const hiHz = (st) => (!isObj(st) ? 0 : Math.max(Number(st.freq) || 0, Number(st.high) || 0, Number(st.low) || 0, ...(Array.isArray(st.notes) ? st.notes.map((n) => (Array.isArray(n) ? Number(n[0]) || 0 : 0)) : [0])));
 
 // guidance for the JSON text areas that stay (and for the editors' help): keys, types, defaults, example, check(text)
 function jsonKind(v) { return v === null ? "null" : Array.isArray(v) ? "list" : typeof v === "object" ? "object" : typeof v; }
@@ -2010,6 +2340,7 @@ class PtzTrackerPanel extends HTMLElement {
     this.reason = ""; this.fieldErr = {}; this.filter = {}; this.onlyOwn = {};
     this.phase = null; this.stale = null; this.srvErr = {}; this.toast = ""; this.wz = null; this.ptzRun = null;
     this.advOpen = {}; this.snapTs = 0;
+    this.prev = null; this.prevSim = false; this.prevMsg = ""; this.spkOther = {};   // sound preview state (nothing plays by itself)
   }
 
   set hass(h) {
@@ -2059,7 +2390,7 @@ class PtzTrackerPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
-    clearInterval(this._timer); this.saveDraft();
+    clearInterval(this._timer); this.saveDraft(); this.previewStop();
     if (this.h) this.hStopVideo();
     if (this._hio) { this._hio.disconnect(); this._hio = null; }
     if (this._bu && typeof window !== "undefined") window.removeEventListener("beforeunload", this._bu);
@@ -2180,7 +2511,8 @@ class PtzTrackerPanel extends HTMLElement {
       default: return null;
     }
   }
-  changed() { this.preview = null; this.forms = {}; this.saveDraft(); this.render(); }
+  defPrune() { const a = this.work && this.work.alerts; if (a && isObj(a.alert_defaults) && !Object.keys(a.alert_defaults).length && !(this.cur && this.cur.alerts && "alert_defaults" in this.cur.alerts)) delete a.alert_defaults; }
+  changed() { this.defPrune(); this.preview = null; this.forms = {}; this.saveDraft(); this.render(); }
   schema(sec) { return ((this.cur && this.cur.schema) || {})[sec] || {}; }
 
   // ------------------------------------------------------------------ targets (protocols + overrides), deterministic
@@ -2263,7 +2595,7 @@ class PtzTrackerPanel extends HTMLElement {
     this.err = ""; this.msg = "";
     try {
       if (a.startsWith("h-")) return await this.onHistClick(a, d);
-      if (a === "tab") { const was = this.tab; if (was === "history" && d.v !== "history" && this.h) { this.hStopVideo(); if (this.h.sel) this.hClose(false); } this.tab = d.v; if (this.dirty && was !== d.v) this.msg = this.t("kept_changes");
+      if (a === "tab") { this.previewStop(); const was = this.tab; if (was === "history" && d.v !== "history" && this.h) { this.hStopVideo(); if (this.h.sel) this.hClose(false); } this.tab = d.v; if (this.dirty && was !== d.v) this.msg = this.t("kept_changes");
         this.render(); if (["camera", "zones", "alerts"].includes(d.v)) this.loadForm(); return; }
       if (a === "lang") { this.lang = this.lang === "es" ? "en" : "es"; this._langForced = true;
         try { globalThis.localStorage && globalThis.localStorage.setItem("ptz_tracker_lang", this.lang); } catch (ex) { /* ignore */ }
@@ -2322,7 +2654,7 @@ class PtzTrackerPanel extends HTMLElement {
       if (a.startsWith("au-") && this.alertUxClick(a, d)) return;
       if (a === "alert-add") { const n = this.q("#alert-new").value.trim(); if (!n) return; const al = this.work.alerts; if (al.alerts && n in al.alerts) { this.err = this.t("au_name_dup"); this.render(); return; } al.alerts = al.alerts || {}; al.alerts[n] = { speakers: [], steps: [] }; this.sel.alert = n; this.changed(); this.loadForm(); return; }
       if (a === "alert-del") { if (!confirm(this.t("alert_del_confirm", { n: d.n }))) return; delete this.work.alerts.alerts[d.n]; this.sel.alert = null; this.changed(); return; }
-      if (a === "alert-pick") { this.sel.alert = d.n; this.forms = {}; this.render(); this.loadForm(); const ed = this.q("#au-editor"); if (ed && typeof ed.scrollIntoView === "function") ed.scrollIntoView({ block: "start" }); return; }
+      if (a === "alert-pick") { this.previewStop(); this.sel.alert = d.n; this.forms = {}; this.render(); this.loadForm(); const ed = this.q("#au-editor"); if (ed && typeof ed.scrollIntoView === "function") ed.scrollIntoView({ block: "start" }); return; }
       if (a === "raw-apply") return this.rawApply();
       if (a === "restore") return this.doRestore(d.n);
       if (a === "journal") return this.loadJournal();
@@ -2371,8 +2703,8 @@ class PtzTrackerPanel extends HTMLElement {
         this.changed(); return;
       }
       if (this.alertUxChange(d, el)) return;
-      if (d.c === "stf") { this.stepChange(d, el); return; }
-      if (d.c === "obf" || d.c === "obmode") { this.objChange(d, el); return; }
+      if (d.c === "stf" || d.c === "stnote" || d.c === "stndur" || d.c === "stnj") { this.stepChange(d, el); return; }
+      if (d.c === "obf" || d.c === "obmode" || d.c === "obto") { this.objChange(d, el); return; }
       if (d.c === "nmk" || d.c === "nmv") { this.namesChange(d, el); return; }
       if (d.c === "spf") { this.speakerChange(d, el); return; }
       if (d.c === "snotify") { this.work.alerts.silent_notify = el.checked; this.changed(); return; }
@@ -2403,6 +2735,9 @@ class PtzTrackerPanel extends HTMLElement {
     const el = e.target, d = el.dataset || {};
     if (d.g) { this.liveGuide(d.g, d.gid, el.value, d.ge); return; }
     if (d.raw) { const box = this.q(`#rv-${d.raw}`); if (box) box.innerHTML = this.rawHtml(d.raw, el.value); return; }
+    if (d.c === "stf" && d.k === "level") { const o = this.q(`#lv-st-${this.sid(d.n)}-${d.i}-level`); if (o) o.textContent = this.t("au_level_val", { v: el.value }); return; }
+    if (d.c === "stf" && (d.k === "text" || d.k === "text_anon")) { const o = this.q(`#c-st-${this.sid(d.n)}-${d.i}-${d.k}`); if (o) o.textContent = this.ttsCount(el.value); return; }
+    if (d.c === "anote") { const o = this.q(`#c-au-note-${this.sid(d.n)}`); if (o) o.textContent = this.t("au_note_count", { c: (el.value || "").length }); return; }
     if (d.c !== "zf") return;
     const z = this.zoneObj(d.z); const box = this.q("#zone-preview"); if (!z || !box) return;
     const tmp = { ...z }; const v = this.parseZoneValue(d.t, el);
@@ -3359,7 +3694,10 @@ class PtzTrackerPanel extends HTMLElement {
 
   // ------------------------------------------------------------------ guidance + alert editors (steps, speakers, notify, clip, names)
   sid(s) { return String(s).replace(/[^A-Za-z0-9_-]/g, "_"); }
-  alertObj(n) { return ((this.work.alerts || {}).alerts || {})[n]; }
+  alertObj(n, create) {   // AU_DEF is the pseudo alert that edits `alert_defaults` (created only when something is written)
+    if (n === AU_DEF) { const a = this.work.alerts || {}; if (!isObj(a.alert_defaults)) { if (!create) return AU_EMPTY; a.alert_defaults = {}; } return a.alert_defaults; }
+    return ((this.work.alerts || {}).alerts || {})[n];
+  }
   notifierNames() { return Object.keys((this.work.alerts && this.work.alerts.notifiers) || {}); }
   typeText(f) {
     const T = (k, v) => this.t(k, v); let s = T(`t_${f.t}`);
@@ -3425,74 +3763,222 @@ class PtzTrackerPanel extends HTMLElement {
     const box = this.q(`#gv-${id}`); if (!box) return;
     box.innerHTML = this.gvalHtml(checkJsonText(key, text, expect, this.cameras()));
   }
-  // ---- steps editor
+  // ---- steps editor: sound catalogue, presets, guided fields per step, melody note picker, browser preview
+  numInput(o) {   // <input type=number> with min/max and an optional unit; never a free text field
+    const v = o.value === undefined || o.value === null ? "" : o.value;
+    return `<div class="aunum"><input type="number" inputmode="${o.int ? "numeric" : "decimal"}" id="${o.id}" ${o.data} min="${o.min}" max="${o.max}" step="${o.step || (o.int ? 1 : "any")}" value="${esc(v)}" placeholder="${esc(o.ph || "")}" ${o.desc ? `aria-describedby="${esc(o.desc)}"` : ""}>${o.unit ? `<span class="auunit" aria-hidden="true">${esc(o.unit)}</span>` : ""}</div>`;
+  }
+  ttsCount(text) { const s = typeof text === "string" ? text : ""; return s.trim() ? this.t("au_tts_count", { c: s.length, d: ttsSeconds(s) }) : this.t("au_tts_count_empty"); }
+  previewSupported() { return !!(globalThis.AudioContext || globalThis.webkitAudioContext); }
+  auKey(d) { return [d.scope, d.n || "", d.i || "", d.j || "", d.t || d.p || ""].join(":"); }
+  playBtn(d, aria) {   // one Play/Stop button; the state is read from this.prev so a re-render never lies
+    const T = (k, v) => this.t(k, v); const on = !!(this.prev && this.prev.key === this.auKey(d)); const sup = this.previewSupported();
+    const data = Object.entries(d).map(([k, v]) => `data-${k}="${esc(v)}"`).join(" ");
+    return `<button data-a="au-play" ${data} aria-pressed="${on ? "true" : "false"}" aria-label="${esc(on ? T("au_prev_stop_aria") : aria)}" ${sup ? "" : `disabled title="${esc(T("au_prev_unsupported"))}"`}>${on ? "■" : "▶"} ${esc(T(on ? "au_prev_stop" : "au_prev_play"))}</button>`;
+  }
   stepFieldHtml(n, i, st, f, errs) {
     const T = (k, v) => this.t(k, v);
     const id = `st-${this.sid(n)}-${i}-${f.k}`; const v = st[f.k];
-    const val = f.t === "notes" ? notesText(v) : v === undefined ? "" : String(v);
-    const ph = f.def !== undefined ? String(f.def) : "";
     const data = `data-c="stf" data-n="${esc(n)}" data-i="${i}" data-k="${esc(f.k)}"`;
-    const lab = `${T(`kl_${f.id}`)}${f.unit ? ` (${f.unit})` : ""}`;
-    const input = f.k === "text" ? `<textarea id="in-${id}" rows="2" ${data} aria-label="${esc(lab)}">${esc(val)}</textarea>`
-      : `<input id="in-${id}" ${data} aria-label="${esc(lab)}" value="${esc(val)}" placeholder="${esc(ph)}" ${f.t === "number" ? 'inputmode="decimal" size="8"' : ""}>`;
     const mine = errs.filter((x) => x.path === f.k); const fe = this.fieldErr[id];
-    return `<div class="sf"><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code></label>${input}
-      <div class="hint">${esc(T(`kd_${f.id}`))}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))}${f.unit ? ` ${esc(f.unit)}` : ""})` : ""}</div>
+    let input, extra = "";
+    if (f.k === "text" || f.k === "text_anon") {
+      input = `<textarea id="in-${id}" rows="2" ${data} aria-describedby="h-${id} c-${id}" placeholder="${esc(T(f.k === "text" ? "au_tts_ph" : "au_tts_ph_anon"))}">${esc(v === undefined ? "" : v)}</textarea>`;
+      extra = `<div class="hint" id="c-${id}">${esc(this.ttsCount(v))}</div>`;
+    } else if (f.k === "level") {
+      const lv = v === undefined ? f.def : v;
+      input = `<div class="aunum"><input type="range" id="in-${id}" ${data} min="0" max="1" step="0.05" value="${esc(lv)}" aria-describedby="h-${id}"><output class="auunit" id="lv-${id}" for="in-${id}">${esc(T("au_level_val", { v: lv }))}</output></div>`;
+    } else input = this.numInput({ id: `in-${id}`, data, value: v, min: f.min, max: f.max, ph: f.def !== undefined ? String(f.def) : "", unit: f.unit, desc: `h-${id}`, int: f.t === "integer" });
+    const help = f.k === "text" ? T("au_tts_help") : f.k === "text_anon" ? T("au_tts_anon_help") : T(`kd_${f.id}`);
+    return `<div class="sf"><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code></label>${input}${extra}
+      <div class="hint" id="h-${id}">${esc(help)}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))}${f.unit ? ` ${esc(f.unit)}` : ""})` : ""}</div>
       ${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</div>`;
+  }
+  rMelody(n, i, st) {   // note picker: names C4..B6 <-> Hz, duration chips; raw JSON stays under "advanced"
+    const T = (k, v) => this.t(k, v); const sid = this.sid(n); const notes = Array.isArray(st.notes) ? st.notes : [];
+    const rows = notes.map((nt, j) => {
+      const hz = Array.isArray(nt) ? Number(nt[0]) || 0 : 0; const dur = Array.isArray(nt) ? Number(nt[1]) : NaN; const nm = hzNote(hz); const id = `st-${sid}-${i}-n${j}`;
+      const octs = [4, 5, 6].map((o) => `<optgroup label="${esc(T("au_mel_oct", { o }))}">${NOTES.filter((x) => x.name.endsWith(String(o))).map((x) => `<option value="${x.hz}" ${nm === x.name ? "selected" : ""}>${esc(x.name)} · ${x.hz} Hz</option>`).join("")}</optgroup>`).join("");
+      const custom = hz > 0 && !nm ? `<option value="${esc(hz)}" selected>${esc(T("au_mel_custom", { hz: fmtN(hz) }))}</option>` : "";
+      const durs = [...new Set([...NOTE_DURS, ...(Number.isFinite(dur) ? [dur] : [])])].sort((a, b) => a - b);
+      const chips = durs.map((x) => `<label class="auchip"><input type="radio" name="md-${sid}-${i}-${j}" value="${x}" data-c="stndur" data-n="${esc(n)}" data-i="${i}" data-j="${j}" ${Math.abs(x - dur) < 1e-9 ? "checked" : ""}><span>${esc(fmtN(x))} s</span></label>`).join("");
+      return `<div class="aunote" role="group" aria-label="${esc(T("au_mel_n", { n: j + 1 }))}"><b>${esc(T("au_mel_n", { n: j + 1 }))}</b>
+        <div class="row"><label for="in-${id}">${esc(T("au_mel_pick"))}</label><select id="in-${id}" data-c="stnote" data-n="${esc(n)}" data-i="${i}" data-j="${j}"><option value="0" ${hz === 0 ? "selected" : ""}>${esc(T("au_mel_rest"))}</option>${octs}${custom}</select>
+          ${hz > 0 && dur > 0 ? this.playBtn({ scope: "note", n, i, j }, T("au_prev_note_aria", { n: j + 1 })) : ""}
+          <button class="danger icon" data-a="st-note-del" data-n="${esc(n)}" data-i="${i}" data-j="${j}" aria-label="${esc(T("au_mel_del_aria", { n: j + 1 }))}" title="${esc(T("au_mel_del_aria", { n: j + 1 }))}">✕</button></div>
+        <div role="radiogroup" aria-label="${esc(T("au_mel_dur_aria", { n: j + 1 }))}"><span class="hint">${esc(T("au_mel_dur"))}</span><div class="auchips">${chips}</div></div></div>`;
+    }).join("");
+    const rawId = `melraw-${sid}-${i}`; const fe = this.fieldErr[`st-${sid}-${i}-raw`];
+    return `<div class="aumel"><h4>${esc(T("au_mel_title"))} <code class="key">notes</code></h4><p class="hint">${esc(T("au_mel_help"))}</p>
+      ${rows || `<div class="info">ℹ ${esc(T("au_mel_empty"))}</div>`}
+      <div class="row"><button data-a="st-note-add" data-n="${esc(n)}" data-i="${i}">＋ ${esc(T("au_mel_add"))}</button></div>
+      <details class="adv" data-adv="${esc(rawId)}" ${this.advOpen[rawId] ? "open" : ""}><summary>${esc(T("au_mel_raw"))}</summary><p class="hint" id="h-${rawId}">${esc(T("au_mel_raw_help"))}</p>
+        <textarea id="in-${rawId}" rows="3" data-c="stnj" data-n="${esc(n)}" data-i="${i}" aria-describedby="h-${rawId}" aria-label="${esc(T("au_mel_raw"))}">${esc(JSON.stringify(notes))}</textarea>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</details></div>`;
+  }
+  rSoundCatalog(n, open) {   // "Add a sound": what each type is, how it sounds, add / hear
+    const T = (k, v) => this.t(k, v); const sid = this.sid(n);
+    const types = STEP_TYPES.map((s) => {
+      const ex = stepExample(s, this.lang); const name = T(`stype_${s}`);
+      const vars = { n: s === "beeps" ? beepCount(ex) : s === "melody" ? ex.notes.length : 0, f: fmtN(ex.freq), lo: fmtN(ex.low), hi: fmtN(ex.high), d: fmtN(stepEst(ex)) };
+      return `<li class="aucard"><b>${esc(name)}</b> <code class="key">${s}</code><p class="hint">${esc(T(`au_cat_${s}_desc`))}</p><p class="aulike">${esc(T(`au_cat_${s}_like`, vars))}</p>
+        <div class="row">${s === "tts" ? "" : this.playBtn({ scope: "cat", t: s }, T("au_cat_hear_aria", { t: name }))}<button class="primaryish" data-a="st-add" data-n="${esc(n)}" data-t="${s}" aria-label="${esc(T("au_cat_add_aria", { t: name }))}">＋ ${esc(T("au_cat_add"))}</button></div></li>`;
+    }).join("");
+    const pres = SOUND_PRESETS.map((p) => {
+      const name = T(`au_pre_${p.id}_name`); const steps = p.steps(this.lang); const d = fmtN(steps.reduce((s, x) => s + stepEst(x), 0));
+      return `<li class="aucard"><b>${esc(name)}</b> <span class="hint">${esc(T("au_step_dur", { d }))}</span><p class="hint">${esc(T(`au_pre_${p.id}_desc`))}</p>
+        <div class="row">${this.playBtn({ scope: "preset", p: p.id }, T("au_cat_hear_aria", { t: name }))}<button class="primaryish" data-a="st-preset" data-n="${esc(n)}" data-p="${p.id}" aria-label="${esc(T("au_pre_add_aria", { t: name }))}">＋ ${esc(T("au_pre_add"))}</button></div></li>`;
+    }).join("");
+    return `<details class="aucatbox" data-adv="aucat:${sid}" ${open ? "open" : ""}><summary>${esc(T("au_cat_title"))}</summary><p class="hint">${esc(T("au_cat_help"))}</p><ul class="aucat" role="list">${types}</ul>
+      <h4>${esc(T("au_pre_title"))}</h4><p class="hint">${esc(T("au_pre_help"))}</p><ul class="aucat" role="list">${pres}</ul></details>`;
   }
   rSteps(n) {
     const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const steps = Array.isArray(al.steps) ? al.steps : [];
     const sid = this.sid(n); const d = (this.work.alerts || {}).alert_defaults || {};
-    const bud = stepsBudget(al, d);
+    const bud = stepsBudget(al, d); const plan = planSteps(steps, bud.cap);
     const cards = steps.map((st, i) => {
       const ok = isObj(st) && STEP_CAT[st.type]; const errs = stepIssues(st, "");
       const up = i === 0 ? `disabled title="${esc(T("st_first"))}"` : `title="${esc(T("st_up"))}"`;
       const dn = i === steps.length - 1 ? `disabled title="${esc(T("st_last"))}"` : `title="${esc(T("st_down"))}"`;
-      return `<article class="card step"><header><b>${i + 1}. ${esc(ok ? T(`stype_${st.type}`) : "?")}</b> ${ok ? `<code class="key">${esc(st.type)}</code>` : ""}<span class="grow"></span>
+      const est = ok ? stepEst(st) : 0; const fields = ok ? STEP_CAT[st.type].filter((f) => f.t !== "notes") : [];
+      const voiceTxt = ok && st.type === "tts" ? String(st.text || "") : "";
+      const sound = !ok ? "" : st.type === "tts"
+        ? (voiceTxt.trim() ? `<div class="info">ℹ ${esc(T("au_prev_voice_step", { t: voiceTxt.length > 80 ? `${voiceTxt.slice(0, 77)}…` : voiceTxt, d: fmtN(est) }))}</div>` : `<div class="info">ℹ ${esc(T("au_step_voice_empty"))}</div>`)
+        : `<div class="row">${this.playBtn({ scope: "step", n, i }, T("au_prev_step_aria", { i: i + 1 }))}</div>${hiHz(st) > 3800 ? `<div class="info">ℹ ${esc(T("au_step_hi"))}</div>` : ""}`;
+      return `<article class="card step"><header><b>${i + 1}. ${esc(ok ? T(`stype_${st.type}`) : "?")}</b> ${ok ? `<code class="key">${esc(st.type)}</code>` : ""}<span class="audur" aria-label="${esc(T("au_step_dur_aria", { d: fmtN(est) }))}">${esc(T("au_step_dur", { d: fmtN(est) }))}</span><span class="grow"></span>
         <button class="icon" data-a="st-up" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_up"))}" ${up}>↑</button>
         <button class="icon" data-a="st-down" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_down"))}" ${dn}>↓</button>
         <button class="danger icon" data-a="st-del" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_del"))}" title="${esc(T("st_del"))}">✕</button></header>
-        <div class="hint">${esc(stepSummary(this.lang, st))}</div>
-        ${ok ? `<div class="sfgrid">${STEP_CAT[st.type].map((f) => this.stepFieldHtml(n, i, st, f, errs)).join("")}</div>${errs.filter((x) => !STEP_CAT[st.type].some((f) => f.k === x.path)).length ? this.issueHtml(errs.filter((x) => !STEP_CAT[st.type].some((f) => f.k === x.path))) : ""}` : this.issueHtml(errs)}</article>`;
+        <div class="hint">${esc(stepSummary(this.lang, st))}</div>${sound}
+        ${ok ? `${st.type === "melody" ? this.rMelody(n, i, st) : ""}<div class="sfgrid">${fields.map((f) => this.stepFieldHtml(n, i, st, f, errs)).join("")}</div>${errs.filter((x) => !STEP_CAT[st.type].some((f) => f.k === x.path)).length ? this.issueHtml(errs.filter((x) => !STEP_CAT[st.type].some((f) => f.k === x.path))) : ""}` : this.issueHtml(errs)}</article>`;
     }).join("");
-    const opts = STEP_TYPES.map((s) => `<option value="${s}">${esc(T(`stype_${s}`))} (${s}) — ${esc(T(`stdesc_${s}`))}</option>`).join("");
-    return `<section class="ed" aria-label="${esc(T("ed_steps_title"))}"><h3>${esc(T("ed_steps_title"))} <code class="key">steps</code></h3>
+    const pct = bud.cap > 0 ? Math.max(0, Math.min(100, Math.round((100 * bud.est) / bud.cap))) : 100;
+    const mtext = T("au_meter_text", { used: fmtN(bud.est), cap: fmtN(bud.cap), max: fmtN(bud.max), lead: fmtN(bud.lead), tail: fmtN(bud.tail) });
+    const allBtn = !steps.length ? `<button disabled title="${esc(T("au_prev_none"))}">▶ ${esc(T("au_prev_all"))}</button>`
+      : !plan.ev.length ? `<button disabled title="${esc(T("au_prev_only_voice"))}">▶ ${esc(T("au_prev_all"))}</button>`
+      : this.playBtn({ scope: "alert", n }, T("au_prev_all_aria", { n: n === AU_DEF ? "" : n }));
+    return `<section class="ed aust" aria-label="${esc(T("ed_steps_title"))}"><h3>${esc(T("ed_steps_title"))} <code class="key">steps</code></h3>
       <p class="hint">${esc(T("ed_steps_help"))}</p>
-      <div class="card summary" role="status"><b>${esc(T("sum_label"))}:</b> ${esc(stepsSummary(this.lang, steps))}
-        ${steps.length ? `<div class="hint">${esc(T("st_budget", { used: bud.used, cap: bud.cap }))}</div>` : ""}${bud.over ? `<div class="warn">${esc(T("st_over", { used: bud.used, cap: bud.cap }))}</div>` : ""}</div>
+      <div class="info">ℹ ${esc(T("au_prev_note"))}</div>
+      <label class="aucheck"><input type="checkbox" data-c="aprevsim" ${this.prevSim ? "checked" : ""} aria-describedby="h-prevsim-${sid}"> <span>${esc(T("au_prev_sim"))}</span></label><div class="hint" id="h-prevsim-${sid}">${esc(T("au_prev_sim_help"))}</div>
+      <div class="card summary"><b>${esc(T("sum_label"))}:</b> ${esc(stepsSummary(this.lang, steps))}
+        ${steps.length ? `<div class="aumeter ${bud.overEst ? "over" : ""}" role="meter" aria-label="${esc(T("au_meter_label"))}" aria-valuemin="0" aria-valuemax="${bud.cap > 0 ? bud.cap : 1}" aria-valuenow="${Math.min(bud.est, bud.cap > 0 ? bud.cap : 1)}" aria-valuetext="${esc(mtext)}"><span style="width:${pct}%"></span></div><div class="hint">${esc(mtext)}</div>` : ""}
+        ${bud.hasVoice ? `<div class="hint">${esc(T("au_meter_voice"))} ${esc(T("au_prev_voice_silent"))}</div>` : ""}
+        ${bud.overEst ? `<div class="info">ℹ ${esc(T("au_meter_over", { used: fmtN(bud.est), cap: fmtN(bud.cap) }))}</div>` : ""}</div>
+      <div class="row">${allBtn}</div><div class="info" role="status" aria-live="polite">${this.prev ? `ℹ ${esc(T("au_prev_status"))}` : ""}${this.prevMsg ? `ℹ ${esc(this.prevMsg)}` : ""}</div>
       ${cards}
-      <div class="row"><select id="st-new-${sid}" aria-label="${esc(T("st_pick_aria"))}">${opts}</select><button class="primaryish" data-a="st-add" data-n="${esc(n)}">＋ ${esc(T("st_add"))}</button>
-        <button data-a="st-example" data-n="${esc(n)}" title="${esc(T("st_example_tip"))}">${esc(T("st_example"))}</button>
+      ${this.rSoundCatalog(n, this.advOpen[`aucat:${sid}`] === undefined ? !steps.length : this.advOpen[`aucat:${sid}`])}
+      <div class="row"><button data-a="st-example" data-n="${esc(n)}" title="${esc(T("st_example_tip"))}">${esc(T("st_example"))}</button>
         <button data-a="st-clear" data-n="${esc(n)}" ${steps.length ? `title="${esc(T("st_clear_tip"))}"` : `disabled title="${esc(T("st_clear_off"))}"`}>${esc(T("st_clear"))}</button></div>
       ${this.guideBox("steps", `steps:${n}`)}</section>`;
+  }
+  // ---- browser preview (WebAudio). Only from a click: nothing plays on its own, and the context is created inside the gesture.
+  previewStop() { const p = this.prev; if (!p) return; this.prev = null; clearTimeout(p.timer); try { p.ctx.close(); } catch (e) { /* already closed */ } }
+  previewPlay(key, steps, cap) {
+    const T = (k, v) => this.t(k, v); const same = !!(this.prev && this.prev.key === key); this.previewStop(); this.prevMsg = "";
+    if (same) { this.render(); return; }
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) { this.prevMsg = T("au_prev_unsupported"); this.render(); return; }
+    const plan = planSteps(steps, cap);
+    if (!plan.ev.length) { this.prevMsg = T("au_prev_nothing"); this.render(); return; }
+    let ctx; try { ctx = new AC(); } catch (e) { this.prevMsg = T("au_prev_unsupported"); this.render(); return; }
+    if (typeof ctx.resume === "function") ctx.resume();
+    const master = ctx.createGain(); master.gain.value = 0.4;   // modest level: this is a sketch, not the speaker
+    if (this.prevSim) { const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400; master.connect(lp); lp.connect(ctx.destination); } else master.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.05;
+    if (plan.cut) { master.gain.setValueAtTime(0.4, t0 + Math.max(0, plan.total - 0.2)); master.gain.linearRampToValueAtTime(0, t0 + plan.total); }   // same fade-out as alert_player
+    const osc = (f) => { const o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = f; return o; };
+    for (const e of plan.ev) {
+      const t = t0 + e.t, end = t + e.d; const gn = ctx.createGain(); gn.connect(master);
+      if (e.k === "tone") {
+        const a = Math.min(e.a, e.d / 2), r = Math.min(e.r, e.d / 2); const o = osc(e.f); o.connect(gn);
+        gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(e.g, t + a); gn.gain.setValueAtTime(e.g, end - r); gn.gain.linearRampToValueAtTime(0, end);
+        o.start(t); o.stop(end + 0.02);
+      } else if (e.k === "sweep") {
+        const m = Math.max(2, Math.ceil(e.d * 50) + 1); const fc = new Float32Array(m), gc = new Float32Array(m); const o = osc(e.lo); o.connect(gn);
+        for (let q = 0; q < m; q++) { const ts = (e.d * q) / (m - 1); fc[q] = e.lo + (e.hi - e.lo) * (0.5 - 0.5 * Math.cos((2 * Math.PI * ts) / e.per)); gc[q] = e.g * Math.max(0, Math.min(1, ts / 0.05, (e.d - ts) / 0.3)); }
+        o.frequency.setValueCurveAtTime(fc, t, e.d); gn.gain.setValueCurveAtTime(gc, t, e.d); o.start(t); o.stop(end + 0.02);
+      } else if (e.k === "note") {
+        const m = Math.max(2, Math.ceil(e.d * 200) + 1); const env = new Float32Array(m); const o1 = osc(e.f), o2 = osc(2 * e.f), h = ctx.createGain(); h.gain.value = 0.3;
+        for (let q = 0; q < m; q++) { const ts = (e.d * q) / (m - 1); env[q] = (e.g / 1.3) * Math.min(1, ts / 0.005) * Math.exp(-e.dec * ts); }
+        env[m - 1] = 0; o1.connect(gn); o2.connect(h); h.connect(gn); gn.gain.setValueCurveAtTime(env, t, e.d);
+        o1.start(t); o2.start(t); o1.stop(end + 0.02); o2.stop(end + 0.02);
+      }
+    }
+    const timer = setTimeout(() => { if (this.prev && this.prev.key === key) { this.previewStop(); this.render(); } }, (plan.total + 0.5) * 1000);
+    this.prev = { key, ctx, timer }; this.render();
+  }
+  auPlay(d) {   // data-a="au-play": what to play comes from the working copy, never from the DOM
+    const al = d.n ? this.alertObj(d.n) : null; let steps = [], cap = 0;
+    if (d.scope === "alert" && al) { steps = Array.isArray(al.steps) ? al.steps : []; cap = stepsBudget(al, (this.work.alerts || {}).alert_defaults || {}).cap; }
+    else if (d.scope === "step" && al && Array.isArray(al.steps)) steps = [al.steps[Number(d.i)]].filter(isObj);
+    else if (d.scope === "note" && al && Array.isArray(al.steps) && isObj(al.steps[Number(d.i)])) { const st = al.steps[Number(d.i)]; steps = [{ ...st, notes: [(st.notes || [])[Number(d.j)]].filter(Array.isArray) }]; }
+    else if (d.scope === "cat" && STEP_TYPES.includes(d.t)) steps = [stepExample(d.t, this.lang)];
+    else if (d.scope === "preset") { const p = SOUND_PRESETS.find((x) => x.id === d.p); steps = p ? p.steps(this.lang) : []; }
+    this.previewPlay(this.auKey(d), steps, cap);
   }
   stepsClearErr(n) { const p = `st-${this.sid(n)}-`; for (const k of Object.keys(this.fieldErr)) if (k.startsWith(p)) delete this.fieldErr[k]; }
   stepChange(d, el) {
     const al = this.alertObj(d.n); const st = al && Array.isArray(al.steps) && al.steps[Number(d.i)]; if (!isObj(st)) return;
+    if (d.c === "stnote" || d.c === "stndur") {
+      const nt = Array.isArray(st.notes) && st.notes[Number(d.j)]; if (!Array.isArray(nt)) return;
+      const v = Number(String(el.value).replace(",", ".")); if (!Number.isFinite(v)) return;
+      nt[d.c === "stnote" ? 0 : 1] = v; this.changed(); return;
+    }
+    if (d.c === "stnj") {
+      const id = `st-${this.sid(d.n)}-${d.i}-raw`; delete this.fieldErr[id];
+      try { const v = JSON.parse(String(el.value || "").trim() || "[]"); if (!Array.isArray(v)) throw new Error("[ ]"); st.notes = v; }
+      catch (ex) { this.fieldErr[id] = this.t("au_mel_raw_err", { v: ex.message }); this.advOpen[`melraw-${this.sid(d.n)}-${d.i}`] = true; this.render(); return; }
+      this.changed(); return;
+    }
     const f = (STEP_CAT[st.type] || []).find((x) => x.k === d.k); if (!f) return;
     const id = `st-${this.sid(d.n)}-${d.i}-${d.k}`; delete this.fieldErr[id];
     try {
       let v;
       if (f.t === "notes") v = notesParse(el.value);
-      else if (f.t === "number") v = parseInput("number", el.value);
+      else if (f.t === "number") { v = parseInput("number", el.value); if (v !== null && (v < f.min || v > f.max)) throw err("au_e_range", ""); }
       else v = el.value.trim() === "" ? null : el.value.trim();
       if (v === null) delete st[d.k]; else st[d.k] = v;
-    } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
+    } catch (ex) { this.fieldErr[id] = ex.key === "au_e_range" ? this.t("au_e_range", { min: f.min, max: f.max, u: f.unit || "" }) : this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
     this.changed();
   }
   stepClick(a, d) {
     const al = this.alertObj(d.n); if (!al) return false;
     if (a !== "st-clear" && !Array.isArray(al.steps)) al.steps = [];
     const i = Number(d.i);
-    if (a === "st-add") { const sel = this.q(`#st-new-${this.sid(d.n)}`); al.steps.push(stepExample((sel && sel.value) || "beeps", this.lang)); }
+    if (a === "st-add") al.steps.push(stepExample(STEP_TYPES.includes(d.t) ? d.t : "beeps", this.lang));
+    else if (a === "st-preset") { const p = SOUND_PRESETS.find((x) => x.id === d.p); if (!p) return true; al.steps.push(...p.steps(this.lang)); }
     else if (a === "st-example") al.steps.push(...stepsExample(this.lang));
     else if (a === "st-del") al.steps.splice(i, 1);
     else if (a === "st-up" && i > 0) [al.steps[i - 1], al.steps[i]] = [al.steps[i], al.steps[i - 1]];
     else if (a === "st-down" && i < al.steps.length - 1) [al.steps[i + 1], al.steps[i]] = [al.steps[i], al.steps[i + 1]];
+    else if (a === "st-note-add" || a === "st-note-del") {
+      const st = al.steps[i]; if (!isObj(st) || st.type !== "melody") return true; if (!Array.isArray(st.notes)) st.notes = [];
+      if (a === "st-note-add") { const last = st.notes[st.notes.length - 1]; st.notes.push(Array.isArray(last) ? [...last] : [noteHz("C5"), 0.2]); } else st.notes.splice(Number(d.j), 1);
+    }
     else if (a === "st-clear") { if (!confirm(this.t("st_clear_confirm", { n: d.n }))) return true; al.steps = []; }
     this.stepsClearErr(d.n); this.changed(); return true;
   }
   // ---- notify / clip (object forms). ctx = "alert:NAME" or "adefaults"
+  objField(kind, ctx, f, o, dfl, issues, sid) {   // one guided control per key: checkboxes, number with unit, or a short text with example
+    const T = (k, v) => this.t(k, v); const id = `ob-${sid}-${f.k}`; const fe = this.fieldErr[id];
+    const iv = isObj(dfl) && dfl[f.k] !== undefined ? dfl[f.k] : f.def;
+    const mine = issues.filter((x) => x.path === `${kind}.${f.k}`);
+    const data = `data-c="obf" data-ctx="${esc(ctx)}" data-key="${kind}" data-k="${esc(f.k)}"`;
+    const name = `<b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code>`;
+    let input, help = T(`kd_${f.id}`), label = `<label for="in-${id}">${name}</label>`;
+    if (f.k === "to") {
+      const nn = this.notifierNames(); const cur = Array.isArray(o.to) ? o.to : []; const all = [...nn, ...cur.filter((x) => !nn.includes(x))];
+      label = `<div>${name}</div>`; help = all.length ? T("au_to_help") : T("ob_no_notifiers");
+      input = all.length ? `<div class="auchecks" role="group" aria-label="${esc(T(`kl_${f.id}`))}">${all.map((x) => { const cid = `ob-${sid}-to-${this.sid(x)}`;
+        return `<label class="aucheck" for="${cid}"><input type="checkbox" id="${cid}" data-c="obto" data-ctx="${esc(ctx)}" data-key="${kind}" data-s="${esc(x)}" ${cur.includes(x) ? "checked" : ""}><span class="auname">${esc(x)}</span>${nn.includes(x) ? "" : `<span class="info">ℹ ${esc(T("au_to_missing", { n: x }))}</span>`}</label>`; }).join("")}</div>` : "";
+    } else if (f.k === "title" || f.k === "unknown_label") {
+      help = T(f.k === "title" ? "au_title_help" : "au_unknown_help");
+      input = `<input type="text" id="in-${id}" ${data} data-free="notify-${esc(f.k)}" autocomplete="off" value="${esc(o[f.k] === undefined ? "" : o[f.k])}" placeholder="${esc(T(f.k === "title" ? "au_title_ph" : "au_unknown_ph"))}" aria-describedby="h-${id}">`;
+    } else input = this.numInput({ id: `in-${id}`, data, value: o[f.k], min: f.min, max: f.max, ph: iv === undefined ? "" : String(iv), unit: f.unit, desc: `h-${id}`, int: f.t === "integer" });
+    const range = f.min !== undefined ? ` ${T("g_range", { min: f.min, max: f.max })}${f.unit ? ` ${f.unit}` : ""}.` : "";
+    const inh = f.k === "to" || f.k === "title" || f.k === "unknown_label" ? "" : ` ${iv === undefined ? T("au_obj_inherit_none") : T("au_obj_inherit", { v: `${iv}${f.unit ? ` ${f.unit}` : ""}` })}`;
+    return `<div class="aufield ${o[f.k] !== undefined ? "own" : ""}">${label}${input}<div class="hint" id="h-${id}">${esc(help)}${esc(range)}${esc(inh)}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</div>`;
+  }
   rObjForm(kind, ctx) {
     const T = (k, v) => this.t(k, v); const isAlert = ctx.startsWith("alert:"); const holder = (isAlert ? this.alertObj(ctx.slice(6)) : (this.work.alerts || {}).alert_defaults) || {};
     const cur = holder[kind]; const dfl = ((this.work.alerts || {}).alert_defaults || {})[kind];
@@ -3504,21 +3990,13 @@ class PtzTrackerPanel extends HTMLElement {
     if (mode === "custom") {
       const o = isObj(cur) ? cur : {};
       const issues = objIssues(kind, o, kind);
-      const rows = fs.map((f) => {
-        const id = `ob-${sid}-${f.k}`; const iv = isObj(dfl) && dfl[f.k] !== undefined ? dfl[f.k] : f.def;
-        const val = o[f.k] === undefined ? "" : Array.isArray(o[f.k]) ? o[f.k].join(", ") : String(o[f.k]);
-        const mine = issues.filter((x) => x.path === `${kind}.${f.k}`); const fe = this.fieldErr[id];
-        return `<tr class="${o[f.k] !== undefined ? "own" : ""}"><td><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b></label> <code class="key">${esc(f.k)}</code><div class="hint">${esc(T(`kd_${f.id}`))}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))}${f.unit ? ` ${esc(f.unit)}` : ""})` : ""}</div></td>
-          <td><input id="in-${id}" data-c="obf" data-ctx="${esc(ctx)}" data-key="${kind}" data-k="${esc(f.k)}" aria-label="${esc(T(`kl_${f.id}`))}" value="${esc(val)}" placeholder="${esc(iv === undefined ? "" : Array.isArray(iv) ? iv.join(", ") : String(iv))}" ${f.k === "to" ? `list="nl-${sid}"` : ""}>
-            ${f.k === "to" ? `<datalist id="nl-${sid}">${this.notifierNames().map((x) => `<option value="${esc(x)}">`).join("")}</datalist>` : ""}
-            ${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</td></tr>`;
-      }).join("");
+      const rows = fs.map((f) => this.objField(kind, ctx, f, o, dfl, issues, sid)).join("");
       const extra = Object.keys(o).filter((k) => !fs.some((f) => f.k === k));
       const effTo = kind === "notify" ? (o.to !== undefined ? o.to : isObj(dfl) ? dfl.to : undefined) : true;
       const nn = this.notifierNames();
-      body = `<div class="hint">${esc(T("ob_blank_inherits"))}</div><table class="stack form">${rows}</table>
+      body = `<div class="aufields">${rows}</div>
         ${kind === "notify" ? `<div class="hint">${esc(nn.length ? T("ob_notifiers", { l: nn.join(", ") }) : T("ob_no_notifiers"))}</div>` : ""}
-        ${kind === "notify" && !(Array.isArray(effTo) && effTo.length) ? `<div class="warn">${esc(T("ob_no_to"))}</div>` : ""}
+        ${kind === "notify" && !(Array.isArray(effTo) && effTo.length) ? `<div class="info">ℹ ${esc(T("ob_no_to"))}</div>` : ""}
         ${extra.length ? `<div class="hint">${esc(T("ob_extra", { l: extra.join(", ") }))}</div>` : ""}`;
     }
     return `<section class="ed" aria-label="${esc(title)}"><h3>${esc(title)} <code class="key">${kind}</code></h3><p class="hint">${esc(T(kind === "notify" ? "ob_notify_help" : "ob_clip_help"))}</p>
@@ -3533,29 +4011,36 @@ class PtzTrackerPanel extends HTMLElement {
       if (el.value === "inherit") delete holder[d.key]; else if (el.value === "off") holder[d.key] = null; else if (!isObj(holder[d.key])) holder[d.key] = {};
       this.changed(); return;
     }
+    if (d.c === "obto") {
+      const o = holder[d.key]; if (!isObj(o)) return; const nn = this.notifierNames(); const cur = Array.isArray(o.to) ? o.to : [];
+      const next = [...new Set([...nn, ...cur, d.s])].filter((x) => (x === d.s ? el.checked : cur.includes(x)));
+      if (next.length) o.to = next; else delete o.to;
+      this.changed(); return;
+    }
     const f = fieldsOf(d.key).find((x) => x.k === d.k); const o = holder[d.key]; if (!f || !isObj(o)) return;
     const id = `ob-${this.sid(`${d.ctx}-${d.key}`)}-${d.k}`; delete this.fieldErr[id];
     try {
       let v;
-      if (f.t === "number" || f.t === "integer") v = parseInput(f.t, el.value);
+      if (f.t === "number" || f.t === "integer") { v = parseInput(f.t, el.value); if (v !== null && (v < f.min || v > f.max)) throw err("au_e_range", ""); }
       else if (f.t === "list") v = parseInput("string_list", el.value);
       else v = el.value.trim() === "" ? null : el.value.trim();
       if (v === null || (Array.isArray(v) && !v.length)) delete o[d.k]; else o[d.k] = v;
-    } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
+    } catch (ex) { this.fieldErr[id] = ex.key === "au_e_range" ? this.t("au_e_range", { min: f.min, max: f.max, u: f.unit || "" }) : this.t(ex.key || "err_num", { v: ex.v }); this.render(); return; }
     this.changed();
   }
   // ---- names (identity -> spoken name)
   rNames(n) {
     const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const nm = isObj(al.names) ? al.names : {}; const sid = this.sid(n);
-    const rows = Object.entries(nm).map(([k, v]) => `<tr><td><input data-c="nmk" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_key"))}" value="${esc(k)}"></td>
-      <td><input data-c="nmv" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_val"))}" value="${esc(v)}"></td>
+    const rows = Object.entries(nm).map(([k, v]) => `<tr><td><input type="text" data-free="name-key" autocomplete="off" data-c="nmk" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_key"))}" placeholder="${esc(T("au_nm_key_ph"))}" value="${esc(k)}"></td>
+      <td><input type="text" data-free="name-value" autocomplete="off" data-c="nmv" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_val"))}" placeholder="${esc(T("au_nm_val_ph"))}" value="${esc(v)}"></td>
       <td><button class="danger icon" data-a="nm-del" data-n="${esc(n)}" data-k="${esc(k)}" aria-label="${esc(T("nm_del"))}" title="${esc(T("nm_del"))}">✕</button></td></tr>`).join("");
     return `<section class="ed" aria-label="${esc(T("nm_title"))}"><h3>${esc(T("nm_title"))} <code class="key">names</code></h3><p class="hint">${esc(T("nm_help"))}</p>
       ${rows ? `<table class="stack form"><thead><tr><th>${esc(T("nm_key"))}</th><th>${esc(T("nm_val"))}</th><th></th></tr></thead><tbody>${rows}</tbody></table>` : `<div class="card empty">${esc(T("nm_empty"))}</div>`}
-      <div class="row"><input id="nm-k-${sid}" aria-label="${esc(T("nm_key"))}" placeholder="${esc(T("nm_key"))}"><input id="nm-v-${sid}" aria-label="${esc(T("nm_val"))}" placeholder="${esc(T("nm_val"))}">
+      <div class="row"><input type="text" data-free="name-key" autocomplete="off" id="nm-k-${sid}" aria-label="${esc(T("nm_key"))}" aria-describedby="h-nm-${sid}" placeholder="${esc(T("au_nm_key_ph"))}"><input type="text" data-free="name-value" autocomplete="off" id="nm-v-${sid}" aria-label="${esc(T("nm_val"))}" aria-describedby="h-nm-${sid}" placeholder="${esc(T("au_nm_val_ph"))}">
         <button data-a="nm-add" data-n="${esc(n)}">＋ ${esc(T("nm_add"))}</button>
         <button data-a="nm-example" data-n="${esc(n)}">${esc(T("nm_example"))}</button>
-        <button data-a="nm-clear" data-n="${esc(n)}" ${Object.keys(nm).length ? "" : `disabled title="${esc(T("nm_empty"))}"`}>${esc(T("g_inherit_btn"))}</button></div></section>`;
+        <button data-a="nm-clear" data-n="${esc(n)}" ${Object.keys(nm).length ? "" : `disabled title="${esc(T("nm_empty"))}"`}>${esc(T("g_inherit_btn"))}</button></div>
+      <div class="hint" id="h-nm-${sid}">${esc(T("au_nm_key_help"))} ${esc(T("au_nm_val_help"))}</div></section>`;
   }
   namesClick(a, d) {
     const al = this.alertObj(d.n); if (!al) return false; const T = (k, v) => this.t(k, v);
@@ -3581,27 +4066,49 @@ class PtzTrackerPanel extends HTMLElement {
     const out = {}; for (const [n, a] of Object.entries((this.work.alerts || {}).alerts || {})) for (const c of Array.isArray(a.speakers) ? a.speakers : []) (out[c] = out[c] || []).push(n);
     return out;
   }
+  spkField(cam, sp, f, issues) {   // codec = radio, rates = select, go2rtc template = select (+ a short name only for "another")
+    const T = (k, v) => this.t(k, v); const id = `spk-${this.sid(cam)}-${f.k}`; const v = isObj(sp) ? sp[f.k] : undefined;
+    const mine = issues.filter((x) => x.path === `${cam}.${f.k}`); const fe = this.fieldErr[id]; const cs = this.sid(cam);
+    const data = `data-c="spf" data-cam="${esc(cam)}" data-k="${esc(f.k)}"`; const name = `<b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code>`;
+    let label = `<label for="in-${id}">${name}</label>`, input, help, extra = "";
+    if (f.k === "codec") {
+      const known = ["opus", "pcma"]; const cur = v === undefined ? "" : String(v); const opts = [...known, ...(cur && !known.includes(cur) ? [cur] : [])];
+      label = `<div>${name}</div>`; help = T("au_sp_codec_help");
+      input = `<div class="auchecks" role="radiogroup" aria-label="${esc(T(`kl_${f.id}`))}">${opts.map((o) => `<label class="aucheck"><input type="radio" name="spc-${cs}" value="${esc(o)}" ${data} ${(cur || "opus") === o ? "checked" : ""}> <span>${esc(known.includes(o) ? T(`au_sp_codec_${o}`) : T("au_sp_codec_other", { v: o }))}</span></label>`).join("")}</div>`;
+    } else if (f.k === "rate" || f.k === "header_rate") {
+      const common = f.k === "rate" ? [8000, 16000, 22050, 24000, 44100, 48000] : [8000, 16000]; const cur = v === undefined ? "" : Number(v);
+      const opts = [...new Set([...common, ...(cur !== "" && Number.isFinite(cur) ? [cur] : [])])].sort((a, b) => a - b); help = T(f.k === "rate" ? "au_sp_rate_help" : "au_sp_hr_help");
+      input = `<select id="in-${id}" ${data} aria-describedby="h-${id}"><option value="" ${cur === "" ? "selected" : ""}>${esc(T(f.k === "rate" ? "au_sp_rate_auto" : "au_sp_hr_none"))}</option>${opts.map((r) => `<option value="${r}" ${r === cur ? "selected" : ""}>${r} Hz</option>`).join("")}</select>`;
+    } else {
+      const cur = v === undefined ? "" : String(v); const known = ["file", "speaker2x"]; const other = !!this.spkOther[cam] || (cur !== "" && !known.includes(cur)); help = T("au_sp_in_help");
+      const sel = other ? "__other" : cur || "file";
+      input = `<select id="in-${id}" ${data} aria-describedby="h-${id}"><option value="file" ${sel === "file" ? "selected" : ""}>${esc(T("au_sp_in_file"))}</option><option value="speaker2x" ${sel === "speaker2x" ? "selected" : ""}>${esc(T("au_sp_in_2x"))}</option><option value="__other" ${sel === "__other" ? "selected" : ""}>${esc(T("au_sp_in_other"))}</option></select>`;
+      if (other) extra = `<label for="in-${id}-name">${esc(T("au_sp_in_name"))}</label><input type="text" id="in-${id}-name" ${data} data-free="speaker-input" autocomplete="off" autocapitalize="none" spellcheck="false" value="${esc(known.includes(cur) ? "" : cur)}" placeholder="${esc(T("au_sp_in_ph"))}" aria-describedby="h-${id}-name"><div class="hint" id="h-${id}-name">${esc(T("au_sp_in_name_help"))}</div>`;
+    }
+    const range = f.min !== undefined ? ` ${T("g_range", { min: f.min, max: f.max })} ${f.unit}.` : "";
+    return `<div class="sf">${label}${input}${extra}<div class="hint" id="h-${id}">${esc(help)}${esc(range)}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</div>`;
+  }
   rSpeakers() {
     const T = (k, v) => this.t(k, v); const a = this.work.alerts; const spk = isObj(a.speakers) ? a.speakers : {}; const users = this.speakerUsers();
     const free = this.cameras().filter((c) => !(c in spk));
     const cards = Object.entries(spk).map(([cam, sp]) => {
       const used = users[cam] || []; const issues = speakerIssues(sp, cam);
       const del = used.length ? `disabled title="${esc(T("sp_in_use", { l: used.join(", ") }))}"` : `title="${esc(T("sp_del"))}"`;
+      const rest = issues.filter((x) => x.path === cam || !SPEAKER_F.some((f) => `${cam}.${f.k}` === x.path));
       return `<article class="card spk"><header><b>🔊 ${esc(cam)}</b> <span class="hint">${esc(used.length ? T("sp_used_by", { l: used.join(", ") }) : T("sp_unused"))}</span><span class="grow"></span>
         <button class="danger" data-a="spk-del" data-cam="${esc(cam)}" ${del}>${esc(T("sp_del"))}</button></header>
-        <div class="sfgrid">${SPEAKER_F.map((f) => { const id = `spk-${this.sid(cam)}-${f.k}`; const v = isObj(sp) ? sp[f.k] : undefined; const mine = issues.filter((x) => x.path === `${cam}.${f.k}`); const fe = this.fieldErr[id];
-          return `<div class="sf"><label for="in-${id}"><b>${esc(T(`kl_${f.id}`))}</b> <code class="key">${esc(f.k)}</code></label>
-            <input id="in-${id}" data-c="spf" data-cam="${esc(cam)}" data-k="${esc(f.k)}" aria-label="${esc(T(`kl_${f.id}`))}" value="${esc(v === undefined ? "" : v)}" placeholder="${esc(f.def === undefined ? "" : f.def)}" ${f.sugg ? `list="dl-codec"` : ""}>
-            <div class="hint">${esc(T(`kd_${f.id}`))}${f.min !== undefined ? ` (${esc(T("g_range", { min: f.min, max: f.max }))} ${esc(f.unit)})` : ""}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}${mine.length ? this.issueHtml(mine) : ""}</div>`; }).join("")}</div>
-        ${issues.filter((x) => x.path === cam || !SPEAKER_F.some((f) => `${cam}.${f.k}` === x.path)).length ? this.issueHtml(issues.filter((x) => x.path === cam || !SPEAKER_F.some((f) => `${cam}.${f.k}` === x.path))) : ""}</article>`;
+        <div class="sfgrid">${SPEAKER_F.map((f) => this.spkField(cam, sp, f, issues)).join("")}</div>
+        ${rest.length ? this.issueHtml(rest) : ""}</article>`;
     }).join("");
+    const why = !this.cameras().length ? T("au_sp_new_nocam") : T("au_sp_new_none");
     return `<details class="spks" data-adv="spk" ${this.advOpen.spk !== false ? "open" : ""}><summary>${esc(T("al_speakers_title"))} <code class="key">speakers</code></summary>
-      <p class="hint">${esc(T("sp_tip_ed"))} ${esc(T("al_speakers_help"))}</p><datalist id="dl-codec"><option value="opus"><option value="pcma"></datalist>
+      <p class="hint">${esc(T("sp_tip_ed"))} ${esc(T("al_speakers_help"))}</p>
       ${cards || `<div class="card empty">${esc(T("sp_none"))}</div>`}
-      <div class="row"><input id="spk-new" list="spk-cams" aria-label="${esc(T("sp_new_aria"))}" placeholder="${esc(T("sp_new_ph"))}"><datalist id="spk-cams">${free.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+      <div class="row"><select id="spk-new" aria-label="${esc(T("sp_new_aria"))}" aria-describedby="h-spk-new" ${free.length ? "" : `disabled title="${esc(why)}"`}><option value="">${esc(T("au_sp_new_pick"))}</option>${free.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}</select>
         <select id="spk-preset" aria-label="${esc(T("sp_preset_aria"))}">${Object.keys(SPEAKER_EXAMPLES).map((k) => `<option value="${k}">${esc(T(`sp_preset_${k}`))}</option>`).join("")}</select>
-        <button class="primaryish" data-a="spk-add">＋ ${esc(T("sp_add"))}</button>
+        <button class="primaryish" data-a="spk-add" ${free.length ? "" : `disabled title="${esc(why)}"`}>＋ ${esc(T("sp_add"))}</button>
         <button data-a="spk-example" ${free.length ? `title="${esc(T("g_example"))}: ${esc(free[0])}"` : `disabled title="${esc(T("sp_no_free"))}"`}>${esc(T("g_insert"))}</button></div>
+      <div class="hint" id="h-spk-new">${esc(T("au_sp_new_help"))}</div>
       ${this.guideBox("speakers")}</details>`;
   }
   speakerClick(a, d) {
@@ -3617,17 +4124,25 @@ class PtzTrackerPanel extends HTMLElement {
       al.speakers = { ...spk, [cam]: clone(SPEAKER_EXAMPLES.opus_48k) };
     } else if (a === "spk-del") {
       if ((this.speakerUsers()[d.cam] || []).length) return true;   // the button is disabled with the reason; never trust the DOM
-      delete al.speakers[d.cam];
+      delete al.speakers[d.cam]; delete this.spkOther[d.cam];
     }
     this.changed(); return true;
   }
   speakerChange(d, el) {
     const sp = ((this.work.alerts || {}).speakers || {})[d.cam]; if (!isObj(sp)) return;
     const f = SPEAKER_F.find((x) => x.k === d.k); const id = `spk-${this.sid(d.cam)}-${d.k}`; delete this.fieldErr[id];
+    if (d.k === "input" && !d.free) {   // the select: a known template, or "another name" (shows the short text field)
+      if (el.value === "__other") { this.spkOther[d.cam] = true; this.render(); return; }
+      this.spkOther[d.cam] = false; if (el.value === "file" || !el.value) delete sp.input; else sp.input = el.value;
+      this.changed(); return;
+    }
     try {
-      const v = f.t === "integer" ? parseInput("integer", el.value) : el.value.trim() === "" ? null : el.value.trim();
+      let v;
+      if (f.t === "integer") { v = parseInput("integer", el.value); if (v !== null && (v < f.min || v > f.max)) throw err("au_e_range", ""); }
+      else if (d.k === "input") { v = el.value.trim() === "" ? null : el.value.trim(); if (v !== null && !/^[A-Za-z0-9_-]+$/.test(v)) throw err("au_sp_in_bad", ""); }
+      else v = el.value.trim() === "" ? null : el.value.trim();
       if (v === null) delete sp[d.k]; else sp[d.k] = v;
-    } catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_int", { v: ex.v }); this.render(); return; }
+    } catch (ex) { this.fieldErr[id] = ex.key === "au_e_range" ? this.t("au_e_range", { min: f.min, max: f.max, u: f.unit || "" }) : this.t(ex.key || "err_int", { v: ex.v }); this.render(); return; }
     this.changed();
   }
   // ---- JSON advanced tab: live validation with the exact key
@@ -3692,18 +4207,20 @@ class PtzTrackerPanel extends HTMLElement {
       return `<li><button class="card pick ${on ? "on" : ""}" ${on ? 'aria-current="true"' : ""} data-a="alert-pick" data-n="${esc(n)}"><b class="auname">${esc(n)}</b><span class="ausum">${esc(this.alertSentence(n))}</span></button></li>`; }).join("")}</ul>
       ${this.sel.alert ? "" : `<p class="hint">${esc(T("au_pick_hint"))}</p>`}`;
   }
-  auNum(n, k, id, ctxHint) {   // a plain number field: applies on change, back to inherited with one button
-    const T = (k2, v) => this.t(k2, v); const al = this.alertObj(n) || {}; const own = k in al && al[k] !== null;
-    const inh = ((this.work.alerts || {}).alert_defaults || {})[k]; const fid = `au-${this.sid(n)}-${k}`; const fe = this.fieldErr[fid];
+  auNum(n, k, id) {   // a number field with unit, range and the inherited value; applies on change, back to inherited with one button
+    const T = (k2, v) => this.t(k2, v); const isDef = n === AU_DEF; const al = this.alertObj(n) || {}; const own = k in al && al[k] !== null; const m = AU_NUM[k];
+    const dd = ((this.work.alerts || {}).alert_defaults || {})[k]; const fromDef = !isDef && dd !== undefined && dd !== null; const eff = fromDef ? dd : AU_BUILTIN[k];
+    const fid = `au-${this.sid(n)}-${k}`; const fe = this.fieldErr[fid];
+    const btn = T(isDef ? "au_def_clear" : "au_inherit_btn");
     return `<div class="aufield"><label for="in-${fid}"><b>${esc(T(`au_${id}_label`))}</b> <small class="hint">(${esc(T("au_sec_unit"))})</small> <code class="key">${esc(k)}</code></label>
-      <div class="row"><input id="in-${fid}" inputmode="decimal" autocomplete="off" data-c="anum" data-n="${esc(n)}" data-k="${esc(k)}" aria-describedby="h-${fid}" value="${esc(own ? al[k] : "")}" placeholder="${esc(inh !== undefined ? T("au_num_inherit", { v: inh }) : T("au_num_empty"))}">
-        <button data-a="au-inherit" data-n="${esc(n)}" data-k="${esc(k)}" ${own ? `title="${esc(T("au_inherit_btn"))}"` : `disabled title="${esc(T("au_not_own"))}"`}>${esc(T("au_inherit_btn"))}</button></div>
-      <div class="hint" id="h-${fid}">${esc(T(`au_${id}_help`))}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</div>`;
+      <div class="row">${this.numInput({ id: `in-${fid}`, data: `data-c="anum" data-n="${esc(n)}" data-k="${esc(k)}"`, value: own ? al[k] : "", min: m.min, max: m.max, step: m.step, ph: T("au_num_inherit", { v: eff }), unit: m.unit, desc: `h-${fid}` })}
+        <button data-a="au-inherit" data-n="${esc(n)}" data-k="${esc(k)}" ${own ? `title="${esc(btn)}"` : `disabled title="${esc(T(isDef ? "au_def_not_set" : "au_not_own"))}"`}>${esc(btn)}</button></div>
+      <div class="hint" id="h-${fid}">${esc(T(`au_${id}_help`))} ${esc(T("au_num_range", { min: m.min, max: m.max, u: m.unit }))} ${esc(T(fromDef ? "au_num_inh_def" : "au_num_inh_builtin", { v: eff, u: m.unit }))}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</div>`;
   }
   rAlertWhere(n) {
-    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const a = this.work.alerts; const cfg = isObj(a.speakers) ? a.speakers : {};
+    const T = (k, v) => this.t(k, v); const isDef = n === AU_DEF; const al = this.alertObj(n) || {}; const a = this.work.alerts; const cfg = isObj(a.speakers) ? a.speakers : {};
     const own = "speakers" in al; const cur = Array.isArray(this.alertEff(n, "speakers")) ? this.alertEff(n, "speakers") : [];
-    const known = Object.keys(cfg); const missing = cur.filter((c) => !known.includes(c));
+    const known = Object.keys(cfg); const missing = cur.filter((c) => !known.includes(c)); const btn = T(isDef ? "au_def_clear" : "au_inherit_btn");
     const row = (c, ok) => { const id = `au-spk-${this.sid(n)}-${this.sid(c)}`; const sp = cfg[c];
       return `<label class="aucheck" for="${id}"><input type="checkbox" id="${id}" data-c="aspk" data-n="${esc(n)}" data-s="${esc(c)}" ${cur.includes(c) ? "checked" : ""}>
         <span class="auname">🔊 ${esc(c)}</span>${ok && isObj(sp) && sp.codec ? ` <small class="hint">${esc(sp.rate ? T("au_spk_fmt", { c: sp.codec, r: sp.rate }) : String(sp.codec))}</small>` : ""}
@@ -3711,11 +4228,12 @@ class PtzTrackerPanel extends HTMLElement {
     const body = known.length || missing.length ? `<div class="auchecks" role="group" aria-label="${esc(T("au_sec_where"))}">${[...known, ...missing].map((c) => row(c, known.includes(c))).join("")}</div>`
       : `<div class="info">ℹ ${esc(T("au_spk_none"))}</div><button data-a="au-goto-spk">${esc(T("au_spk_goto"))}</button>`;
     const bad = alertIssues(al, cfg, n).filter((x) => x.path === "speakers" && x.key !== "al_e_speaker");
-    return `<fieldset class="ausec"><legend>${esc(T("au_sec_where"))}</legend><p class="hint">${esc(T("au_where_help"))}</p>${own ? "" : (cur.length ? `<div class="info">ℹ ${esc(T("au_spk_inherited"))}</div>` : "")}${body}
-      <div class="row"><button data-a="au-inherit" data-n="${esc(n)}" data-k="speakers" ${own ? `title="${esc(T("au_inherit_btn"))}"` : `disabled title="${esc(T("au_not_own"))}"`}>${esc(T("au_inherit_btn"))}</button></div>${bad.length ? this.issueHtml(bad) : ""}</fieldset>`;
+    return `<fieldset class="ausec"><legend>${esc(T("au_sec_where"))}</legend><p class="hint">${esc(T(isDef ? "au_def_where_help" : "au_where_help"))}</p>${own || isDef ? "" : (cur.length ? `<div class="info">ℹ ${esc(T("au_spk_inherited"))}</div>` : "")}${body}
+      <div class="row"><button data-a="au-inherit" data-n="${esc(n)}" data-k="speakers" ${own ? `title="${esc(btn)}"` : `disabled title="${esc(T(isDef ? "au_def_not_set" : "au_not_own"))}"`}>${esc(btn)}</button></div>${bad.length ? this.issueHtml(bad) : ""}</fieldset>`;
   }
   rAlertWhen(n) {
-    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const mode = schedMode(al); const sid = this.sid(n);
+    const T = (k, v) => this.t(k, v); const isDef = n === AU_DEF; const al = this.alertObj(n) || {}; let mode = schedMode(al); const sid = this.sid(n);
+    if (isDef && mode === "inherit") mode = "always";
     const inhRows = schedRows(((this.work.alerts || {}).alert_defaults || {}).schedule);
     const inhTxt = inhRows.length ? inhRows.map((r) => (r.raw !== undefined ? r.raw : T("au_range", { a: r.from, b: r.to }))).join(", ") : T("au_when_none");
     const opt = (v, label) => `<label class="aucheck"><input type="radio" name="au-when-${sid}" value="${v}" data-c="asm" data-n="${esc(n)}" ${mode === v ? "checked" : ""}> <span>${esc(label)}</span></label>`;
@@ -3728,14 +4246,14 @@ class PtzTrackerPanel extends HTMLElement {
         <div class="row"><label for="in-au-w-${sid}-${i}-f">${esc(T("au_win_from"))}</label><input type="time" id="in-au-w-${sid}-${i}-f" value="${esc(r.from)}" data-c="awf" data-n="${esc(n)}" data-i="${i}" data-f="from">
         <label for="in-au-w-${sid}-${i}-t">${esc(T("au_win_to"))}</label><input type="time" id="in-au-w-${sid}-${i}-t" value="${esc(r.to)}" data-c="awf" data-n="${esc(n)}" data-i="${i}" data-f="to">${del}</div>
         ${schedWraps(r) ? `<div class="info">ℹ ${esc(T("au_win_next"))}</div>` : ""}${r.from === r.to ? `<div class="info">ℹ ${esc(T("au_w_same"))}</div>` : ""}${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</div>`; }).join("");
-    return `<fieldset class="ausec"><legend>${esc(T("au_sec_when"))}</legend><p class="hint">${esc(T("au_when_help"))}</p>
-      <div role="radiogroup" aria-label="${esc(T("au_when_aria"))}">${opt("inherit", T("au_when_inherit", { v: inhTxt }))}${opt("always", T("au_when_always"))}${opt("windows", T("au_when_windows"))}</div>
+    return `<fieldset class="ausec"><legend>${esc(T("au_sec_when"))}</legend><p class="hint">${esc(T(isDef ? "au_def_when_help" : "au_when_help"))}</p>
+      <div role="radiogroup" aria-label="${esc(T("au_when_aria"))}">${isDef ? opt("always", T("au_def_when_always")) : `${opt("inherit", T("au_when_inherit", { v: inhTxt }))}${opt("always", T("au_when_always"))}`}${opt("windows", T("au_when_windows"))}</div>
       ${mode === "windows" ? `${wins}<button data-a="au-win-add" data-n="${esc(n)}">＋ ${esc(T("au_win_add"))}</button>` : ""}
       ${this.auNum(n, "cooldown_s", "cool")}</fieldset>`;
   }
   rAlertEditor(n) {
     const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const sid = this.sid(n);
-    const zones = this.alertZones(n); const noteKey = "comment" in al && !("note" in al) ? "comment" : "note";
+    const zones = this.alertZones(n); const noteKey = "comment" in al && !("note" in al) ? "comment" : "note"; const noteVal = al[noteKey] === undefined ? "" : String(al[noteKey]);
     return `<section class="aued" id="au-editor" aria-labelledby="au-h-${sid}">
       <div class="row"><button class="linkish" data-a="au-list">${esc(T("au_list_back"))}</button></div>
       <h2 id="au-h-${sid}" class="auname">${esc(T("au_editing"))}: ${esc(n)}</h2>
@@ -3744,20 +4262,22 @@ class PtzTrackerPanel extends HTMLElement {
       <fieldset class="ausec"><legend>${esc(T("au_sec_what"))}</legend><p class="hint">${esc(T("au_sound_help"))}</p>${this.rSteps(n)}</fieldset>
       ${this.rAlertWhere(n)}${this.rAlertWhen(n)}
       <fieldset class="ausec"><legend>${esc(T("au_sec_msg"))}</legend>${this.rObjForm("notify", `alert:${n}`)}</fieldset>
-      <fieldset class="ausec"><legend>${esc(T("au_sec_clip"))}</legend>${this.rObjForm("clip", `alert:${n}`)}${this.auNum(n, "lead_s", "lead")}${this.auNum(n, "tail_s", "tail")}</fieldset>
+      <fieldset class="ausec"><legend>${esc(T("au_sec_clip"))}</legend>${this.rObjForm("clip", `alert:${n}`)}</fieldset>
       <details class="adv ausec" data-adv="auadv" ${this.advOpen.auadv ? "open" : ""}><summary>${esc(T("au_sec_adv"))}</summary><p class="hint">${esc(T("au_adv_help"))}</p>
-        ${this.auNum(n, "max_seconds", "max")}
+        ${this.auNum(n, "max_seconds", "max")}${this.auNum(n, "lead_s", "lead")}${this.auNum(n, "tail_s", "tail")}
         <div class="aufield"><label for="in-au-note-${sid}"><b>${esc(T("au_note_label"))}</b> <code class="key">${noteKey}</code></label>
-          <input id="in-au-note-${sid}" data-c="anote" data-n="${esc(n)}" data-k="${noteKey}" aria-describedby="h-au-note-${sid}" value="${esc(al[noteKey] === undefined ? "" : al[noteKey])}"><div class="hint" id="h-au-note-${sid}">${esc(T("au_note_help"))}</div></div>
+          <textarea id="in-au-note-${sid}" rows="2" data-c="anote" data-n="${esc(n)}" data-k="${noteKey}" aria-describedby="h-au-note-${sid} c-au-note-${sid}" placeholder="${esc(T("au_note_ph"))}">${esc(noteVal)}</textarea>
+          <div class="hint" id="h-au-note-${sid}">${esc(T("au_note_help"))}</div><div class="hint" id="c-au-note-${sid}">${esc(T("au_note_count", { c: noteVal.length }))}</div></div>
         ${this.rNames(n)}</details>
       <details class="ausec" data-adv="autest" ${this.advOpen.autest ? "open" : ""}><summary>${esc(T("au_test_title"))}</summary><p class="hint">${esc(T("au_test_body"))}</p>
         <button data-a="tab" data-v="journal">${esc(T("au_test_btn"))}</button></details>
       <div class="row"><button class="danger" data-a="alert-del" data-n="${esc(n)}" aria-label="${esc(T("au_del_aria", { n }))}">${esc(T("au_del"))}</button></div></section>`;
   }
   alertUxClick(a, d) {
-    const al = this.alertObj(d.n); const T = (k, v) => this.t(k, v);
+    const al = this.alertObj(d.n, true); const T = (k, v) => this.t(k, v);
     if (a === "au-list") { const l = this.q("#au-list"); if (l && typeof l.scrollIntoView === "function") l.scrollIntoView({ block: "start" }); return true; }
     if (a === "au-goto-spk") { this.advOpen.spk = true; this.render(); return true; }
+    if (a === "au-play") { this.auPlay(d); return true; }
     if (!al) return a.startsWith("au-");
     if (a === "au-inherit") { if (["speakers", "cooldown_s", "max_seconds", "lead_s", "tail_s"].includes(d.k)) { delete al[d.k]; delete this.fieldErr[`au-${this.sid(d.n)}-${d.k}`]; this.changed(); } return true; }
     if (a === "au-win-add") { al.schedule = [...(Array.isArray(al.schedule) ? al.schedule : []), "08:00-22:00"]; this.changed(); return true; }
@@ -3765,35 +4285,40 @@ class PtzTrackerPanel extends HTMLElement {
     return a.startsWith("au-");
   }
   alertUxChange(d, el) {
-    if (!["aspk", "asm", "awf", "anum", "anote"].includes(d.c)) return false;
-    const al = this.alertObj(d.n); if (!al) return true; const T = (k, v) => this.t(k, v); const a = this.work.alerts;
+    if (!["aspk", "asm", "awf", "anum", "anote", "aprevsim"].includes(d.c)) return false;
+    if (d.c === "aprevsim") { this.prevSim = !!el.checked; this.render(); return true; }
+    const al = this.alertObj(d.n, true); if (!al) return true; const T = (k, v) => this.t(k, v); const a = this.work.alerts;
     if (d.c === "aspk") {
       const cfg = isObj(a.speakers) ? Object.keys(a.speakers) : []; const cur = Array.isArray(this.alertEff(d.n, "speakers")) ? this.alertEff(d.n, "speakers") : [];
       const all = [...new Set([...cfg, ...cur])]; al.speakers = all.filter((c) => (c === d.s ? el.checked : cur.includes(c)));
     } else if (d.c === "asm") {
-      if (el.value === "inherit") delete al.schedule; else if (el.value === "always") al.schedule = [];
-      else { const inh = ((a.alert_defaults || {}).schedule); al.schedule = Array.isArray(al.schedule) && al.schedule.length ? al.schedule : Array.isArray(inh) && inh.length ? clone(inh) : ["08:00-22:00"]; }
+      if (el.value === "inherit" || (d.n === AU_DEF && el.value === "always")) delete al.schedule; else if (el.value === "always") al.schedule = [];
+      else { const inh = ((a.alert_defaults || {}).schedule); al.schedule = Array.isArray(al.schedule) && al.schedule.length ? al.schedule : d.n !== AU_DEF && Array.isArray(inh) && inh.length ? clone(inh) : ["08:00-22:00"]; }
     } else if (d.c === "awf") {
       const rows = schedRows(al.schedule); const r = rows[Number(d.i)]; const id = `au-win-${this.sid(d.n)}-${d.i}`; delete this.fieldErr[id];
       if (!r || r.raw !== undefined) return true;
       if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(el.value || "")) { this.fieldErr[id] = T("au_e_time"); this.render(); return true; }
       r[d.f] = el.value; al.schedule = schedSerialize(rows);
     } else if (d.c === "anum") {
-      const id = `au-${this.sid(d.n)}-${d.k}`; delete this.fieldErr[id];
-      try { const v = parseInput("number", el.value); if (v === null) delete al[d.k]; else if (v < 0) throw err("g_e_nonneg", d.k); else al[d.k] = v; }
-      catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v, f: d.k }); this.render(); return true; }
+      const id = `au-${this.sid(d.n)}-${d.k}`; delete this.fieldErr[id]; const m = AU_NUM[d.k];
+      try { const v = parseInput("number", el.value); if (v === null) delete al[d.k]; else if (v < 0) throw err("g_e_nonneg", d.k); else if (m && (v < m.min || v > m.max)) throw err("au_e_range", d.k); else al[d.k] = v; }
+      catch (ex) { this.fieldErr[id] = ex.key === "au_e_range" ? T("au_e_range", { min: m.min, max: m.max, u: m.unit }) : this.t(ex.key || "err_num", { v: ex.v, f: d.k }); this.render(); return true; }
     } else if (d.c === "anote") { const v = (el.value || "").trim(); if (v) al[d.k] = v; else delete al[d.k]; }
     this.changed(); return true;
+  }
+  rDefaultsEd() {   // "Values for all alerts": the same guided editors as an alert, writing alert_defaults
+    const T = (k, v) => this.t(k, v); const n = AU_DEF;
+    return `<p class="hint">${esc(T("alert_layers"))} ${esc(T("au_def_intro"))}</p>${this.rAlertWhere(n)}${this.rAlertWhen(n)}
+      <fieldset class="ausec"><legend>${esc(T("au_def_audio"))}</legend>${this.auNum(n, "max_seconds", "max")}${this.auNum(n, "lead_s", "lead")}${this.auNum(n, "tail_s", "tail")}</fieldset>
+      ${this.rObjForm("notify", "adefaults")}${this.rObjForm("clip", "adefaults")}`;
   }
 
   r_alerts() {
     const T = (k, v) => this.t(k, v);
-    const a = this.work.alerts; const names = Object.keys(a.alerts || {});
-    const add = `<div class="row"><label for="alert-new">${esc(T("au_new_label"))}</label><input id="alert-new" autocomplete="off" placeholder="${esc(T("alert_new_ph"))}"><button data-a="alert-add">＋ ${esc(T("alert_add"))}</button></div>`;
+    const a = this.work.alerts;
+    const add = `<div class="row"><label for="alert-new">${esc(T("au_new_label"))}</label><input type="text" data-free="alert-name" id="alert-new" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="h-alert-new" placeholder="${esc(T("au_new_ph"))}"><button data-a="alert-add">＋ ${esc(T("alert_add"))}</button></div><div class="hint" id="h-alert-new">${esc(T("au_new_help"))}</div>`;
     const aform = this.sel.alert && (a.alerts || {})[this.sel.alert] ? this.rAlertEditor(this.sel.alert) : "";
-    const d = a.alert_defaults || {};
-    const dform = `<details data-adv="adef" ${this.advOpen.adef ? "open" : ""}><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary><p class="hint">${esc(T("alert_layers"))} ${esc(T("al_keys_help"))}</p><table class="stack form">${ALERT_KEYS.filter(([k]) => !EDITOR_KEYS.includes(k)).map(([k, w]) => this.fieldRow("adefaults", { key: k, widget: w, value: d[k], overridden: k in d, origin: k in d ? "alert_defaults" : "unset" })).join("")}</table>
-      ${this.rObjForm("notify", "adefaults")}${this.rObjForm("clip", "adefaults")}</details>`;
+    const dform = `<details data-adv="adef" ${this.advOpen.adef ? "open" : ""}><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary>${this.rDefaultsEd()}</details>`;
     return `<section class="au" aria-label="${esc(T("tab_alerts"))}"><p class="hint">${esc(T("au_intro"))}</p>${this.rAlertList()}${add}${aform}
       <label class="block aucheck"><input type="checkbox" ${a.silent_notify !== false ? "checked" : ""} data-c="snotify"> <span>${esc(T("al_silent_notify"))}</span></label>${dform}${this.rSpeakers()}</section>`;
   }
@@ -4547,6 +5072,17 @@ a.btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;bo
 .au .aufield{margin:10px 0} .au .aufield input:not([type=checkbox]),.au .auwin input[type=time]{min-height:40px;box-sizing:border-box} .au .aufield label{display:block;margin:0 0 4px}
 .au .hint,.au .info,.au code.key,.au legend{overflow-wrap:anywhere;min-width:0} .au header{flex-wrap:wrap} .au article,.au .card{min-width:0;max-width:100%;box-sizing:border-box}
 .au .info{color:var(--inf)} .au .aufield input[inputmode]{max-width:100%;flex:1 1 160px}
+.au .aucat{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px} .au .aucard{border:1px solid var(--divider-color,#ccc);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;min-width:0;margin:0}
+.au .aucard p{margin:2px 0} .au .aulike{color:var(--primary-text-color);font-size:13px} .au .aucard .row{margin-top:auto} .au .audur{margin-left:8px;color:var(--secondary-text-color,#727272);font-size:12px}
+.au details.aucatbox{border:1px dashed var(--divider-color,#ccc);border-radius:10px;padding:4px 10px;margin:10px 0} .au details.aucatbox>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.au .aumeter{height:12px;border-radius:6px;background:var(--divider-color,#ccc);overflow:hidden;margin:6px 0} .au .aumeter>span{display:block;height:100%;background:var(--ok,#2e7d32)} .au .aumeter.over>span{background:var(--inf,#0277bd)}
+.au .aunum{display:flex;align-items:center;gap:6px;min-width:0} .au .aunum input{flex:1 1 120px;min-width:0;box-sizing:border-box} .au .aunum input[type=number]{min-height:44px} .au .auunit{color:var(--secondary-text-color,#727272);white-space:nowrap}
+.au .aunote{border-left:3px solid var(--divider-color,#ccc);padding:6px 10px;margin:8px 0} .au .auchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.au .auchip{position:relative;display:inline-flex;margin:0} .au .auchip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.au .auchip span{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border:1px solid var(--divider-color,#ccc);border-radius:22px;box-sizing:border-box}
+.au .auchip input:checked+span{background:var(--primary-color,#03a9f4);color:var(--text-primary-color,#fff);border-color:var(--primary-color,#03a9f4)} .au .auchip input:focus-visible+span{outline:2px solid var(--primary-color,#03a9f4);outline-offset:2px}
+.au textarea{width:100%;box-sizing:border-box;min-height:64px} .au input[type=range]{flex:1 1 140px;min-height:44px} .au input[type=text]{max-width:100%;box-sizing:border-box} .au .aufields{display:grid;gap:4px}
+.au select{max-width:100%;min-height:44px;box-sizing:border-box} .au .aumeter>span{transition:none}
 @media (max-width:700px){
   .au .aulist{grid-template-columns:1fr} .au fieldset.ausec{padding:6px 8px} .au .auwin .row input[type=time]{flex:1 1 40%;min-height:44px}
   .au button.icon{min-width:44px;min-height:44px}   .au .aufield .row button{flex:1 1 100%} .au button{white-space:normal;overflow-wrap:anywhere;max-width:100%} .au summary{min-height:44px;display:flex;align-items:center}

@@ -26,3 +26,36 @@ Examples use generic names only (`cam1`, `speaker1`, `a1`).
 
 ## Status after implementation
 Fixed: 1, 2, 4, 5, 6, 7, 8, 9, 10, 11. Deferred: 3 (test button, needs an HA-side command), shared tab bar ARIA, alert-defaults block layout. Layout measured in a real browser at 360/390/420 px: no horizontal overflow, every measured control ≥ 44 px (see PR).
+
+Update: the alert-defaults block layout and the browser-side half of finding 3 are addressed in round 2 below.
+
+## Round 2 — guided controls and a sound editor (owner feedback on PR #6)
+
+Owner feedback: *"in Alert settings the form components are still text inputs where I do not know what values to put;
+for sounds there is no form to ADD sounds or to UNDERSTAND which ones exist and how they sound."* Valid values below come
+from `tracker/alert_player.py` (render / tone_steps / notify / schedule_clip / speaker format) and `docs/zone-alerts.md`.
+
+| # | Finding | Fix |
+|---|---------|-----|
+| 12 | Numbers were `<input>` with `inputmode`, no unit/min/max; the notify/clip tables and speaker fields were free text with a grey placeholder as the only hint. | `type=number` with unit, `min`/`max`/`step` (integers step 1), the inherited value as placeholder **and** as a sentence ("Empty = uses 60 s (factory value)"); out-of-range values are refused with a message and never stored. |
+| 13 | Notify `to` was a comma list; speaker `codec`, `rate`, `header_rate`, `input` were text. | `to` = one checkbox per defined notifier (an undefined one stays visible with a note); `codec` = radio (opus/pcma, an unknown value stays visible); rates = select of common values; `input` = select (`file` default, `speaker2x`, *Another name…* reveals a validated short field). |
+| 14 | "Values for all alerts" was a generic key table (text inputs + Set/Reset per row). | The same guided editors as an alert (speaker checkboxes, hour windows, numbers with the factory value, notify/clip forms) writing `alert_defaults`; an emptied `alert_defaults` is not left behind as `{}`. |
+| 15 | TTS text, `text_anon` and the note were one-line inputs / generic textareas without help. | Textareas with an example placeholder; TTS shows characters and estimated seconds (≈ 14 chars/s, labelled as an estimate); `{name}` explained. |
+| 16 | Help said `max_seconds`/`lead_s`/`tail_s` "empty = none / no cap", and `lead_s`/`tail_s` sat under *Video clip*. | Real defaults (8 / 0.2 / 0.6 s, from `alert_player.render`) in the help; both moved to *Advanced options* (they are audio padding, not video). |
+| 17 | No way to add a sound by understanding it: a bare `<select>` with the type name. | *Add a sound* catalogue (description + how it sounds + Hear + Add), ready-made sounds, per-step estimated length, total-vs-`max_seconds` meter (informational), melody note picker (C4..B6 ↔ Hz, duration chips) with raw JSON under *Advanced*. |
+| 3 (revisited) | No way to hear a sound. | **Browser preview** (WebAudio) per step / note / catalogue entry / whole alert, user gesture only, Stop on the same button, explicit "approximate" note, optional small-speaker low-pass, voice shown as text + estimate. *Play on the real speaker* is **still deferred** (needs an HA command + tracker contract). |
+
+Text inputs that remain (closed allowlist, enforced by `tests/ha/test_panel_alerts_sounds.py`): new alert name,
+notify title, notify "unknown" word, identity key / spoken name pairs, custom go2rtc template name. Each has an
+example placeholder and a helper line saying what is valid.
+
+Deviation from the brief: the note picker spans **C4..B6** (not B5) because the documented example melody uses 1175 Hz
+(D6); 880 Hz = A5.
+
+### Status after round 2
+Fixed: 12–17, and 3 as a browser-side approximation. Deferred: playing on the real speaker (HA WebSocket command +
+tracker contract), the shared tab bar ARIA. Layout measured in headless Chrome with a real DOM at 360 / 390 / 1280 px
+(ES and EN, every `<details>` open): no horizontal overflow, every control ≥ 44 px on the 360/390 mobile layout; the
+1280 px desktop layout keeps the 34 px buttons of the earlier passes. A real-Chrome click test created the
+AudioContext only on the click, ran without errors for step / note / catalogue / preset / whole-alert playback, and an
+offline render of the whole alert was non-silent, free of NaN and cut at the available length.

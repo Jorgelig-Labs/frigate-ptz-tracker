@@ -233,12 +233,7 @@ pensarías:
 
 Dentro del editor también encontrarás:
 
-* **Pasos (sonidos y voz)**: la alerta ejecuta sus pasos de arriba abajo. Elige un tipo (*Pitidos, Sirena, Tono,
-  Melodía, Pausa, Voz*) y pulsa **Agregar paso**; cada tarjeta muestra sus campos con la unidad y el rango permitido, y
-  los botones subir / bajar / quitar. La línea de arriba lo resume («2 pitidos, luego dice «…»»). En un paso de *Voz*
-  escribe `{name}` donde debe ir el nombre de la persona reconocida; rellena **Texto si no hay nombre** (`text_anon`)
-  para que la frase tenga sentido con una persona no reconocida. **Insertar ejemplo** agrega tres pasos de ejemplo;
-  **Restaurar valor por defecto** los quita todos.
+* **Pasos (sonidos y voz)**: mira *Sonidos: catálogo, melodía y vista previa* más abajo.
 * **Mensaje con foto** y **Clip de video**: elige *Heredar* (usa «Valores de todas las alertas»), *Desactivado para esta
   alerta* o *Ajustar aquí*; un campo vacío usa el valor heredado o el de fábrica, que se ve en gris. **Volver al
   heredado** quita el ajuste.
@@ -246,6 +241,41 @@ Dentro del editor también encontrarás:
 * **Formato de cada bocina** (al final de la pestaña): **Agregar bocina** con el nombre de la cámara y un formato
   inicial (Opus 48 kHz o el de Xiaomi MISS 16 kHz). Una bocina que todavía usa una alerta no se puede quitar; el botón
   dice cuáles.
+
+Cada campo es el control que corresponde a lo que guarda: los **números** muestran su unidad, mínimo y máximo y, si
+los dejas vacíos, el valor que heredan («Vacío = usa 60 s (valor de fábrica)»); un valor fuera de rango se rechaza con
+un mensaje; **quién recibe el mensaje** son casillas; el **códec** de la bocina es una elección (opus / pcma), las
+**frecuencias** y la **plantilla de entrada** de go2rtc son listas (*Otro nombre…* solo si la tuya no aparece); el
+texto de la voz y la **nota** son cuadros de texto que muestran un ejemplo y cuentan caracteres. Los únicos campos de
+una línea que quedan son: el nombre de la alerta nueva, el **título** del mensaje, la palabra que sale cuando nadie es
+reconocido, los pares identidad → nombre que se dice y el nombre de una plantilla propia; cada uno muestra un ejemplo y
+dice qué es válido. **Valores de todas las alertas** (casi al final) usa los mismos controles: bocinas, horarios,
+espera, duración máxima, mensaje y clip.
+
+#### Sonidos: catálogo, melodía y vista previa
+
+Dentro de **1. Qué suena**:
+
+* **Agregar un sonido** lista los seis tipos con una descripción sencilla y cómo suena: *Pitidos* («4 pitidos cortos a
+  1200 Hz»), *Sirena*, *Tono*, *Melodía*, *Pausa* y *Voz* (la lee el servidor de voz). **＋ Agregar** lo pone al final;
+  **▶ Escuchar** reproduce un ejemplo. **Sonidos listos para usar** (*Alerta corta*, *Sirena*, *Campanita*, *Aviso con
+  voz*) insertan pasos ya rellenados y válidos; después cambia lo que quieras.
+* Cada tarjeta de paso muestra su duración estimada, **▶ Escuchar** de ese paso, sus campos (unidad y rango) y los
+  botones subir / bajar / quitar. Un **medidor** compara el total con el espacio disponible (`max_seconds` menos el
+  silencio del inicio y del final); si el sonido es más largo, una nota dice que el final se cortará con un
+  desvanecido y dónde subir el límite. La voz cuenta ≈ 14 caracteres por segundo (es una estimación).
+* **Melodía**: elige cada nota por su nombre (C4 = do central … B6) y toca su duración (0.1 / 0.2 / 0.4 / 0.8 s);
+  **▶ Escuchar** reproduce una nota; *Silencio* deja un espacio. *Avanzado: notas como JSON* muestra la lista cruda.
+* En un paso de *Voz* escribe `{name}` donde va el nombre de la persona reconocida y rellena **Texto si no hay nombre**
+  (`text_anon`). El cuadro muestra el conteo de caracteres y los segundos estimados.
+* **Escuchar toda la alerta** reproduce todos los pasos en orden. La vista previa la genera **tu navegador**
+  (WebAudio), empieza solo cuando tocas y es **aproximada**: la bocina real suena más delgada, algunas cámaras
+  reproducen a 8 kHz y no pasan los tonos agudos (marca *Simular una bocina pequeña* para oír una versión sin agudos) y
+  su volumen lo fija la cámara. La **voz no se puede previsualizar** (la genera el servidor de voz): la tarjeta muestra
+  el texto y los segundos estimados, y la vista de toda la alerta deja un silencio de esa duración. Todavía no hay un
+  botón que suene en la bocina real; el panel no puede hacerlo sin un comando nuevo de Home Assistant (queda como
+  siguiente paso).
+* **Insertar ejemplo** agrega tres pasos de ejemplo; **Restaurar valor por defecto** los quita todos.
 
 Lo que sigue siendo JSON (calibración de zonas, estructuras de cámara, la pestaña *JSON avanzado*) tiene una sección
 **Formato y valores permitidos**: las claves, su tipo, unidad y valor por defecto, un ejemplo y validación en vivo que

@@ -92,7 +92,7 @@ const pick = (p, n) => { click(p, { a: "alert-pick", n }); };
   change(p, { value: "", dataset: { c: "anum", n: "a1", k: "cooldown_s" } }); out.cool_cleared = "cooldown_s" in al(p, "a1");
   change(p, { value: "recordar", dataset: { c: "anote", n: "a1", k: "note" } }); out.note = al(p, "a1").note;
   // steps so the result is a complete alert
-  stubs["#st-new-a1"] = { value: "beeps" }; click(p, { a: "st-add", n: "a1" });
+  click(p, { a: "st-add", n: "a1", t: "beeps" });
   out.final_alerts = J(p.work.alerts);
   p.render(); out.final_html = html(p); out.errors_after = p.clientErrors().map((x) => x.text);
   // every override can be removed
@@ -225,9 +225,9 @@ class PanelAlertsUxTest(unittest.TestCase):
         o = self.out
         self.assertEqual((o["spk_1"], o["spk_2"], o["spk_3"]), (["cam1"], ["cam1", "cam2"], ["cam2"]))
         h = o["editor_es_html"]
-        self.assertEqual(len(re.findall(r'data-c="aspk"', h)), 2)             # one per configured speaker
+        self.assertEqual(len(re.findall(r'data-c="aspk" data-n="a1"', h)), 2)  # one per configured speaker (the defaults block has its own)
         self.assertIn("ya no está configurada", _strip(o["missing_html"]))     # unknown speaker stays visible
-        self.assertEqual(len(re.findall(r'data-c="aspk"[^>]*checked', o["missing_html"])), 1)
+        self.assertEqual(len(re.findall(r'data-c="aspk" data-n="a3"[^>]*checked', o["missing_html"])), 1)
 
     def test_numbers_apply_and_can_go_back_to_inherited(self):
         o = self.out
@@ -288,6 +288,10 @@ class PanelAlertsUxTest(unittest.TestCase):
         self.assertGreater(len(es), 60)
         body = re.sub(r'^\s*"au_[a-z_0-9]+":.*$', "", self.src, flags=re.M)        # code only, not the dictionary entries
         used = set(re.findall(r'"(au_[a-z_0-9]+)"', body)) | {f"au_{x}_{y}" for x in ("cool", "lead", "tail", "max") for y in ("label", "help")}
+        for tpl in set(re.findall(r"(au_[a-z_0-9]*\$\{[^}]*\}[a-z_0-9]*)", body)):    # keys built from a template literal: au_cat_${s}_desc
+            rx = re.compile("^" + re.sub(r"\\\$\\\{[^}]*\\\}", "[a-z0-9]+", re.escape(tpl)) + "$")
+            if len(tpl.split("$")[0]) > len("au_"):
+                used |= {k for k in es if rx.match(k)}
         for k in used:
             self.assertIn(k, es, f"{k} used but not defined")
         unused = [k for k in es if k not in used]
