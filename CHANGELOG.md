@@ -27,6 +27,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Home Assistant integration
 
+- Panel: **🔊 Try this voice** in a Voice step (and for `text_anon`): Home Assistant asks the voice server configured in
+  `alerts.json` `tts` (Wyoming or http, the one the alert player uses) for a short WAV and the browser plays it only
+  after a tap, with `{name}` read as a sample name, loading / informational error states (server unreachable, timeout,
+  rate limited, bad config), a note that the real speaker may sound different (8 kHz) and the existing small-speaker
+  low-pass option. New admin-only websocket command `ptz_tracker/tts_preview` (text <= 300 characters, audio <= 12 s,
+  one at a time, <= 8 per minute, nothing sent over MQTT, no tracker change). ES/EN.
+- Design only (no code): `docs/design/custom-audio-steps.md` — why custom audio clips (a `file` step) need a tracker-side
+  change and the proposed design, risks and effort.
+
 - Panel: **no more raw JSON for alert sounds and speakers.** The Alerts tab now has a step editor (beeps, siren, tone,
   melody, pause, voice with `{name}` / `text_anon` explained, units, ranges, reorder, one-line summary, `max_seconds`
   warning), a speaker editor (add/remove, `codec`/`rate`/`header_rate`/`input`; an in-use speaker cannot be removed),

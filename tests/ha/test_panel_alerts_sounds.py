@@ -159,7 +159,7 @@ const disabledNoWhy = (h) => (h.match(/<(?:button|select|input|textarea)\b[^>]*>
   p.work.alerts.alerts.a1.steps = []; p.render(); out.d_empty_all_btn = (html(p).match(/<button disabled title="[^"]*">▶ Escuchar toda la alerta<\/button>/) || [""])[0];
   p.work.alerts.alerts.a1.steps = [{ type: "tts", text: "Hola {name}, bienvenido." }, { type: "pause", seconds: 0.5 }]; p.render();
   out.d_voice_only_btn = (html(p).match(/<button disabled title="[^"]*">▶ Escuchar toda la alerta<\/button>/) || [""])[0];
-  out.d_voice_card = text(p).match(/La voz no se puede previsualizar aquí\. Dirá:[^]*?s\./)?.[0] || "";
+  out.d_voice_card = text(p).match(/La voz la genera el servidor de voz\. Dirá:[^]*?s\./)?.[0] || "";
 
   // ---- E. meter
   al(p, "a1").steps = [{ type: "siren", seconds: 5 }, { type: "tts", text: "Atención, hay alguien en la mesa, por favor retírese ahora" }]; p.render();
@@ -362,7 +362,7 @@ class PanelAlertsSoundsTest(unittest.TestCase):
         t = _strip(self.out["a_html"])
         for w in ("Agregar un sonido", "Sonidos listos para usar", "Alerta corta", "Sirena", "Campanita", "Aviso con voz",
                   "Suena como: 4 pitidos cortos a 1200 Hz (≈ 1.2 s)", "una sirena que sube y baja entre 600 y 1000 Hz",
-                  "notas tipo campanita", "silencio", "Solo se oye en la bocina real"):
+                  "notas tipo campanita", "silencio", "Probar esta voz"):
             self.assertIn(w, t, w)
         h = self.out["a_html"]
         for ty in ("beeps", "siren", "tone", "melody", "pause", "tts"):
@@ -417,7 +417,7 @@ class PanelAlertsSoundsTest(unittest.TestCase):
 
     def test_voice_is_explained_not_faked(self):
         o = self.out
-        self.assertIn("La voz no se puede previsualizar aquí. Dirá: «Hola {name}, bienvenido.» · ≈ 2 s.", o["d_voice_card"])
+        self.assertIn("La voz la genera el servidor de voz. Dirá: «Hola {name}, bienvenido.» · ≈ 2 s.", o["d_voice_card"])
         self.assertIn("title=\"Esta alerta solo tiene voz y silencios", o["d_voice_only_btn"])
         self.assertIn("title=\"Agrega un sonido primero", o["d_empty_all_btn"])
         t = _strip(self.out["a_html"])

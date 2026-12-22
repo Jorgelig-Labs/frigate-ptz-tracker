@@ -1232,7 +1232,7 @@ const AU2_I18N = {
   "au_cat_pause_desc": "Silencio entre dos sonidos, para que no se pisen.",
   "au_cat_pause_like": "Suena como: {d} s de silencio.",
   "au_cat_tts_desc": "Una voz que dice el texto que escribas. Se genera en el servidor de voz, no en este navegador.",
-  "au_cat_tts_like": "Suena como: una voz diciendo el texto (≈ {d} s con el texto de ejemplo). Solo se oye en la bocina real.",
+  "au_cat_tts_like": "Suena como: una voz diciendo el texto (≈ {d} s con el texto de ejemplo). Para oírla, agrégala y usa «Probar esta voz».",
   "au_cat_hear_aria": "Escuchar un ejemplo de: {t}",
   "au_cat_add": "Agregar",
   "au_cat_add_aria": "Agregar al final: {t}",
@@ -1249,7 +1249,7 @@ const AU2_I18N = {
   "au_pre_voice_text": "Atención, por favor.",
   "au_pre_add": "Agregar",
   "au_pre_add_aria": "Agregar al final el sonido listo: {t}",
-  "au_prev_note": "La vista previa la genera este navegador y solo es aproximada: la bocina real suena más delgada (algunas cámaras reproducen a 8 kHz y no pasan los tonos agudos) y su volumen lo fija la cámara. La voz no se puede previsualizar.",
+  "au_prev_note": "La vista previa la genera este navegador y solo es aproximada: la bocina real suena más delgada (algunas cámaras reproducen a 8 kHz y no pasan los tonos agudos) y su volumen lo fija la cámara. La voz se prueba aparte con «Probar esta voz».",
   "au_prev_sim": "Simular una bocina pequeña (sin agudos)",
   "au_prev_sim_help": "Apaga los tonos agudos, como una cámara que reproduce a 8 kHz. Es una aproximación, no el sonido exacto.",
   "au_prev_play": "Escuchar",
@@ -1263,7 +1263,7 @@ const AU2_I18N = {
   "au_prev_only_voice": "Esta alerta solo tiene voz y silencios: no hay nada que este navegador pueda reproducir.",
   "au_prev_unsupported": "Este navegador no puede reproducir la vista previa (falta WebAudio).",
   "au_prev_nothing": "No hay sonido que reproducir en este paso.",
-  "au_prev_voice_step": "La voz no se puede previsualizar aquí. Dirá: «{t}» · ≈ {d} s.",
+  "au_prev_voice_step": "La voz la genera el servidor de voz. Dirá: «{t}» · ≈ {d} s.",
   "au_prev_voice_silent": "En «Escuchar toda la alerta» la voz se representa con un silencio de la misma duración estimada.",
   "au_prev_status": "Reproduciendo la vista previa…",
   "au_step_dur": "≈ {d} s",
@@ -1280,6 +1280,31 @@ const AU2_I18N = {
   "au_tts_count_empty": "Aún sin texto.",
   "au_tts_help": "Lo que dirá la voz, escrito como se habla. {name} se cambia por el nombre de la persona reconocida.",
   "au_tts_anon_help": "Lo que dice si no se reconoce a la persona (o si el reconocimiento es dudoso). No uses {name} aquí. Vacío = se usa el texto de arriba.",
+  "tp_btn": "Probar esta voz",
+  "tp_btn_anon": "Probar el texto sin nombre",
+  "tp_stop": "Detener",
+  "tp_loading": "Generando la voz en el servidor de voz…",
+  "tp_playing": "Reproduciendo la voz (≈ {d} s).",
+  "tp_sample": "En la prueba, {name} se dice como «{s}».",
+  "tp_note": "La voz la genera el servidor de voz y suena en este navegador. La bocina real puede sonar distinto: algunas cámaras reproducen a 8 kHz (más delgada) y su volumen lo fija la cámara.",
+  "tp_sim_on": "Se aplica la simulación de bocina pequeña (casilla de arriba).",
+  "tp_sim_off": "Para acercarte a una cámara de 8 kHz marca «Simular una bocina pequeña» (arriba).",
+  "tp_trunc": "El audio se cortó a {s} s para la prueba; en la alerta real el límite es el tiempo máximo de la alerta.",
+  "tp_off_empty": "Escribe un texto para poder probarlo.",
+  "tp_off_long": "La prueba admite hasta {n} caracteres.",
+  "tp_e_unreachable": "No se pudo conectar con el servidor de voz desde Home Assistant (solo informativo). Revisa que esté encendido y la dirección en «tts» (Avanzado). La alerta real lo usa desde el tracker, que puede ver otra red.",
+  "tp_e_timeout": "El servidor de voz no respondió a tiempo (solo informativo). Prueba de nuevo en un momento.",
+  "tp_e_text_too_long": "El texto es demasiado largo para la prueba (máximo {n} caracteres).",
+  "tp_e_rate_limited": "Demasiadas pruebas seguidas: espera {s} s.",
+  "tp_e_busy": "Ya se está generando otra prueba de voz: espera un momento.",
+  "tp_e_bad_audio": "El servidor de voz respondió algo que no es audio válido (solo informativo).",
+  "tp_e_http": "El servidor de voz respondió con un error (solo informativo).",
+  "tp_e_config": "La configuración «tts» no es válida (usa host:puerto o una URL http).",
+  "tp_e_empty": "No hay texto que decir.",
+  "tp_e_unavailable": "El tracker aún no publicó su configuración, así que no se sabe qué servidor de voz usar.",
+  "tp_e_ws": "No se pudo pedir la voz: {v}",
+  "tp_e_decode": "Este navegador no pudo reproducir el audio recibido.",
+  "tp_e_other": "No se pudo generar la voz: {v}",
   "au_level_val": "Volumen: {v}",
   "au_mel_title": "Notas de la melodía",
   "au_mel_help": "Cada nota tiene un nombre (C4 = do central, hasta B6) y una duración. «Silencio» deja un espacio entre notas.",
@@ -1363,7 +1388,7 @@ const AU2_I18N = {
   "au_cat_pause_desc": "Silence between two sounds so they do not run together.",
   "au_cat_pause_like": "Sounds like: {d} s of silence.",
   "au_cat_tts_desc": "A voice reading the text you type. It is generated by the voice server, not in this browser.",
-  "au_cat_tts_like": "Sounds like: a voice reading the text (≈ {d} s with the example text). Only audible on the real speaker.",
+  "au_cat_tts_like": "Sounds like: a voice reading the text (≈ {d} s with the example text). To hear it, add it and use “Try this voice”.",
   "au_cat_hear_aria": "Hear an example of: {t}",
   "au_cat_add": "Add",
   "au_cat_add_aria": "Add to the end: {t}",
@@ -1380,7 +1405,7 @@ const AU2_I18N = {
   "au_pre_voice_text": "Attention, please.",
   "au_pre_add": "Add",
   "au_pre_add_aria": "Add the ready-made sound to the end: {t}",
-  "au_prev_note": "The preview is made by this browser and is only approximate: the real speaker sounds thinner (some cameras play at 8 kHz and cannot reproduce high pitches) and its volume is set by the camera. The voice cannot be previewed.",
+  "au_prev_note": "The preview is made by this browser and is only approximate: the real speaker sounds thinner (some cameras play at 8 kHz and cannot reproduce high pitches) and its volume is set by the camera. The voice is tried separately with “Try this voice”.",
   "au_prev_sim": "Simulate a small speaker (no highs)",
   "au_prev_sim_help": "Cuts the high pitches, like a camera that plays at 8 kHz. An approximation, not the exact sound.",
   "au_prev_play": "Hear",
@@ -1394,7 +1419,7 @@ const AU2_I18N = {
   "au_prev_only_voice": "This alert has only voice and silences: this browser has nothing to play.",
   "au_prev_unsupported": "This browser cannot play the preview (WebAudio is missing).",
   "au_prev_nothing": "There is no sound to play in this step.",
-  "au_prev_voice_step": "The voice cannot be previewed here. It will say: “{t}” · ≈ {d} s.",
+  "au_prev_voice_step": "The voice is generated by the voice server. It will say: “{t}” · ≈ {d} s.",
   "au_prev_voice_silent": "In “Hear the whole alert” the voice is shown as a silence of the same estimated length.",
   "au_prev_status": "Playing the preview…",
   "au_step_dur": "≈ {d} s",
@@ -1411,6 +1436,31 @@ const AU2_I18N = {
   "au_tts_count_empty": "No text yet.",
   "au_tts_help": "What the voice will say, written the way it is spoken. {name} is replaced by the recognised person's name.",
   "au_tts_anon_help": "What it says when the person is not recognised (or recognition is doubtful). Do not use {name} here. Empty = the text above is used.",
+  "tp_btn": "Try this voice",
+  "tp_btn_anon": "Try the text without a name",
+  "tp_stop": "Stop",
+  "tp_loading": "Generating the voice on the voice server…",
+  "tp_playing": "Playing the voice (≈ {d} s).",
+  "tp_sample": "In the test, {name} is read as “{s}”.",
+  "tp_note": "The voice is generated by the voice server and plays in this browser. The real speaker may sound different: some cameras play at 8 kHz (thinner) and their volume is set by the camera.",
+  "tp_sim_on": "The small-speaker simulation is applied (checkbox above).",
+  "tp_sim_off": "To get closer to an 8 kHz camera tick “Simulate a small speaker” (above).",
+  "tp_trunc": "The audio was cut at {s} s for the test; in the real alert the limit is the alert's maximum time.",
+  "tp_off_empty": "Type a text to be able to try it.",
+  "tp_off_long": "The test accepts up to {n} characters.",
+  "tp_e_unreachable": "Home Assistant could not reach the voice server (informational only). Check that it is running and the address in “tts” (Advanced). The real alert uses it from the tracker, which may see a different network.",
+  "tp_e_timeout": "The voice server did not answer in time (informational only). Try again in a moment.",
+  "tp_e_text_too_long": "The text is too long for the test (at most {n} characters).",
+  "tp_e_rate_limited": "Too many tests in a row: wait {s} s.",
+  "tp_e_busy": "Another voice test is already being generated: wait a moment.",
+  "tp_e_bad_audio": "The voice server answered something that is not valid audio (informational only).",
+  "tp_e_http": "The voice server answered with an error (informational only).",
+  "tp_e_config": "The “tts” setting is not valid (use host:port or an http URL).",
+  "tp_e_empty": "There is no text to say.",
+  "tp_e_unavailable": "The tracker has not published its configuration yet, so the voice server to use is unknown.",
+  "tp_e_ws": "The voice could not be requested: {v}",
+  "tp_e_decode": "This browser could not play the audio it received.",
+  "tp_e_other": "The voice could not be generated: {v}",
   "au_level_val": "Volume: {v}",
   "au_mel_title": "Melody notes",
   "au_mel_help": "Each note has a name (C4 = middle C, up to B6) and a length. “Rest” leaves a gap between notes.",
@@ -1787,6 +1837,9 @@ const SOUND_PRESETS = [
   { id: "bell", steps: () => [{ type: "melody", notes: [[noteHz("C5"), 0.15], [noteHz("E5"), 0.15], [noteHz("G5"), 0.15], [noteHz("C6"), 0.6]] }] },
   { id: "voice", steps: (lang) => [{ type: "beeps", freq: 1000, on: 0.15, off: 0.15, seconds: 0.6 }, { type: "pause", seconds: 0.25 }, { type: "tts", text: tr(lang, "au_pre_voice_text") }] },
 ];
+function makeAudioCtx() { const AC = globalThis.AudioContext || globalThis.webkitAudioContext; if (!AC) return null; try { return new AC(); } catch (e) { return null; } }   // the ONLY place a context is created (always inside a click)
+const TP_MAX_TEXT = 300;   // tts_preview.MAX_TEXT
+const TP_SAMPLE = "Maria";   // tts_preview.SAMPLE_NAME
 const AU_PREV_PEAK = 0.84;   // alert_player.PEAK
 function soundPlan(st) {   // one step -> { dur, ev: [events], voice? } in seconds from the start of the step
   const g = (k, d) => { const v = st[k]; return v !== undefined && v !== null && v !== "" && Number.isFinite(Number(v)) ? Number(v) : d; };
@@ -2340,7 +2393,7 @@ class PtzTrackerPanel extends HTMLElement {
     this.reason = ""; this.fieldErr = {}; this.filter = {}; this.onlyOwn = {};
     this.phase = null; this.stale = null; this.srvErr = {}; this.toast = ""; this.wz = null; this.ptzRun = null;
     this.advOpen = {}; this.snapTs = 0;
-    this.prev = null; this.prevSim = false; this.prevMsg = ""; this.spkOther = {};   // sound preview state (nothing plays by itself)
+    this.prev = null; this.ttsState = {}; this.ttsCache = new Map(); this.prevSim = false; this.prevMsg = ""; this.spkOther = {};   // sound preview state (nothing plays by itself)
   }
 
   set hass(h) {
@@ -3842,7 +3895,7 @@ class PtzTrackerPanel extends HTMLElement {
       const est = ok ? stepEst(st) : 0; const fields = ok ? STEP_CAT[st.type].filter((f) => f.t !== "notes") : [];
       const voiceTxt = ok && st.type === "tts" ? String(st.text || "") : "";
       const sound = !ok ? "" : st.type === "tts"
-        ? (voiceTxt.trim() ? `<div class="info">ℹ ${esc(T("au_prev_voice_step", { t: voiceTxt.length > 80 ? `${voiceTxt.slice(0, 77)}…` : voiceTxt, d: fmtN(est) }))}</div>` : `<div class="info">ℹ ${esc(T("au_step_voice_empty"))}</div>`)
+        ? this.ttsTryHtml(n, i, st) + (voiceTxt.trim() ? `<div class="info">ℹ ${esc(T("au_prev_voice_step", { t: voiceTxt.length > 80 ? `${voiceTxt.slice(0, 77)}…` : voiceTxt, d: fmtN(est) }))}</div>` : `<div class="info">ℹ ${esc(T("au_step_voice_empty"))}</div>`)
         : `<div class="row">${this.playBtn({ scope: "step", n, i }, T("au_prev_step_aria", { i: i + 1 }))}</div>${hiHz(st) > 3800 ? `<div class="info">ℹ ${esc(T("au_step_hi"))}</div>` : ""}`;
       return `<article class="card step"><header><b>${i + 1}. ${esc(ok ? T(`stype_${st.type}`) : "?")}</b> ${ok ? `<code class="key">${esc(st.type)}</code>` : ""}<span class="audur" aria-label="${esc(T("au_step_dur_aria", { d: fmtN(est) }))}">${esc(T("au_step_dur", { d: fmtN(est) }))}</span><span class="grow"></span>
         <button class="icon" data-a="st-up" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("st_up"))}" ${up}>↑</button>
@@ -3871,16 +3924,70 @@ class PtzTrackerPanel extends HTMLElement {
         <button data-a="st-clear" data-n="${esc(n)}" ${steps.length ? `title="${esc(T("st_clear_tip"))}"` : `disabled title="${esc(T("st_clear_off"))}"`}>${esc(T("st_clear"))}</button></div>
       ${this.guideBox("steps", `steps:${n}`)}</section>`;
   }
+  // ---- "Try this voice": the voice server renders a short WAV (ws ptz_tracker/tts_preview, admin only, capped, rate limited);
+  // it plays only after a click. The AudioContext is created synchronously inside the click (browsers refuse it after an await).
+  ttsReset() { for (const k of Object.keys(this.ttsState)) { const v = this.ttsState[k]; if (v && (v.s === "loading" || v.s === "playing")) delete this.ttsState[k]; } }
+  ttsErr(r) {
+    const T = (k, v) => this.t(k, v); const c = r && r.error;
+    const m = { tts_unreachable: "tp_e_unreachable", tts_timeout: "tp_e_timeout", text_too_long: "tp_e_text_too_long", rate_limited: "tp_e_rate_limited", busy: "tp_e_busy",
+      bad_audio: "tp_e_bad_audio", tts_http_error: "tp_e_http", bad_tts_config: "tp_e_config", empty_text: "tp_e_empty" }[c];
+    if (r && r.unavailable) return T("tp_e_unavailable");
+    if (m) return T(m, { n: TP_MAX_TEXT, s: (r && r.retry_after) || 2 });
+    return T("tp_e_other", { v: (r && r.errors && r.errors[0]) || c || "?" });
+  }
+  ttsTryHtml(n, i, st) {
+    const T = (k, v) => this.t(k, v); const sup = this.previewSupported();
+    const one = (k, labelKey) => {
+      const raw = String(st[k] || ""); const key = `${n}:${i}:${k}`; const stt = this.ttsState[key] || null; const on = !!(stt && (stt.s === "loading" || stt.s === "playing"));
+      const why = !sup ? T("au_prev_unsupported") : !raw.trim() ? T("tp_off_empty") : raw.length > TP_MAX_TEXT ? T("tp_off_long", { n: TP_MAX_TEXT }) : "";
+      const btn = `<button data-a="au-tts-try" data-n="${esc(n)}" data-i="${i}" data-k="${k}" aria-pressed="${on ? "true" : "false"}" ${why && !on ? `disabled title="${esc(why)}"` : ""}>${on ? "■" : "🔊"} ${esc(T(on ? "tp_stop" : labelKey))}</button>`;
+      const msg = !stt ? "" : stt.s === "loading" ? T("tp_loading") : stt.s === "playing" ? T("tp_playing", { d: fmtN(stt.d) }) + (stt.cut ? ` ${T("tp_trunc", { s: stt.max })}` : "") : stt.msg;
+      return `${btn}<span class="info" role="status" aria-live="polite">${msg ? `ℹ ${esc(msg)}` : ""}</span>`;
+    };
+    const anon = String(st.text_anon || "").trim() ? one("text_anon", "tp_btn_anon") : "";
+    return `<div class="row">${one("text", "tp_btn")}${anon}</div><div class="hint">${esc(T("tp_note"))} ${esc(T(this.prevSim ? "tp_sim_on" : "tp_sim_off"))} ${/\{name\}/.test(String(st.text || "")) ? esc(T("tp_sample", { s: TP_SAMPLE })) : ""}</div>`;
+  }
+  ttsTryClick(d) {
+    const al = this.alertObj(d.n); const st = al && Array.isArray(al.steps) && al.steps[Number(d.i)]; const k = d.k === "text_anon" ? "text_anon" : "text";
+    if (!isObj(st) || st.type !== "tts") return;
+    const key = `${d.n}:${d.i}:${k}`; const cur = this.ttsState[key];
+    if (cur && (cur.s === "loading" || cur.s === "playing")) { this.previewStop(); this.render(); return; }   // same button again = Stop
+    this.previewStop();
+    const raw = String(st[k] || ""); const fail = (msg) => { this.ttsState[key] = { s: "info", msg }; this.render(); };
+    if (!raw.trim() || raw.length > TP_MAX_TEXT) { fail(this.t(raw.trim() ? "tp_e_text_too_long" : "tp_e_empty", { n: TP_MAX_TEXT })); return; }
+    const ctx = makeAudioCtx(); if (!ctx) { fail(this.t("au_prev_unsupported")); return; }
+    if (typeof ctx.resume === "function") ctx.resume();
+    this.ttsState[key] = { s: "loading", ctx }; this.prev = { key: `tts:${key}`, ctx, timer: 0 }; this.render();
+    const alive = () => this.ttsState[key] && this.ttsState[key].ctx === ctx;
+    const ck = JSON.stringify([raw, (this.work.alerts || {}).tts || null]);   // a changed `tts` block never reuses an old clip
+    const get = this.ttsCache.has(ck) ? Promise.resolve(this.ttsCache.get(ck)) : this.ws("tts_preview", { text: raw }, 35000);
+    get.then((r) => {
+      if (!alive()) return undefined;
+      if (!r || !r.ok || !r.wav_b64) { this.previewStop(); fail(this.ttsErr(r)); return undefined; }
+      if (!this.ttsCache.has(ck)) { if (this.ttsCache.size >= 6) this.ttsCache.delete(this.ttsCache.keys().next().value); this.ttsCache.set(ck, r); }
+      const bin = atob(r.wav_b64); const buf = new Uint8Array(bin.length); for (let q = 0; q < bin.length; q++) buf[q] = bin.charCodeAt(q);
+      return new Promise((res, rej) => { const pr = ctx.decodeAudioData(buf.buffer, res, rej); if (pr && typeof pr.then === "function") pr.then(res, rej); }).catch(() => { throw { error: "decode" }; }).then((ab) => {
+        if (!alive()) return;
+        const master = ctx.createGain(); master.gain.value = 0.8;
+        if (this.prevSim) { const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400; master.connect(lp); lp.connect(ctx.destination); } else master.connect(ctx.destination);
+        const src = ctx.createBufferSource(); src.buffer = ab; src.connect(master);
+        const done = () => { if (alive()) { this.previewStop(); this.render(); } };
+        src.onended = done; src.start();
+        const secs = Number(r.seconds) || ab.duration || 0;
+        this.prev.timer = setTimeout(done, (secs + 0.7) * 1000);
+        this.ttsState[key] = { s: "playing", ctx, d: secs, cut: !!r.truncated, max: r.max_seconds || secs }; this.render();
+      });
+    }).catch((e) => { if (!alive()) return; this.previewStop(); fail(e && e.error === "decode" ? this.t("tp_e_decode") : this.t("tp_e_ws", { v: (e && (e.message || e.code)) || String(e) })); });
+  }
   // ---- browser preview (WebAudio). Only from a click: nothing plays on its own, and the context is created inside the gesture.
-  previewStop() { const p = this.prev; if (!p) return; this.prev = null; clearTimeout(p.timer); try { p.ctx.close(); } catch (e) { /* already closed */ } }
+  previewStop() { this.ttsReset(); const p = this.prev; if (!p) return; this.prev = null; clearTimeout(p.timer); try { p.ctx.close(); } catch (e) { /* already closed */ } }
   previewPlay(key, steps, cap) {
     const T = (k, v) => this.t(k, v); const same = !!(this.prev && this.prev.key === key); this.previewStop(); this.prevMsg = "";
     if (same) { this.render(); return; }
-    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (!AC) { this.prevMsg = T("au_prev_unsupported"); this.render(); return; }
+    if (!(globalThis.AudioContext || globalThis.webkitAudioContext)) { this.prevMsg = T("au_prev_unsupported"); this.render(); return; }
     const plan = planSteps(steps, cap);
     if (!plan.ev.length) { this.prevMsg = T("au_prev_nothing"); this.render(); return; }
-    let ctx; try { ctx = new AC(); } catch (e) { this.prevMsg = T("au_prev_unsupported"); this.render(); return; }
+    const ctx = makeAudioCtx(); if (!ctx) { this.prevMsg = T("au_prev_unsupported"); this.render(); return; }
     if (typeof ctx.resume === "function") ctx.resume();
     const master = ctx.createGain(); master.gain.value = 0.4;   // modest level: this is a sketch, not the speaker
     if (this.prevSim) { const lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400; master.connect(lp); lp.connect(ctx.destination); } else master.connect(ctx.destination);
@@ -4278,6 +4385,7 @@ class PtzTrackerPanel extends HTMLElement {
     if (a === "au-list") { const l = this.q("#au-list"); if (l && typeof l.scrollIntoView === "function") l.scrollIntoView({ block: "start" }); return true; }
     if (a === "au-goto-spk") { this.advOpen.spk = true; this.render(); return true; }
     if (a === "au-play") { this.auPlay(d); return true; }
+    if (a === "au-tts-try") { this.ttsTryClick(d); return true; }
     if (!al) return a.startsWith("au-");
     if (a === "au-inherit") { if (["speakers", "cooldown_s", "max_seconds", "lead_s", "tail_s"].includes(d.k)) { delete al[d.k]; delete this.fieldErr[`au-${this.sid(d.n)}-${d.k}`]; this.changed(); } return true; }
     if (a === "au-win-add") { al.schedule = [...(Array.isArray(al.schedule) ? al.schedule : []), "08:00-22:00"]; this.changed(); return true; }

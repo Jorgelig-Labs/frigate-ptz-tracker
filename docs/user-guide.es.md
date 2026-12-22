@@ -271,10 +271,17 @@ Dentro de **1. Qué suena**:
 * **Escuchar toda la alerta** reproduce todos los pasos en orden. La vista previa la genera **tu navegador**
   (WebAudio), empieza solo cuando tocas y es **aproximada**: la bocina real suena más delgada, algunas cámaras
   reproducen a 8 kHz y no pasan los tonos agudos (marca *Simular una bocina pequeña* para oír una versión sin agudos) y
-  su volumen lo fija la cámara. La **voz no se puede previsualizar** (la genera el servidor de voz): la tarjeta muestra
-  el texto y los segundos estimados, y la vista de toda la alerta deja un silencio de esa duración. Todavía no hay un
-  botón que suene en la bocina real; el panel no puede hacerlo sin un comando nuevo de Home Assistant (queda como
-  siguiente paso).
+  su volumen lo fija la cámara. En esta vista de toda la alerta la voz es un silencio de su duración estimada (el navegador no la genera): para oírla usa
+  **🔊 Probar esta voz** en un paso de *Voz* (abajo).
+* **Probar esta voz** (paso de *Voz*, y **Probar el texto sin nombre** si hay `text_anon`) le pide a Home Assistant que diga
+  el texto con el servidor de voz de `tts` en `alerts.json` (Wyoming `host:puerto` o una URL `http`; el mismo que usa el
+  reproductor de alertas) y reproduce el resultado en tu navegador, **solo cuando tocas**. En la prueba `{name}` se lee
+  «Maria». Tiene límites (300 caracteres, 12 s de audio, una prueba cada 2 s y 8 por minuto); repetir el mismo texto se
+  responde desde el panel sin volver a pedirlo. Si Home Assistant no alcanza el servidor de voz (por ejemplo solo lo ve la
+  red del tracker) la tarjeta lo dice como información; nada se rompe ni se guarda. Usa el ajuste `tts` **guardado**, no una
+  edición sin guardar. La prueba no suena en la cámara: la bocina real puede sonar distinto (algunas cámaras reproducen a
+  8 kHz; marca *Simular una bocina pequeña* para aplicar el mismo filtro a la voz). Sigue sin haber un botón que suene
+  en la bocina real.
 * **Insertar ejemplo** agrega tres pasos de ejemplo; **Restaurar valor por defecto** los quita todos.
 
 Lo que sigue siendo JSON (calibración de zonas, estructuras de cámara, la pestaña *JSON avanzado*) tiene una sección
