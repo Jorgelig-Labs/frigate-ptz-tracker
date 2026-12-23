@@ -59,3 +59,5 @@ tracker contract), the shared tab bar ARIA. Layout measured in headless Chrome w
 1280 px desktop layout keeps the 34 px buttons of the earlier passes. A real-Chrome click test created the
 AudioContext only on the click, ran without errors for step / note / catalogue / preset / whole-alert playback, and an
 offline render of the whole alert was non-silent, free of NaN and cut at the available length.
+
+- (Update) **Voice** can now be heard from the panel (“Try this voice”, `ptz_tracker/tts_preview`, calls the configured voice server straight from Home Assistant, no tracker MQTT topic). Playing on the *real speaker* and uploading custom clips remain open: see `docs/design/custom-audio-steps.md`.
