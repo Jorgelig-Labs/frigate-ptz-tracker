@@ -13,6 +13,7 @@ from homeassistant.core import HomeAssistant, callback
 from . import protocol as P
 from .const import DOMAIN, JOURNAL_KINDS, PTZ_ACTIONS, SET_PAYLOADS
 from .hub import ConfigUnavailable, Hub
+from . import tts_preview
 from .media import ExportCache, frigate_source
 
 ENTRY = vol.Optional("entry_id")
@@ -223,8 +224,29 @@ async def ws_media(hass, connection, msg):
                                        "items": out, "invalid": bad})
 
 
+_TTS_LIMITER = tts_preview.PreviewLimiter()
+
+
+@websocket_api.websocket_command({vol.Required("type"): "ptz_tracker/tts_preview", ENTRY: str,
+                                  vol.Required("text"): vol.All(str, vol.Length(max=2000)),
+                                  vol.Optional("voice"): vol.Any(str, None), vol.Optional("lang"): vol.Any(str, None)})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_tts_preview(hass, connection, msg):
+    """Short WAV (base64) of `text` said by the voice server in alerts.json `tts` (Wyoming or HTTP), so the panel can
+    play it on a click. Text/duration capped and rate limited (tts_preview); an unreachable server is an answer
+    (`ok: false`, `error`, `unreachable`), not a websocket error. No tracker MQTT involved."""
+    async def f(hub: Hub):
+        cur = hub.current
+        if cur is None:
+            cur = await hub.async_get_config()
+        tts = ((cur or {}).get("alerts") or {}).get("tts") or {}
+        return await tts_preview.preview(tts, msg["text"], msg.get("voice"), msg.get("lang"), limiter=_TTS_LIMITER)
+    await _run(hass, connection, msg, f)
+
+
 @callback
 def async_register_websocket(hass: HomeAssistant) -> None:
     for h in (ws_overview, ws_config, ws_form, ws_preview, ws_save, ws_restore, ws_journal, ws_set_mode, ws_pause, ws_ptz,
-              ws_frigate_labels, ws_media):
+              ws_frigate_labels, ws_media, ws_tts_preview):
         websocket_api.async_register_command(hass, h)

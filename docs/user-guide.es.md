@@ -213,14 +213,27 @@ ni manda mensaje)» o «siempre»), si manda **mensaje** (WhatsApp con foto e id
 espera entre alertas. En **Vigilancia silenciosa** la bocina no suena, pero el mensaje y el clip sí (casilla «En modo
 silencioso, las alertas igual mandan mensaje»).
 
-Para nada de esto tienes que escribir JSON. Abre una alerta y encontrarás:
+La lista muestra una frase sencilla por alerta (por ejemplo «Suena en cam1, solo de 22:00 a 06:00, no manda mensaje,
+sin clip de video y espera 30 s antes de repetirse.»). Toca una alerta para abrirla; el editor sigue el orden en que lo
+pensarías:
 
-* **Pasos (sonidos y voz)**: la alerta ejecuta sus pasos de arriba abajo. Elige un tipo (*Pitidos, Sirena, Tono,
-  Melodía, Pausa, Voz*) y pulsa **Agregar paso**; cada tarjeta muestra sus campos con la unidad y el rango permitido, y
-  los botones subir / bajar / quitar. La línea de arriba lo resume («2 pitidos, luego dice «…»»). En un paso de *Voz*
-  escribe `{name}` donde debe ir el nombre de la persona reconocida; rellena **Texto si no hay nombre** (`text_anon`)
-  para que la frase tenga sentido con una persona no reconocida. **Insertar ejemplo** agrega tres pasos de ejemplo;
-  **Restaurar valor por defecto** los quita todos.
+1. **Qué suena**, 2. **Dónde suena**, 3. **Cuándo**, 4. **Mensaje al teléfono**, 5. **Clip de video**, y después
+   **Opciones avanzadas** y **Cómo probar esta alerta**. La frase de arriba del editor se actualiza mientras cambias
+   cosas y dice qué zonas activan la alerta.
+
+* **Dónde suena**: una casilla por cada bocina configurada. Una bocina que ya no está configurada sigue visible con un
+  aviso, para que nada desaparezca sin que lo notes. **Volver a lo heredado** quita la lista propia de la alerta.
+* **Cuándo**: elige *Igual que todas las alertas*, *Siempre* o *Solo en estas horas*. Cada horario tiene selectores de
+  hora **Desde** y **Hasta** y un botón **Quitar**; **Agregar horario** añade otro. Si «Hasta» es menor que «Desde», el
+  horario cruza la medianoche (lo dice). Fuera de los horarios la alerta ni suena ni manda mensaje. Justo debajo está
+  la espera entre avisos; vacío = heredado (se ve en gris).
+* **Cómo probar**: todavía no hay botón de prueba. La alerta suena cuando una zona que la usa detecta algo; pasa frente
+  a esa cámara y busca en **Bitácora técnica** `alert_played` (sonó) o `alert_skipped` (no sonó, con el motivo:
+  horario o espera).
+
+Dentro del editor también encontrarás:
+
+* **Pasos (sonidos y voz)**: mira *Sonidos: catálogo, melodía y vista previa* más abajo.
 * **Mensaje con foto** y **Clip de video**: elige *Heredar* (usa «Valores de todas las alertas»), *Desactivado para esta
   alerta* o *Ajustar aquí*; un campo vacío usa el valor heredado o el de fábrica, que se ve en gris. **Volver al
   heredado** quita el ajuste.
@@ -228,6 +241,48 @@ Para nada de esto tienes que escribir JSON. Abre una alerta y encontrarás:
 * **Formato de cada bocina** (al final de la pestaña): **Agregar bocina** con el nombre de la cámara y un formato
   inicial (Opus 48 kHz o el de Xiaomi MISS 16 kHz). Una bocina que todavía usa una alerta no se puede quitar; el botón
   dice cuáles.
+
+Cada campo es el control que corresponde a lo que guarda: los **números** muestran su unidad, mínimo y máximo y, si
+los dejas vacíos, el valor que heredan («Vacío = usa 60 s (valor de fábrica)»); un valor fuera de rango se rechaza con
+un mensaje; **quién recibe el mensaje** son casillas; el **códec** de la bocina es una elección (opus / pcma), las
+**frecuencias** y la **plantilla de entrada** de go2rtc son listas (*Otro nombre…* solo si la tuya no aparece); el
+texto de la voz y la **nota** son cuadros de texto que muestran un ejemplo y cuentan caracteres. Los únicos campos de
+una línea que quedan son: el nombre de la alerta nueva, el **título** del mensaje, la palabra que sale cuando nadie es
+reconocido, los pares identidad → nombre que se dice y el nombre de una plantilla propia; cada uno muestra un ejemplo y
+dice qué es válido. **Valores de todas las alertas** (casi al final) usa los mismos controles: bocinas, horarios,
+espera, duración máxima, mensaje y clip.
+
+#### Sonidos: catálogo, melodía y vista previa
+
+Dentro de **1. Qué suena**:
+
+* **Agregar un sonido** lista los seis tipos con una descripción sencilla y cómo suena: *Pitidos* («4 pitidos cortos a
+  1200 Hz»), *Sirena*, *Tono*, *Melodía*, *Pausa* y *Voz* (la lee el servidor de voz). **＋ Agregar** lo pone al final;
+  **▶ Escuchar** reproduce un ejemplo. **Sonidos listos para usar** (*Alerta corta*, *Sirena*, *Campanita*, *Aviso con
+  voz*) insertan pasos ya rellenados y válidos; después cambia lo que quieras.
+* Cada tarjeta de paso muestra su duración estimada, **▶ Escuchar** de ese paso, sus campos (unidad y rango) y los
+  botones subir / bajar / quitar. Un **medidor** compara el total con el espacio disponible (`max_seconds` menos el
+  silencio del inicio y del final); si el sonido es más largo, una nota dice que el final se cortará con un
+  desvanecido y dónde subir el límite. La voz cuenta ≈ 14 caracteres por segundo (es una estimación).
+* **Melodía**: elige cada nota por su nombre (C4 = do central … B6) y toca su duración (0.1 / 0.2 / 0.4 / 0.8 s);
+  **▶ Escuchar** reproduce una nota; *Silencio* deja un espacio. *Avanzado: notas como JSON* muestra la lista cruda.
+* En un paso de *Voz* escribe `{name}` donde va el nombre de la persona reconocida y rellena **Texto si no hay nombre**
+  (`text_anon`). El cuadro muestra el conteo de caracteres y los segundos estimados.
+* **Escuchar toda la alerta** reproduce todos los pasos en orden. La vista previa la genera **tu navegador**
+  (WebAudio), empieza solo cuando tocas y es **aproximada**: la bocina real suena más delgada, algunas cámaras
+  reproducen a 8 kHz y no pasan los tonos agudos (marca *Simular una bocina pequeña* para oír una versión sin agudos) y
+  su volumen lo fija la cámara. En esta vista de toda la alerta la voz es un silencio de su duración estimada (el navegador no la genera): para oírla usa
+  **🔊 Probar esta voz** en un paso de *Voz* (abajo).
+* **Probar esta voz** (paso de *Voz*, y **Probar el texto sin nombre** si hay `text_anon`) le pide a Home Assistant que diga
+  el texto con el servidor de voz de `tts` en `alerts.json` (Wyoming `host:puerto` o una URL `http`; el mismo que usa el
+  reproductor de alertas) y reproduce el resultado en tu navegador, **solo cuando tocas**. En la prueba `{name}` se lee
+  «Maria». Tiene límites (300 caracteres, 12 s de audio, una prueba cada 2 s y 8 por minuto); repetir el mismo texto se
+  responde desde el panel sin volver a pedirlo. Si Home Assistant no alcanza el servidor de voz (por ejemplo solo lo ve la
+  red del tracker) la tarjeta lo dice como información; nada se rompe ni se guarda. Usa el ajuste `tts` **guardado**, no una
+  edición sin guardar. La prueba no suena en la cámara: la bocina real puede sonar distinto (algunas cámaras reproducen a
+  8 kHz; marca *Simular una bocina pequeña* para aplicar el mismo filtro a la voz). Sigue sin haber un botón que suene
+  en la bocina real.
+* **Insertar ejemplo** agrega tres pasos de ejemplo; **Restaurar valor por defecto** los quita todos.
 
 Lo que sigue siendo JSON (calibración de zonas, estructuras de cámara, la pestaña *JSON avanzado*) tiene una sección
 **Formato y valores permitidos**: las claves, su tipo, unidad y valor por defecto, un ejemplo y validación en vivo que

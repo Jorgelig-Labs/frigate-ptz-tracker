@@ -41,6 +41,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Home Assistant integration
 
+- Panel: **🔊 Try this voice** in a Voice step (and for `text_anon`): Home Assistant asks the voice server configured in
+  `alerts.json` `tts` (Wyoming or http, the one the alert player uses) for a short WAV and the browser plays it only
+  after a tap, with `{name}` read as a sample name, loading / informational error states (server unreachable, timeout,
+  rate limited, bad config), a note that the real speaker may sound different (8 kHz) and the existing small-speaker
+  low-pass option. New admin-only websocket command `ptz_tracker/tts_preview` (text <= 300 characters, audio <= 12 s,
+  one at a time, <= 8 per minute, nothing sent over MQTT, no tracker change). ES/EN.
+- Design only (no code): `docs/design/custom-audio-steps.md` — why custom audio clips (a `file` step) need a tracker-side
+  change and the proposed design, risks and effort.
+
 - Panel: **no more raw JSON for alert sounds and speakers.** The Alerts tab now has a step editor (beeps, siren, tone,
   melody, pause, voice with `{name}` / `text_anon` explained, units, ranges, reorder, one-line summary, `max_seconds`
   warning), a speaker editor (add/remove, `codec`/`rate`/`header_rate`/`input`; an in-use speaker cannot be removed),
@@ -49,6 +58,36 @@ All notable changes to this project are documented here. The format follows
   example, *Insert example* / *Restore default* buttons and live validation that names the offending key. Disabled
   controls state why; the "no calibration, cannot draw" message now says what to do. Coverage matrix: `steps`,
   `notify`, `clip`, `names` and `speakers` move from `json` to `form`. No tracker behaviour or file format changed.
+- Panel, **Alert settings tab redesigned for phones** (ES/EN, no tracker or file-format change): the list is one plain
+  sentence per alert ("Plays on cam1, only from 22:00 to 06:00, sends a message…"); the editor follows what people think —
+  1 What plays, 2 Where (one checkbox per configured speaker), 3 When (a time-window editor with From/To pickers,
+  *Same as all alerts / Always / Only during these hours*, midnight-crossing note), 4 Phone message, 5 Video clip,
+  then *Advanced options* (max duration, a note labelled as a reminder, names). Numbers apply on change, every override
+  has *Back to inherited*, disabled controls say why, informational notes never look like errors, touch targets are
+  ≥ 44 px, long names wrap, no horizontal scroll at 360–420 px. A *Probar sonido*/test button is **not** included: the
+  panel has no safe way to publish the existing zone message, so the tab explains how to test and where the result
+  shows in the technical log (follow-up). See `docs/ux/alerts-tab-review.md`.
+- Panel, **Alert settings, second pass: guided controls and a real sound editor** (ES/EN, no tracker or file-format
+  change). Every remaining free text field became the right control: numbers are `type=number` with unit, min/max and
+  the inherited value ("Empty = uses 60 s (factory value)"); notify recipients are checkboxes; speaker `codec` is a radio
+  (opus / pcma), `rate` / `header_rate` / `input` are selects (an "another name" field only when none of the listed
+  go2rtc templates fits); the voice text and the alert note are textareas with an example placeholder and a character /
+  seconds estimate; "Values for all alerts" uses the same guided editors (speaker checkboxes, hour windows, numbers)
+  instead of a key table with Set/Reset. The few single-line text fields that remain (alert name, notify title and
+  "unknown" word, identity -> spoken name, custom template name) show an example and say what is valid; a test keeps
+  that list closed.
+- Panel, **sound catalogue and editor**: "Add a sound" lists beeps / siren / tone / melody / pause / voice, each with a
+  plain description and how it sounds ("4 short beeps at 1200 Hz, about 1.2 s"); ready-made sounds (*Alerta corta*,
+  *Sirena*, *Campanita*, *Aviso con voz*) insert pre-filled valid steps; every step shows its estimated length and a
+  meter compares the total with `max_seconds - lead_s - tail_s` (informational note when the end would be cut); melody
+  notes are picked by name (C4..B6 -> Hz) with duration chips, raw JSON stays under *Advanced*.
+- Panel, **"How it sounds"**: Play/Stop per step, per note, per catalogue entry and for the whole alert, rendered in the
+  browser with WebAudio (same envelopes as `alert_player.tone_steps`). It only starts from a click, never autoplays,
+  says it approximates the real speaker (some cameras play 8 kHz PCMA; optional "small speaker" low-pass) and cannot
+  preview the voice (shows the text and an estimated duration instead). No backend "play on speaker" command was added
+  (still a follow-up: needs an HA-side command and a tracker contract).
+- Fixed wrong help text: `max_seconds`, `lead_s` and `tail_s` default to 8 / 0.2 / 0.6 s (they said "empty = none"),
+  and `lead_s` / `tail_s` (silence around the sound) moved out of the "Video clip" section.
 - Entity state translations (EN + ES): the mode `select` options and the tracker state, manual override and
   configured mode sensors now show labels (e.g. `privacy` → *Privacidad* / *Privacy*) instead of raw keys.
   Select option values are unchanged. The three sensors are now `device_class: enum`; **the tracker state sensor

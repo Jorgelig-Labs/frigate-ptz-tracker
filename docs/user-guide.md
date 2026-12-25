@@ -204,25 +204,79 @@ the object only counts while Frigate reports it inside one of them.
 
 ### 4.6 Alert settings (speaker, WhatsApp and clip)
 
-Each alert is a card: **which speakers** it plays on, **schedule** ("from 10:00 to 22:00 (outside it there is no
+Each alert has: **which speakers** it plays on, **schedule** ("from 10:00 to 22:00 (outside it there is no
 sound and no message)" or "always"), whether it sends a **message** (WhatsApp with photo and identity) and a video
 **clip**, and the gap between alerts. In **Silent surveillance** the speaker stays quiet but the message and the clip
 are still sent (checkbox "In silent mode, alerts still send their message").
 
-You do not have to write JSON for any of this. Open an alert and you will find:
+The list shows one plain sentence per alert (for example "Plays on cam1, only from 22:00 to 06:00, sends no message,
+no video clip and waits 30 s before repeating."). Tap an alert to open it; the editor follows the order in which you
+would think about it:
 
-* **Steps (sounds and voice)**: the alert runs its steps from top to bottom. Pick a type (*Beeps, Siren, Tone,
-  Melody, Pause, Voice*) and press **Add step**; each card shows its fields with the unit and the allowed range, and
-  the up / down / remove buttons. The line at the top summarises it ("2 beeps, then says «…»"). In a *Voice* step,
-  write `{name}` where the recognised person's name should go; fill **Text when there is no name** (`text_anon`) so the
-  sentence still makes sense for an unrecognised person. **Insert example** adds three example steps; **Restore
-  default** removes them all.
+1. **What plays**, 2. **Where it plays**, 3. **When**, 4. **Phone message**, 5. **Video clip**, then **Advanced options**
+   and **How to test this alert**. The sentence at the top of the editor updates as you change things, and says which
+   zones trigger the alert.
+
+* **Where it plays**: one checkbox per configured speaker. A speaker that is no longer configured stays visible with a
+  note so nothing disappears silently. **Back to inherited** removes the alert's own list.
+* **When**: choose *Same as all alerts*, *Always* or *Only during these hours*. Each hour window has **From** and **To**
+  time pickers and a **Remove** button; **Add time window** adds another. If "To" is earlier than "From" the window
+  crosses midnight (it says so). Outside the windows the alert neither plays nor sends a message. The gap between
+  alerts is right below; empty = inherited (shown in grey).
+* **How to test**: there is no test button yet. The alert plays when a zone that uses it detects something; walk in
+  front of that camera and look in **Technical log** for `alert_played` (it played) or `alert_skipped` (it did not,
+  with the reason: schedule or gap).
+
+Inside the editor you will also find:
+
+* **Steps (sounds and voice)**: see *Sounds: catalogue, melody and preview* below.
 * **Message with photo** and **Video clip**: choose *Inherit* (use "Values for all alerts"), *Off for this alert* or
   *Adjust here*; an empty field uses the inherited or factory value, shown in grey. **Back to inherited** removes the
   adjustment.
 * **Names to greet**: which name the voice says for each identity registered in Frigate.
 * **Speaker formats** (bottom of the tab): **Add speaker** with the camera name and a starting format (Opus 48 kHz, or
   the Xiaomi MISS 16 kHz one). A speaker that an alert still uses cannot be removed; the button says which alerts.
+
+Every field is a control that matches what it holds: **numbers** show their unit, minimum and maximum and, when left
+empty, the value they inherit ("Empty = uses 60 s (factory value)"); a value outside the range is refused with a
+message; **who receives the message** is a list of checkboxes; the speaker **codec** is a choice (opus / pcma), the
+**sample rates** and the go2rtc **input template** are lists (*Another name…* only if yours is not listed); the voice
+text and the **note** are text boxes that show an example and count characters. The only single-line text fields left
+are: the new alert's name, the message **title**, the word shown when nobody is recognised, the identity → spoken
+name pairs and a custom template name; each shows an example and says what is valid. **Values for all alerts** (near
+the bottom) uses the same controls: speakers, hours, gap, maximum length, message and clip.
+
+#### Sounds: catalogue, melody and preview
+
+Inside **1. What plays**:
+
+* **Add a sound** lists the six types with a plain description and how it sounds: *Beeps* ("4 short beeps at 1200 Hz"),
+  *Siren*, *Tone*, *Melody*, *Pause* and *Voice* (read by the voice server). **＋ Add** puts it at the end; **▶ Hear**
+  plays an example. **Ready-made sounds** (*Short alert*, *Siren*, *Little bell*, *Notice with voice*) insert
+  pre-filled steps that are valid as they are; change any value afterwards.
+* Each step card shows its estimated length, **▶ Hear** for that step, its fields (unit and range), and the
+  up / down / remove buttons. A **meter** compares the total with the space available (`max_seconds` minus the silence
+  at the start and the end); if the sound is longer, a note says the end will be cut with a fade-out and where to raise
+  the limit. The voice counts at about 14 characters per second (an estimate).
+* **Melody**: pick each note by name (C4 = middle C … B6) and tap its length (0.1 / 0.2 / 0.4 / 0.8 s); **▶ Hear**
+  plays one note; *Rest* leaves a gap. *Advanced: notes as JSON* shows the raw list.
+* In a *Voice* step write `{name}` where the recognised person's name goes and fill **Text when there is no name**
+  (`text_anon`). The text box shows the character count and estimated seconds.
+* **Hear the whole alert** plays every step in order. The preview is made by **your browser** (WebAudio), starts only
+  when you tap, and is **approximate**: the real speaker sounds thinner, some cameras play at 8 kHz and cannot
+  reproduce high pitches (tick *Simulate a small speaker* to hear a low-passed version), and its volume is set by the
+  camera. In this whole-alert preview the voice is a silence of its estimated length (the browser does not make it): use
+  **🔊 Try this voice** in a *Voice* step to hear it (below).
+* **Try this voice** (Voice step, and **Try the text without a name** when `text_anon` is set) asks Home Assistant to
+  say the text with the voice server in `tts` of `alerts.json` (Wyoming `host:port` or an `http` URL; the same one the
+  alert player uses) and plays the result in your browser, **only when you tap**. `{name}` is read as “Maria” in the test.
+  It is capped (300 characters, 12 s of audio, about one test every 2 s and 8 per minute); a repeat of the same text is
+  answered from the panel without asking again. If Home Assistant cannot reach the voice server (for example it is only
+  reachable from the tracker's network) the card says so as information; nothing is broken or saved. It uses the **saved**
+  `tts` setting, not an unsaved edit. The test does not play on the camera: the real speaker may sound different (some
+  cameras play at 8 kHz; tick *Simulate a small speaker* to apply the same low-pass to the voice).
+  There is still no button that plays on the real speaker.
+* **Insert example** adds three example steps; **Restore default** removes them all.
 
 Anything that stays JSON (zone calibration, camera structures, the *Advanced JSON* tab) has a **Format and allowed
 values** section: the keys, their type, unit and default, an example, and live validation that names the key that is

@@ -203,7 +203,7 @@ Reglas al guardar (las impone el backend, no solo la interfaz):
 * Con `allow_write: false` el panel solo previsualiza.
 
 Comandos websocket del backend (todos solo para administradores): `ptz_tracker/overview`, `config`, `form`,
-`preview`, `save`, `restore`, `journal`, `media` (ver abajo), `set_mode`, `pause`, `ptz` (`wait: false` devuelve el id al instante; el
+`preview`, `save`, `restore`, `journal`, `media` (ver abajo), `tts_preview` (`text`, opcionales `voice`/`lang`: un WAV corto en base64 dicho por el servidor de voz de `tts` en `alerts.json`, llamado directo desde Home Assistant, sin MQTT; texto <= 300 caracteres, audio <= 12 s, con límite de frecuencia; un servidor inaccesible se responde como `ok: false` + `error`, no como error de websocket), `set_mode`, `pause`, `ptz` (`wait: false` devuelve el id al instante; el
 resultado aparece luego en `overview.cameras[cam].ptz_recent`), `frigate_labels` (solo lectura: etiquetas y nombres de
 zonas de Frigate por cámara, tomadas de la configuración cargada por la integración de Frigate si está instalada; si
 no, `{"available": false}`). Una revisión (dry run) deja una fila `config_review` en `decisions.jsonl` del tracker:
