@@ -1067,6 +1067,157 @@ const H_I18N = {
 };
 Object.assign(I18N.es, H_I18N.es); Object.assign(I18N.en, H_I18N.en);
 
+// ---- Alerts tab UX (au_*): ES + EN, inline (one file, no import)
+const AU_I18N = {
+  es: {
+  "au_intro": "Elige una alerta para ver qué hace y cambiarla. Los cambios no se aplican hasta que los guardes con la barra de abajo.",
+  "au_list_aria": "Lista de alertas",
+  "au_list_back": "↑ Lista de alertas",
+  "au_editing": "Editando",
+  "au_sum_title": "Qué hace esta alerta",
+  "au_s_sound": "suena en {s}",
+  "au_s_nosound": "no suena (sin bocinas)",
+  "au_s_always": "a cualquier hora",
+  "au_s_only": "solo de {w}",
+  "au_s_msg": "manda mensaje",
+  "au_s_nomsg": "no manda mensaje",
+  "au_s_clip": "guarda un clip de video",
+  "au_s_noclip": "sin clip de video",
+  "au_s_cool": "espera {s} s antes de repetirse",
+  "au_range": "{a} a {b}",
+  "au_and": " y ",
+  "au_used_by": "La activan las zonas: {l}.",
+  "au_unused": "Ninguna zona usa esta alerta todavía: no sonará hasta que una zona la nombre en «Alerta».",
+  "au_sec_what": "1. Qué suena",
+  "au_sec_where": "2. Dónde suena",
+  "au_sec_when": "3. Cuándo",
+  "au_sec_msg": "4. Mensaje al teléfono",
+  "au_sec_clip": "5. Clip de video",
+  "au_sec_adv": "Opciones avanzadas",
+  "au_adv_help": "Casi nunca hace falta tocarlas.",
+  "au_where_help": "Marca las bocinas donde sonará. Si no marcas ninguna, la alerta no suena (el mensaje y el clip siguen funcionando).",
+  "au_spk_inherited": "Ahora usa lo de «Valores de todas las alertas». Marca o desmarca para fijar una lista propia.",
+  "au_spk_missing": "Esta bocina ya no está configurada: desmárcala o agrégala en «Formato de cada bocina».",
+  "au_spk_none": "Aún no hay bocinas configuradas. Agrega una en «Formato de cada bocina» y vuelve aquí.",
+  "au_spk_goto": "Ir a «Formato de cada bocina»",
+  "au_spk_fmt": "{c} · {r} Hz",
+  "au_inherit_btn": "Volver a lo heredado",
+  "au_not_own": "Ya usa lo heredado: no hay nada que quitar.",
+  "au_when_help": "Fuera de estas horas la alerta no suena ni manda mensaje. Si «hasta» es menor que «desde», el horario cruza la medianoche.",
+  "au_when_inherit": "Igual que todas las alertas ({v})",
+  "au_when_always": "Siempre (a cualquier hora)",
+  "au_when_windows": "Solo en estas horas",
+  "au_when_aria": "Cuándo puede sonar",
+  "au_when_none": "siempre",
+  "au_win_from": "Desde",
+  "au_win_to": "Hasta",
+  "au_win_add": "Agregar horario",
+  "au_win_del": "Quitar",
+  "au_win_del_aria": "Quitar el horario {n}: {w}",
+  "au_win_n": "Horario {n}",
+  "au_win_next": "termina al día siguiente",
+  "au_win_raw": "Este horario no se puede editar aquí; puedes quitarlo.",
+  "au_w_same": "«Desde» y «Hasta» son iguales: este horario nunca se activa.",
+  "au_e_time": "Hora inválida: usa el selector de hora.",
+  "au_num_inherit": "heredado: {v}",
+  "au_num_empty": "sin valor",
+  "au_cool_label": "Espera entre avisos",
+  "au_cool_help": "Si la alerta se vuelve a activar antes de este tiempo, no suena otra vez.",
+  "au_max_label": "Duración máxima del sonido",
+  "au_max_help": "Corta el sonido a este largo. Vacío = sin tope.",
+  "au_lead_label": "Segundos de clip antes del aviso",
+  "au_lead_help": "Silencio antes del sonido (despierta la bocina). Vacío = ninguno.",
+  "au_tail_label": "Segundos de silencio al final",
+  "au_tail_help": "Silencio después del sonido. Vacío = ninguno.",
+  "au_sec_unit": "segundos",
+  "au_note_label": "Nota (solo un recordatorio, no cambia nada)",
+  "au_note_help": "Escribe lo que quieras recordar sobre esta alerta.",
+  "au_test_title": "Cómo probar esta alerta",
+  "au_test_body": "Todavía no hay un botón de prueba: la alerta suena cuando una zona que la use detecta algo. Para probarla, pasa frente a la cámara de esa zona (respeta el horario y la espera). El resultado aparece en «Bitácora técnica» como «alert_played» (sonó) o «alert_skipped» (no sonó, con el motivo).",
+  "au_test_btn": "Abrir la bitácora técnica",
+  "au_del":"Eliminar esta alerta","au_del_aria":"Eliminar la alerta {n}",
+  "au_empty": "Aún no hay alertas. Escribe un nombre abajo y pulsa «Agregar alerta».",
+  "au_new_label": "Nombre de la alerta nueva",
+  "au_pick_hint": "Elige una alerta de la lista para editarla.",
+  "au_name_dup": "Ya existe una alerta con ese nombre.",
+  "au_sound_help": "Los sonidos que se reproducen, en orden."
+  },
+  en: {
+  "au_intro": "Pick an alert to see what it does and change it. Changes are not applied until you save them with the bar below.",
+  "au_list_aria": "Alert list",
+  "au_list_back": "↑ Alert list",
+  "au_editing": "Editing",
+  "au_sum_title": "What this alert does",
+  "au_s_sound": "plays on {s}",
+  "au_s_nosound": "does not play (no speakers)",
+  "au_s_always": "at any time",
+  "au_s_only": "only from {w}",
+  "au_s_msg": "sends a message",
+  "au_s_nomsg": "sends no message",
+  "au_s_clip": "saves a video clip",
+  "au_s_noclip": "no video clip",
+  "au_s_cool": "waits {s} s before repeating",
+  "au_range": "{a} to {b}",
+  "au_and": " and ",
+  "au_used_by": "Triggered by zones: {l}.",
+  "au_unused": "No zone uses this alert yet: it will not play until a zone names it in “Alert”.",
+  "au_sec_what": "1. What plays",
+  "au_sec_where": "2. Where it plays",
+  "au_sec_when": "3. When",
+  "au_sec_msg": "4. Phone message",
+  "au_sec_clip": "5. Video clip",
+  "au_sec_adv": "Advanced options",
+  "au_adv_help": "You almost never need these.",
+  "au_where_help": "Tick the speakers where it will play. If you tick none, the alert is silent (the message and clip still work).",
+  "au_spk_inherited": "It now uses “Values for all alerts”. Tick or untick to set its own list.",
+  "au_spk_missing": "This speaker is no longer configured: untick it or add it under “Speaker formats”.",
+  "au_spk_none": "No speakers are configured yet. Add one under “Speaker formats”, then come back.",
+  "au_spk_goto": "Go to “Speaker formats”",
+  "au_spk_fmt": "{c} · {r} Hz",
+  "au_inherit_btn": "Back to inherited",
+  "au_not_own": "Already inherited: nothing to remove.",
+  "au_when_help": "Outside these hours the alert neither plays nor sends a message. If “to” is earlier than “from”, the window crosses midnight.",
+  "au_when_inherit": "Same as all alerts ({v})",
+  "au_when_always": "Always (any time)",
+  "au_when_windows": "Only during these hours",
+  "au_when_aria": "When it may play",
+  "au_when_none": "always",
+  "au_win_from": "From",
+  "au_win_to": "To",
+  "au_win_add": "Add time window",
+  "au_win_del": "Remove",
+  "au_win_del_aria": "Remove time window {n}: {w}",
+  "au_win_n": "Time window {n}",
+  "au_win_next": "ends the next day",
+  "au_win_raw": "This window cannot be edited here; you can remove it.",
+  "au_w_same": "“From” and “To” are equal: this window never matches.",
+  "au_e_time": "Invalid time: use the time picker.",
+  "au_num_inherit": "inherited: {v}",
+  "au_num_empty": "no value",
+  "au_cool_label": "Gap between alerts",
+  "au_cool_help": "If the alert fires again before this time, it does not play again.",
+  "au_max_label": "Maximum sound length",
+  "au_max_help": "Cuts the sound at this length. Empty = no cap.",
+  "au_lead_label": "Seconds of lead-in before the alert",
+  "au_lead_help": "Silence before the sound (wakes the speaker). Empty = none.",
+  "au_tail_label": "Seconds of silence at the end",
+  "au_tail_help": "Silence after the sound. Empty = none.",
+  "au_sec_unit": "seconds",
+  "au_note_label": "Note (just a reminder, changes nothing)",
+  "au_note_help": "Write anything you want to remember about this alert.",
+  "au_test_title": "How to test this alert",
+  "au_test_body": "There is no test button yet: the alert plays when a zone that uses it detects something. To test it, walk in front of that zone's camera (schedule and gap apply). The result shows in “Technical log” as “alert_played” (it played) or “alert_skipped” (it did not, with the reason).",
+  "au_test_btn": "Open the technical log",
+  "au_del":"Delete this alert","au_del_aria":"Delete alert {n}",
+  "au_empty": "No alerts yet. Type a name below and press “Add alert”.",
+  "au_new_label": "New alert name",
+  "au_pick_hint": "Pick an alert from the list to edit it.",
+  "au_name_dup": "An alert with that name already exists.",
+  "au_sound_help": "The sounds that play, in order."
+  },
+};
+Object.assign(I18N.es, AU_I18N.es); Object.assign(I18N.en, AU_I18N.en);
+
 // Frigate/COCO labels shown in plain words (the key itself stays visible as small text)
 const LABELS = {
   es: { dog: "perro", cat: "gato", person: "persona", car: "auto", bicycle: "bicicleta", motorcycle: "moto", bird: "pájaro",
@@ -1306,12 +1457,25 @@ function alertIssues(a, speakers, name) {   // one alert (resolved or not): what
   else (a.steps || []).forEach((s, i) => out.push(...stepIssues(s, `steps[${i + 1}]`).map((x) => ({ ...x, step: i + 1 }))));
   for (const c of Array.isArray(a.speakers) ? a.speakers : []) if (!speakers || !(c in speakers)) out.push(issue("speakers", "al_e_speaker", { c }));
   if (a.speakers !== undefined && !Array.isArray(a.speakers)) out.push(issue("speakers", "g_e_strlist", { f: "speakers" }));
+  if (a.schedule !== undefined && a.schedule !== null) {
+    if (!Array.isArray(a.schedule)) out.push(issue("schedule", "g_e_list"));
+    else for (const r of a.schedule) { if (typeof r !== "string" || !TIME_RANGE_RX.test(r)) out.push(issue("schedule", "e_time_list")); else if (r.slice(0, 5) === r.slice(6)) out.push(issue("schedule", "au_w_same", { w: 1 })); }
+  }
   if (a.notify !== undefined) out.push(...objIssues("notify", a.notify, "notify"));
   if (a.clip !== undefined) out.push(...objIssues("clip", a.clip, "clip"));
   if (a.names !== undefined) out.push(...namesIssues(a.names, "names"));
   for (const k of ["cooldown_s", "max_seconds", "lead_s", "tail_s"]) if (a[k] !== undefined && a[k] !== null && (typeof a[k] !== "number" || a[k] < 0)) out.push(issue(k, "g_e_nonneg", { f: k }));
   return out;
 }
+// ---- Alerts tab: time-window editor model (alerts.json `schedule` = ["HH:MM-HH:MM", ...], local time, end < start crosses
+// midnight, empty/absent = always: tracker/alert_player.window_ok). The JSON stays the single source of truth.
+const SCHED_PICK_RX = /^([01]\d|2[0-3]):([0-5]\d)-([01]\d|2[0-3]):([0-5]\d)$/;
+function schedRows(list) {   // strings -> editable rows; anything the pickers cannot show (24:00, junk) is kept verbatim
+  return (Array.isArray(list) ? list : []).map((x) => { const m = SCHED_PICK_RX.exec(String(x)); return m ? { from: `${m[1]}:${m[2]}`, to: `${m[3]}:${m[4]}` } : { raw: String(x) }; });
+}
+function schedSerialize(rows) { return rows.map((r) => (r.raw !== undefined ? r.raw : `${r.from}-${r.to}`)); }
+function schedWraps(r) { return r.raw === undefined && r.to < r.from; }
+function schedMode(al) { return !("schedule" in al) ? "inherit" : Array.isArray(al.schedule) && al.schedule.length ? "windows" : "always"; }
 function allAlertIssues(alerts) {   // [{where: "alert:a1"|"speaker:cam1"|"alerts", ...issue}]
   const out = []; if (!isObj(alerts)) return out;
   const spk = isObj(alerts.speakers) ? alerts.speakers : {};
@@ -2155,9 +2319,10 @@ class PtzTrackerPanel extends HTMLElement {
       if (a === "g-obex") { const h = this.target(d.ctx); if (h) { h[d.key] = this.guideExample(d.key); this.changed(); } return; }
       if (a === "g-obdef") { const h = this.target(d.ctx); if (h) { delete h[d.key]; this.changed(); } return; }
       if (a === "cal-goto") { this.advOpen.zones_all = true; this.advOpen.cal = true; this.render(); return; }
-      if (a === "alert-add") { const n = this.q("#alert-new").value.trim(); if (!n) return; const al = this.work.alerts; al.alerts = al.alerts || {}; al.alerts[n] = { speakers: [], steps: [] }; this.sel.alert = n; this.changed(); this.loadForm(); return; }
+      if (a.startsWith("au-") && this.alertUxClick(a, d)) return;
+      if (a === "alert-add") { const n = this.q("#alert-new").value.trim(); if (!n) return; const al = this.work.alerts; if (al.alerts && n in al.alerts) { this.err = this.t("au_name_dup"); this.render(); return; } al.alerts = al.alerts || {}; al.alerts[n] = { speakers: [], steps: [] }; this.sel.alert = n; this.changed(); this.loadForm(); return; }
       if (a === "alert-del") { if (!confirm(this.t("alert_del_confirm", { n: d.n }))) return; delete this.work.alerts.alerts[d.n]; this.sel.alert = null; this.changed(); return; }
-      if (a === "alert-pick") { this.sel.alert = d.n; this.forms = {}; this.render(); this.loadForm(); return; }
+      if (a === "alert-pick") { this.sel.alert = d.n; this.forms = {}; this.render(); this.loadForm(); const ed = this.q("#au-editor"); if (ed && typeof ed.scrollIntoView === "function") ed.scrollIntoView({ block: "start" }); return; }
       if (a === "raw-apply") return this.rawApply();
       if (a === "restore") return this.doRestore(d.n);
       if (a === "journal") return this.loadJournal();
@@ -2205,6 +2370,7 @@ class PtzTrackerPanel extends HTMLElement {
         });
         this.changed(); return;
       }
+      if (this.alertUxChange(d, el)) return;
       if (d.c === "stf") { this.stepChange(d, el); return; }
       if (d.c === "obf" || d.c === "obmode") { this.objChange(d, el); return; }
       if (d.c === "nmk" || d.c === "nmv") { this.namesChange(d, el); return; }
@@ -3191,21 +3357,6 @@ class PtzTrackerPanel extends HTMLElement {
     return `${top}${this.wz ? this.rWizard() : ""}${cards}${editor}${advAll}`;
   }
 
-  alertSummary(name) {
-    const T = (k, v) => this.t(k, v);
-    const a = this.work.alerts; const al = (a.alerts || {})[name] || {}; const d = a.alert_defaults || {};
-    const pick = (k) => (k in al ? al[k] : d[k]);
-    const spk = pick("speakers") || [];
-    const sch = pick("schedule");
-    const schTxt = Array.isArray(sch) && sch.length ? `${sch.map((r) => { const [x, y] = r.split("-"); return T("al_sched_txt", { a: x, b: y }); }).join(", ")} ${T("al_sched_note")}` : T("al_always");
-    const notify = al.notify === null ? false : !!(al.notify || d.notify);
-    const clip = al.clip === null ? false : !!(al.clip || d.clip);
-    const cool = pick("cooldown_s");
-    return `<div class="chips">${esc(T("al_speakers"))}: ${spk.length ? spk.map((s) => `<span class="chip on">🔊 ${esc(s)}</span>`).join("") : `<i>${esc(T("al_nospk"))}</i>`}</div>
-      <div>${esc(T("al_sched"))}: ${esc(schTxt)}</div>
-      <div>${esc(T("al_msg"))}: ${esc(notify ? T("al_on") : T("al_off"))}${al.notify && al.notify.title ? ` («${esc(al.notify.title)}»)` : ""} · ${esc(T("al_clip"))}: ${esc(clip ? T("al_on") : T("al_off"))}${cool !== undefined && cool !== null ? ` · ${esc(T("al_cool"))}: ${esc(cool)} s` : ""}</div>`;
-  }
-
   // ------------------------------------------------------------------ guidance + alert editors (steps, speakers, notify, clip, names)
   sid(s) { return String(s).replace(/[^A-Za-z0-9_-]/g, "_"); }
   alertObj(n) { return ((this.work.alerts || {}).alerts || {})[n]; }
@@ -3519,31 +3670,132 @@ class PtzTrackerPanel extends HTMLElement {
     return out;
   }
 
+  // ------------------------------------------------------------------ Alerts tab UX (au_*): list, sentence, where/when editors
+  alertEff(n, k) { const al = this.alertObj(n) || {}; const d = (this.work.alerts || {}).alert_defaults || {}; return k in al ? al[k] : d[k]; }
+  alertSentence(n) {
+    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const d = (this.work.alerts || {}).alert_defaults || {};
+    const spk = Array.isArray(this.alertEff(n, "speakers")) ? this.alertEff(n, "speakers") : [];
+    const sch = this.alertEff(n, "schedule"); const rows = schedRows(sch);
+    const when = rows.length ? T("au_s_only", { w: rows.map((r) => (r.raw !== undefined ? r.raw : T("au_range", { a: r.from, b: r.to }))).join(", ") }) : T("au_s_always");
+    const notify = al.notify === null ? false : !!(al.notify || d.notify); const clip = al.clip === null ? false : !!(al.clip || d.clip);
+    const cool = this.alertEff(n, "cooldown_s");
+    const parts = [spk.length ? T("au_s_sound", { s: spk.join(", ") }) : T("au_s_nosound"), when, notify ? T("au_s_msg") : T("au_s_nomsg"), clip ? T("au_s_clip") : T("au_s_noclip")];
+    if (typeof cool === "number") parts.push(T("au_s_cool", { s: cool }));
+    const last = parts.pop();
+    return `${parts.join(", ")}${T("au_and")}${last}.`.replace(/^./, (c) => c.toUpperCase());
+  }
+  alertZones(n) { return (this.za().zones || []).filter((z) => (z.alert || z.name) === n).map((z) => z.name); }
+  rAlertList() {
+    const T = (k, v) => this.t(k, v); const names = Object.keys((this.work.alerts || {}).alerts || {});
+    if (!names.length) return `<div class="card empty">${esc(T("au_empty"))}</div>`;
+    return `<ul class="aulist" id="au-list" role="list" aria-label="${esc(T("au_list_aria"))}">${names.map((n) => { const on = n === this.sel.alert;
+      return `<li><button class="card pick ${on ? "on" : ""}" ${on ? 'aria-current="true"' : ""} data-a="alert-pick" data-n="${esc(n)}"><b class="auname">${esc(n)}</b><span class="ausum">${esc(this.alertSentence(n))}</span></button></li>`; }).join("")}</ul>
+      ${this.sel.alert ? "" : `<p class="hint">${esc(T("au_pick_hint"))}</p>`}`;
+  }
+  auNum(n, k, id, ctxHint) {   // a plain number field: applies on change, back to inherited with one button
+    const T = (k2, v) => this.t(k2, v); const al = this.alertObj(n) || {}; const own = k in al && al[k] !== null;
+    const inh = ((this.work.alerts || {}).alert_defaults || {})[k]; const fid = `au-${this.sid(n)}-${k}`; const fe = this.fieldErr[fid];
+    return `<div class="aufield"><label for="in-${fid}"><b>${esc(T(`au_${id}_label`))}</b> <small class="hint">(${esc(T("au_sec_unit"))})</small> <code class="key">${esc(k)}</code></label>
+      <div class="row"><input id="in-${fid}" inputmode="decimal" autocomplete="off" data-c="anum" data-n="${esc(n)}" data-k="${esc(k)}" aria-describedby="h-${fid}" value="${esc(own ? al[k] : "")}" placeholder="${esc(inh !== undefined ? T("au_num_inherit", { v: inh }) : T("au_num_empty"))}">
+        <button data-a="au-inherit" data-n="${esc(n)}" data-k="${esc(k)}" ${own ? `title="${esc(T("au_inherit_btn"))}"` : `disabled title="${esc(T("au_not_own"))}"`}>${esc(T("au_inherit_btn"))}</button></div>
+      <div class="hint" id="h-${fid}">${esc(T(`au_${id}_help`))}</div>${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</div>`;
+  }
+  rAlertWhere(n) {
+    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const a = this.work.alerts; const cfg = isObj(a.speakers) ? a.speakers : {};
+    const own = "speakers" in al; const cur = Array.isArray(this.alertEff(n, "speakers")) ? this.alertEff(n, "speakers") : [];
+    const known = Object.keys(cfg); const missing = cur.filter((c) => !known.includes(c));
+    const row = (c, ok) => { const id = `au-spk-${this.sid(n)}-${this.sid(c)}`; const sp = cfg[c];
+      return `<label class="aucheck" for="${id}"><input type="checkbox" id="${id}" data-c="aspk" data-n="${esc(n)}" data-s="${esc(c)}" ${cur.includes(c) ? "checked" : ""}>
+        <span class="auname">🔊 ${esc(c)}</span>${ok && isObj(sp) && sp.codec ? ` <small class="hint">${esc(sp.rate ? T("au_spk_fmt", { c: sp.codec, r: sp.rate }) : String(sp.codec))}</small>` : ""}
+        ${ok ? "" : `<span class="info">ℹ ${esc(T("au_spk_missing"))}</span>`}</label>`; };
+    const body = known.length || missing.length ? `<div class="auchecks" role="group" aria-label="${esc(T("au_sec_where"))}">${[...known, ...missing].map((c) => row(c, known.includes(c))).join("")}</div>`
+      : `<div class="info">ℹ ${esc(T("au_spk_none"))}</div><button data-a="au-goto-spk">${esc(T("au_spk_goto"))}</button>`;
+    const bad = alertIssues(al, cfg, n).filter((x) => x.path === "speakers" && x.key !== "al_e_speaker");
+    return `<fieldset class="ausec"><legend>${esc(T("au_sec_where"))}</legend><p class="hint">${esc(T("au_where_help"))}</p>${own ? "" : (cur.length ? `<div class="info">ℹ ${esc(T("au_spk_inherited"))}</div>` : "")}${body}
+      <div class="row"><button data-a="au-inherit" data-n="${esc(n)}" data-k="speakers" ${own ? `title="${esc(T("au_inherit_btn"))}"` : `disabled title="${esc(T("au_not_own"))}"`}>${esc(T("au_inherit_btn"))}</button></div>${bad.length ? this.issueHtml(bad) : ""}</fieldset>`;
+  }
+  rAlertWhen(n) {
+    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const mode = schedMode(al); const sid = this.sid(n);
+    const inhRows = schedRows(((this.work.alerts || {}).alert_defaults || {}).schedule);
+    const inhTxt = inhRows.length ? inhRows.map((r) => (r.raw !== undefined ? r.raw : T("au_range", { a: r.from, b: r.to }))).join(", ") : T("au_when_none");
+    const opt = (v, label) => `<label class="aucheck"><input type="radio" name="au-when-${sid}" value="${v}" data-c="asm" data-n="${esc(n)}" ${mode === v ? "checked" : ""}> <span>${esc(label)}</span></label>`;
+    const rows = mode === "windows" ? schedRows(al.schedule) : [];
+    const wins = rows.map((r, i) => {
+      const fe = this.fieldErr[`au-win-${sid}-${i}`]; const label = r.raw !== undefined ? r.raw : T("au_range", { a: r.from, b: r.to });
+      const del = `<button class="danger" data-a="au-win-del" data-n="${esc(n)}" data-i="${i}" aria-label="${esc(T("au_win_del_aria", { n: i + 1, w: label }))}">${esc(T("au_win_del"))}</button>`;
+      if (r.raw !== undefined) return `<div class="auwin"><b>${esc(T("au_win_n", { n: i + 1 }))}: <span class="auname">${esc(r.raw)}</span></b><div class="info">ℹ ${esc(T("au_win_raw"))}</div>${del}</div>`;
+      return `<div class="auwin" role="group" aria-label="${esc(T("au_win_n", { n: i + 1 }))}"><b>${esc(T("au_win_n", { n: i + 1 }))}</b>
+        <div class="row"><label for="in-au-w-${sid}-${i}-f">${esc(T("au_win_from"))}</label><input type="time" id="in-au-w-${sid}-${i}-f" value="${esc(r.from)}" data-c="awf" data-n="${esc(n)}" data-i="${i}" data-f="from">
+        <label for="in-au-w-${sid}-${i}-t">${esc(T("au_win_to"))}</label><input type="time" id="in-au-w-${sid}-${i}-t" value="${esc(r.to)}" data-c="awf" data-n="${esc(n)}" data-i="${i}" data-f="to">${del}</div>
+        ${schedWraps(r) ? `<div class="info">ℹ ${esc(T("au_win_next"))}</div>` : ""}${r.from === r.to ? `<div class="info">ℹ ${esc(T("au_w_same"))}</div>` : ""}${fe ? `<div class="err" role="alert">${esc(fe)}</div>` : ""}</div>`; }).join("");
+    return `<fieldset class="ausec"><legend>${esc(T("au_sec_when"))}</legend><p class="hint">${esc(T("au_when_help"))}</p>
+      <div role="radiogroup" aria-label="${esc(T("au_when_aria"))}">${opt("inherit", T("au_when_inherit", { v: inhTxt }))}${opt("always", T("au_when_always"))}${opt("windows", T("au_when_windows"))}</div>
+      ${mode === "windows" ? `${wins}<button data-a="au-win-add" data-n="${esc(n)}">＋ ${esc(T("au_win_add"))}</button>` : ""}
+      ${this.auNum(n, "cooldown_s", "cool")}</fieldset>`;
+  }
+  rAlertEditor(n) {
+    const T = (k, v) => this.t(k, v); const al = this.alertObj(n) || {}; const sid = this.sid(n);
+    const zones = this.alertZones(n); const noteKey = "comment" in al && !("note" in al) ? "comment" : "note";
+    return `<section class="aued" id="au-editor" aria-labelledby="au-h-${sid}">
+      <div class="row"><button class="linkish" data-a="au-list">${esc(T("au_list_back"))}</button></div>
+      <h2 id="au-h-${sid}" class="auname">${esc(T("au_editing"))}: ${esc(n)}</h2>
+      <div class="card ausumcard"><b>${esc(T("au_sum_title"))}</b><p class="ausum">${esc(this.alertSentence(n))}</p>
+        <div class="hint">${esc(zones.length ? T("au_used_by", { l: zones.join(", ") }) : T("au_unused"))}</div></div>
+      <fieldset class="ausec"><legend>${esc(T("au_sec_what"))}</legend><p class="hint">${esc(T("au_sound_help"))}</p>${this.rSteps(n)}</fieldset>
+      ${this.rAlertWhere(n)}${this.rAlertWhen(n)}
+      <fieldset class="ausec"><legend>${esc(T("au_sec_msg"))}</legend>${this.rObjForm("notify", `alert:${n}`)}</fieldset>
+      <fieldset class="ausec"><legend>${esc(T("au_sec_clip"))}</legend>${this.rObjForm("clip", `alert:${n}`)}${this.auNum(n, "lead_s", "lead")}${this.auNum(n, "tail_s", "tail")}</fieldset>
+      <details class="adv ausec" data-adv="auadv" ${this.advOpen.auadv ? "open" : ""}><summary>${esc(T("au_sec_adv"))}</summary><p class="hint">${esc(T("au_adv_help"))}</p>
+        ${this.auNum(n, "max_seconds", "max")}
+        <div class="aufield"><label for="in-au-note-${sid}"><b>${esc(T("au_note_label"))}</b> <code class="key">${noteKey}</code></label>
+          <input id="in-au-note-${sid}" data-c="anote" data-n="${esc(n)}" data-k="${noteKey}" aria-describedby="h-au-note-${sid}" value="${esc(al[noteKey] === undefined ? "" : al[noteKey])}"><div class="hint" id="h-au-note-${sid}">${esc(T("au_note_help"))}</div></div>
+        ${this.rNames(n)}</details>
+      <details class="ausec" data-adv="autest" ${this.advOpen.autest ? "open" : ""}><summary>${esc(T("au_test_title"))}</summary><p class="hint">${esc(T("au_test_body"))}</p>
+        <button data-a="tab" data-v="journal">${esc(T("au_test_btn"))}</button></details>
+      <div class="row"><button class="danger" data-a="alert-del" data-n="${esc(n)}" aria-label="${esc(T("au_del_aria", { n }))}">${esc(T("au_del"))}</button></div></section>`;
+  }
+  alertUxClick(a, d) {
+    const al = this.alertObj(d.n); const T = (k, v) => this.t(k, v);
+    if (a === "au-list") { const l = this.q("#au-list"); if (l && typeof l.scrollIntoView === "function") l.scrollIntoView({ block: "start" }); return true; }
+    if (a === "au-goto-spk") { this.advOpen.spk = true; this.render(); return true; }
+    if (!al) return a.startsWith("au-");
+    if (a === "au-inherit") { if (["speakers", "cooldown_s", "max_seconds", "lead_s", "tail_s"].includes(d.k)) { delete al[d.k]; delete this.fieldErr[`au-${this.sid(d.n)}-${d.k}`]; this.changed(); } return true; }
+    if (a === "au-win-add") { al.schedule = [...(Array.isArray(al.schedule) ? al.schedule : []), "08:00-22:00"]; this.changed(); return true; }
+    if (a === "au-win-del") { const l = (Array.isArray(al.schedule) ? al.schedule : []).filter((_, i) => i !== Number(d.i)); al.schedule = l; this.changed(); return true; }
+    return a.startsWith("au-");
+  }
+  alertUxChange(d, el) {
+    if (!["aspk", "asm", "awf", "anum", "anote"].includes(d.c)) return false;
+    const al = this.alertObj(d.n); if (!al) return true; const T = (k, v) => this.t(k, v); const a = this.work.alerts;
+    if (d.c === "aspk") {
+      const cfg = isObj(a.speakers) ? Object.keys(a.speakers) : []; const cur = Array.isArray(this.alertEff(d.n, "speakers")) ? this.alertEff(d.n, "speakers") : [];
+      const all = [...new Set([...cfg, ...cur])]; al.speakers = all.filter((c) => (c === d.s ? el.checked : cur.includes(c)));
+    } else if (d.c === "asm") {
+      if (el.value === "inherit") delete al.schedule; else if (el.value === "always") al.schedule = [];
+      else { const inh = ((a.alert_defaults || {}).schedule); al.schedule = Array.isArray(al.schedule) && al.schedule.length ? al.schedule : Array.isArray(inh) && inh.length ? clone(inh) : ["08:00-22:00"]; }
+    } else if (d.c === "awf") {
+      const rows = schedRows(al.schedule); const r = rows[Number(d.i)]; const id = `au-win-${this.sid(d.n)}-${d.i}`; delete this.fieldErr[id];
+      if (!r || r.raw !== undefined) return true;
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(el.value || "")) { this.fieldErr[id] = T("au_e_time"); this.render(); return true; }
+      r[d.f] = el.value; al.schedule = schedSerialize(rows);
+    } else if (d.c === "anum") {
+      const id = `au-${this.sid(d.n)}-${d.k}`; delete this.fieldErr[id];
+      try { const v = parseInput("number", el.value); if (v === null) delete al[d.k]; else if (v < 0) throw err("g_e_nonneg", d.k); else al[d.k] = v; }
+      catch (ex) { this.fieldErr[id] = this.t(ex.key || "err_num", { v: ex.v, f: d.k }); this.render(); return true; }
+    } else if (d.c === "anote") { const v = (el.value || "").trim(); if (v) al[d.k] = v; else delete al[d.k]; }
+    this.changed(); return true;
+  }
+
   r_alerts() {
     const T = (k, v) => this.t(k, v);
     const a = this.work.alerts; const names = Object.keys(a.alerts || {});
-    const list = names.length ? `<div class="grid">${names.map((n) => `<button class="card pick ${n === this.sel.alert ? "on" : ""}" aria-pressed="${n === this.sel.alert}" data-a="alert-pick" data-n="${esc(n)}"><b>${esc(n)}</b>${this.alertSummary(n)}</button>`).join("")}</div>`
-      : `<div class="card empty">${esc(T("alerts_empty"))}</div>`;
-    const add = `<div class="row"><input id="alert-new" aria-label="${esc(T("alert_new_ph"))}" placeholder="${esc(T("alert_new_ph"))}"><button data-a="alert-add">＋ ${esc(T("alert_add"))}</button></div>`;
-    let aform = "";
-    const spkNames = Object.keys(isObj(a.speakers) ? a.speakers : {});
-    if (this.sel.alert && a.alerts[this.sel.alert]) {
-      const n = this.sel.alert; const rows = this.forms.alert || [];
-      const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
-      const keys = [...new Set([...ALERT_KEYS.map((x) => x[0]), ...rows.map((r) => r.key)])].filter((k) => !EDITOR_KEYS.includes(k));
-      const simple = keys.map((k) => { const r = byKey[k] || { value: undefined, origin: "unset" }; const w = r.widget || (ALERT_KEYS.find((x) => x[0] === k) || [k, "json"])[1];
-        const f = { ...r, key: k, widget: w, overridden: !!(r.origin && r.origin.startsWith("alert") && r.origin !== "alert_defaults") };
-        if (k === "speakers") f.description = `${r.description || ""} ${T("sp_speakers_field_hint", { l: spkNames.length ? spkNames.join(", ") : T("sp_speakers_none") })}`.trim();
-        return f; });
-      aform = `<h2>${esc(T("alert"))} ${esc(n)} <button class="danger" data-a="alert-del" data-n="${esc(n)}">${esc(T("delete"))}</button></h2>
-        <p class="hint">${esc(T("alert_layers"))} ${esc(T("al_keys_help"))}</p>
-        ${this.splitRows("alert", simple, ALERT_ESSENTIAL, (f) => this.fieldRow(`alert:${n}`, f))}
-        ${this.rSteps(n)}${this.rObjForm("notify", `alert:${n}`)}${this.rObjForm("clip", `alert:${n}`)}${this.rNames(n)}`;
-    }
+    const add = `<div class="row"><label for="alert-new">${esc(T("au_new_label"))}</label><input id="alert-new" autocomplete="off" placeholder="${esc(T("alert_new_ph"))}"><button data-a="alert-add">＋ ${esc(T("alert_add"))}</button></div>`;
+    const aform = this.sel.alert && (a.alerts || {})[this.sel.alert] ? this.rAlertEditor(this.sel.alert) : "";
     const d = a.alert_defaults || {};
-    const dform = `<details data-adv="adef" ${this.advOpen.adef ? "open" : ""}><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary><table class="stack form">${ALERT_KEYS.filter(([k]) => !EDITOR_KEYS.includes(k)).map(([k, w]) => this.fieldRow("adefaults", { key: k, widget: w, value: d[k], overridden: k in d, origin: k in d ? "alert_defaults" : "unset" })).join("")}</table>
+    const dform = `<details data-adv="adef" ${this.advOpen.adef ? "open" : ""}><summary>${esc(T("al_defaults"))} <code class="key">alert_defaults</code></summary><p class="hint">${esc(T("alert_layers"))} ${esc(T("al_keys_help"))}</p><table class="stack form">${ALERT_KEYS.filter(([k]) => !EDITOR_KEYS.includes(k)).map(([k, w]) => this.fieldRow("adefaults", { key: k, widget: w, value: d[k], overridden: k in d, origin: k in d ? "alert_defaults" : "unset" })).join("")}</table>
       ${this.rObjForm("notify", "adefaults")}${this.rObjForm("clip", "adefaults")}</details>`;
-    return `${list}${add}${aform}<label class="block"><input type="checkbox" ${a.silent_notify !== false ? "checked" : ""} data-c="snotify"> ${esc(T("al_silent_notify"))} <code class="key">silent_notify</code></label>${dform}${this.rSpeakers()}`;
+    return `<section class="au" aria-label="${esc(T("tab_alerts"))}"><p class="hint">${esc(T("au_intro"))}</p>${this.rAlertList()}${add}${aform}
+      <label class="block aucheck"><input type="checkbox" ${a.silent_notify !== false ? "checked" : ""} data-c="snotify"> <span>${esc(T("al_silent_notify"))}</span></label>${dform}${this.rSpeakers()}</section>`;
   }
 
   r_raw() {
@@ -4284,6 +4536,24 @@ a.btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;bo
   .savebar{max-height:40vh} .savebar .sbrow button{flex:1 1 30%} .sbstate{flex:1 1 100%} .drawwrap .snap{max-width:100%}
   .savebar .sbsteps{display:none}
 }
+.au .aulist{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px}
+.au .aulist li{margin:0;min-width:0} .au .card.pick{text-align:left;display:flex;flex-direction:column;gap:4px;min-height:44px;height:100%}
+.au .auname,.au .ausum,.au .ausumcard p{overflow-wrap:anywhere;word-break:break-word;min-width:0} .au .ausum{color:var(--secondary-text-color);font-weight:400;margin:0}
+.au .aued{margin-top:14px;border-top:3px solid var(--primary-color);padding-top:6px} .au .aued h2{margin:6px 0;overflow-wrap:anywhere}
+.au fieldset.ausec{border:1px solid var(--divider-color);border-radius:10px;margin:12px 0;padding:8px 12px;min-width:0} .au fieldset.ausec>legend{font-weight:600;padding:0 6px}
+.au details.ausec{border:1px solid var(--divider-color);border-radius:10px;margin:12px 0;padding:4px 12px} .au details.ausec>summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.au .aucheck{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:4px 0;flex-wrap:wrap} .au .aucheck input{flex:none;width:24px;height:24px}
+.au .auchecks{display:flex;flex-direction:column} .au .auwin{border-left:3px solid var(--divider-color);padding:4px 10px;margin:8px 0}
+.au .aufield{margin:10px 0} .au .aufield input:not([type=checkbox]),.au .auwin input[type=time]{min-height:40px;box-sizing:border-box} .au .aufield label{display:block;margin:0 0 4px}
+.au .hint,.au .info,.au code.key,.au legend{overflow-wrap:anywhere;min-width:0} .au header{flex-wrap:wrap} .au article,.au .card{min-width:0;max-width:100%;box-sizing:border-box}
+.au .info{color:var(--inf)} .au .aufield input[inputmode]{max-width:100%;flex:1 1 160px}
+@media (max-width:700px){
+  .au .aulist{grid-template-columns:1fr} .au fieldset.ausec{padding:6px 8px} .au .auwin .row input[type=time]{flex:1 1 40%;min-height:44px}
+  .au button.icon{min-width:44px;min-height:44px}   .au .aufield .row button{flex:1 1 100%} .au button{white-space:normal;overflow-wrap:anywhere;max-width:100%} .au summary{min-height:44px;display:flex;align-items:center}
+  .au input:not([type=checkbox]):not([type=radio]),.au select,.au button.linkish{min-height:44px;box-sizing:border-box}
+  .au .aucheck{min-height:48px} .au .row>label{flex:1 1 100%} .au .row button{flex:1 1 40%}
+}
+@media (prefers-reduced-motion:reduce){.au *{transition:none !important;animation:none !important}}
 `;
 
 // an open tab that reconnects after a Home Assistant restart loads the new module next to the old one: keep the old
