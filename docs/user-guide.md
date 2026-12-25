@@ -209,6 +209,25 @@ sound and no message)" or "always"), whether it sends a **message** (WhatsApp wi
 **clip**, and the gap between alerts. In **Silent surveillance** the speaker stays quiet but the message and the clip
 are still sent (checkbox "In silent mode, alerts still send their message").
 
+You do not have to write JSON for any of this. Open an alert and you will find:
+
+* **Steps (sounds and voice)**: the alert runs its steps from top to bottom. Pick a type (*Beeps, Siren, Tone,
+  Melody, Pause, Voice*) and press **Add step**; each card shows its fields with the unit and the allowed range, and
+  the up / down / remove buttons. The line at the top summarises it ("2 beeps, then says «…»"). In a *Voice* step,
+  write `{name}` where the recognised person's name should go; fill **Text when there is no name** (`text_anon`) so the
+  sentence still makes sense for an unrecognised person. **Insert example** adds three example steps; **Restore
+  default** removes them all.
+* **Message with photo** and **Video clip**: choose *Inherit* (use "Values for all alerts"), *Off for this alert* or
+  *Adjust here*; an empty field uses the inherited or factory value, shown in grey. **Back to inherited** removes the
+  adjustment.
+* **Names to greet**: which name the voice says for each identity registered in Frigate.
+* **Speaker formats** (bottom of the tab): **Add speaker** with the camera name and a starting format (Opus 48 kHz, or
+  the Xiaomi MISS 16 kHz one). A speaker that an alert still uses cannot be removed; the button says which alerts.
+
+Anything that stays JSON (zone calibration, camera structures, the *Advanced JSON* tab) has a **Format and allowed
+values** section: the keys, their type, unit and default, an example, and live validation that names the key that is
+wrong. Nothing is saved until you press **Review** and then **Save**.
+
 ### 4.7 Backups
 
 Every save makes an automatic backup. The list shows the **date**, **which file** (tracking and zones, or alerts) and
@@ -223,7 +242,9 @@ and **max rows**, then press **Load**. Newest first; "details" shows the full da
 
 ### 4.9 Advanced JSON
 
-For technicians: the whole file. If you do not know what it is, you do not need it.
+For technicians: the whole file. If you do not know what it is, you do not need it. Under the title there is the list of
+keys each file accepts, and while you type the panel points at JSON errors (with the line), unknown keys and values out
+of range.
 
 ### 4.10 History (who it was, photo and clip)
 

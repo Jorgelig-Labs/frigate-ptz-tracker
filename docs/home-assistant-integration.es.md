@@ -43,13 +43,13 @@ siguen funcionando.
 
 | Entidad | Comportamiento |
 | --- | --- |
-| `select` modo | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publica en `<prefix>/<camera>/set`. `default` quita el override manual (vuelve al modo configurado o a la ventana de calendario activa). Dentro de una ventana bloqueada cualquier otra opción falla con el motivo (no se envía nada). Atributos: modo configurado, override, allow_live, window, override_blocked |
+| `select` modo | `off`, `dry_run`, `live`, `privacy`, `silent`, `default`; publica en `<prefix>/<camera>/set`. `default` quita el override manual (vuelve al modo configurado o a la ventana de calendario activa). Dentro de una ventana bloqueada cualquier otra opción falla con el motivo (no se envía nada). Las opciones conservan estos valores (las automatizaciones los usan) y se muestran traducidas (p. ej. `privacy` = Privacidad / Privacy). Atributos: modo configurado, override, allow_live, window, override_blocked |
 | `switch` vigilancia silenciosa | ON publica `silent`, OFF publica `default` |
 | `switch` pausa | publica `ON`/`OFF` en `<prefix>/<camera>/pause/set`; atributo `pause_reason` |
-| `sensor` estado del tracker | SEGUIR / BUSCAR / PATRULLA / HOME / RECUPERAR / PRIVACY; el JSON de estado completo como atributos |
+| `sensor` estado del tracker | ENUM `home` / `seguir` / `buscar` / `patrulla` / `recuperar` / `privacy` / `manual` (el `HOME`/`SEGUIR`/... del tracker en minúsculas), mostrado traducido (En reposo (HOME), Siguiendo, Buscando, Patrullando, ...); el JSON de estado completo como atributos, valor crudo en `state` |
 | `sensor` pose | `angle, elevation`; atributos origen de la pose, incertidumbre, home, parked |
-| `sensor` override manual | el modo del override o `none` |
-| `sensor` modo configurado | `mode` de `tracker.json` |
+| `sensor` override manual | ENUM: el modo del override o `none` (traducido) |
+| `sensor` modo configurado | ENUM: `mode` de `tracker.json` (traducido) |
 | `sensor` ventana de calendario activa | la entrada activa de `mode_windows` en palabras, p. ej. `Vigilancia silenciosa hasta 12:00 (bloqueada)` (en inglés si HA está en inglés), atributos mode/from/to/locked/until/note/index/start/override_blocked; `none` sin ventana. Sale del campo `window` del estado del tracker (trackers antiguos: se calcula de la configuración) |
 | `button` PTZ izquierda / derecha / arriba / abajo / HOME | PTZ manual en `<prefix>/<camera>/ptz/set` (un paso por defecto; direcciones de la vista). **No disponible** mientras el tracker informa que la cámara no puede moverse (privacy sin `allow_manual_in_privacy`, off, en pausa, dry_run); el atributo `manual_refusal` dice por qué |
 | `button` PTZ detener / PTZ reanudar automático | `stop` (nunca mueve) / `resume` (termina ya la retención manual); siempre disponibles |
@@ -128,7 +128,19 @@ Entrada **PTZ tracker** en la barra lateral (solo administradores). Instruccione
 * **Alertas**: tarjetas con las bocinas como chips, el horario en texto (*"de 10:00 a 22:00 (fuera de ese horario no
   suena ni manda mensaje)"* o *siempre*), mensaje y clip sí/no y la espera entre alertas; el formulario de la alerta
   (bocinas, horario, espera, duración máxima y mensaje primero; el resto en *Opciones avanzadas*), `alert_defaults`,
-  formato de bocinas y `silent_notify`.
+  formato de bocinas y `silent_notify`. Para el caso común no hace falta JSON: un **editor de pasos** (tarjetas de
+  pitidos / sirena / tono / melodía / pausa / voz con unidades y rangos, subir/bajar/quitar, una línea de resumen como
+  *«2 pitidos, luego dice «…»»* y un aviso si los pasos pasan de `max_seconds`), un **editor de bocinas** (agregar /
+  quitar la bocina de una cámara con `codec`, `rate`, `header_rate`, `input`; una bocina que usa una alerta no se puede
+  quitar y el botón dice por qué), formularios de **notify** y **clip** (heredar / desactivar / ajustar aquí, cada campo
+  con su descripción, unidad y el valor heredado como sugerencia gris) y filas de **names**. Todo sigue el flujo copia
+  de trabajo → *Revisar* (dry run + diff) → *Guardar* (respaldo).
+* **Guía de JSON**: cada campo que sigue siendo JSON (calibración de zonas, estructuras de cámara, pestaña *JSON
+  avanzado*) tiene la sección *Formato y valores permitidos* con las claves permitidas, su tipo/unidad/valor por
+  defecto, un ejemplo, botones *Insertar ejemplo* / *Restaurar valor por defecto* y validación en vivo que nombra la
+  clave con el problema. Calibración, bocinas, notify, clip, pasos y las claves de primer nivel de ambos archivos usan un
+  catálogo incluido tomado de `tracker/alert_player.py`, `tracker/zones.py` y [zone-alerts.md](zone-alerts.md); el
+  resto usa la descripción/tipo de `config/current.schema`.
 * **Valores del sitio**: formulario por esquema de cada clave de cámara bajo `defaults` (esenciales primero, el resto
   en *Opciones avanzadas*), con buscador.
 * **Respaldos**: fecha en palabras, qué archivo (seguimiento/zonas o alertas), origen (guardado desde el panel o
@@ -136,7 +148,8 @@ Entrada **PTZ tracker** en la barra lateral (solo administradores). Instruccione
 * **Bitácora técnica** (antes *Bitácora*): filtros (tipo, cámara, evento con sugerencias, desde con selector de fecha y hora, máximo) y una
   frase legible por fila (*"Sonó la alerta «dog_on_counter» · zona counter · perro 0.62"*), con el JSON en un
   desplegable.
-* **JSON avanzado**: `tracker.json` / `alerts.json` completos para cualquier clave sin formulario.
+* **JSON avanzado**: `tracker.json` / `alerts.json` completos para cualquier clave sin formulario, con la lista de las
+  claves de primer nivel y validación en vivo (errores de JSON con la línea, claves desconocidas, valores fuera de rango).
 * **Historial** (segunda pestaña, la vista de todos los días; diseño: [alert-history.es.md](alert-history.es.md)): una
   tarjeta por suceso (objeto de Frigate + alerta; las repeticiones en 15 min se juntan en «Sonó 3 veces») armada con
   el diario de alertas, con la miniatura de Frigate, la identidad en palabras (conocido con seguridad *muy alta / alta
@@ -243,13 +256,13 @@ Regenera la tabla con
 (`tests/ha/test_coverage.py` falla si una clave no está clasificada o falta aquí).
 
 <!-- COVERAGE:BEGIN -->
-Total 205 rows: form 150, json 29, read-only 5, no 21.
+Total 205 rows: form 155, json 24, read-only 5, no 21.
 
 | Section | Key | How | Notes |
 | --- | --- | --- | --- |
 | tracker.json top | `cameras` | json | add/remove a camera in the raw JSON editor; per-key edits through the camera form |
 | tracker.json top | `defaults` | form | site defaults tab |
-| tracker.json top | `zone_alerts` | form | zones tab (zones, defaults, templates); calibration as JSON |
+| tracker.json top | `zone_alerts` | form | zones tab (zones, defaults, templates); calibration as a guided JSON field |
 | tracker.json top | `topic_prefix` | json | raw JSON; changing it also needs the integration re-added with the new prefix |
 | tracker.json top | `tracker_topic_prefix` | json | legacy alias of topic_prefix |
 | tracker.json top | `frigate_topic_prefix` | json | raw JSON |
@@ -365,7 +378,7 @@ Total 205 rows: form 150, json 29, read-only 5, no 21.
 | layers | `zone_alerts.defaults` | form | zones tab, 'zone defaults' form |
 | layers | `zone_alerts.templates` | form | zones tab, template forms (add/remove/rename) |
 | layers | `template` | form | select in the zone form |
-| layers | `zone_alerts.calibration` | json | per camera pan/tilt calibration object (measured with tools/) |
+| layers | `zone_alerts.calibration` | json | per camera pan/tilt calibration object (measured with tools/); JSON field with key table, example and live validation |
 | zone | `name` | form | schema-driven zone form |
 | zone | `camera` | form | schema-driven zone form |
 | zone | `pan` | form | visual editor: draw a rectangle on the camera snapshot (needs calibration) or type [min, max] in motor units; 'whole image' leaves both empty |
@@ -413,18 +426,18 @@ Total 205 rows: form 150, json 29, read-only 5, no 21.
 | alert player | `http` | json | raw JSON (bind/port of the clip server) |
 | alert player | `tts` | json | raw JSON (wyoming/http endpoint, voice) |
 | alert player | `notifiers` | json | raw JSON for type and env var NAMES; secret values stay in the container environment |
-| alert player | `speakers` | json | alerts tab: one JSON field per camera speaker format |
-| alert player | `alerts` | form | alerts tab: speakers, schedule, cooldown_s, max_seconds, notify, clip; `steps` as JSON |
+| alert player | `speakers` | form | alerts tab: speaker editor (add/remove a camera speaker; codec, rate, header_rate, input fields) |
+| alert player | `alerts` | form | alerts tab: speakers, schedule, cooldown_s, max_seconds, steps editor, notify, clip and names forms |
 | alert | `speakers` | form | list of cameras (speaker names) |
-| alert | `steps` | json | sound program (beeps/siren/tone/melody/pause/tts) as a JSON field |
+| alert | `steps` | form | step editor: ordered cards per type (beeps/siren/tone/melody/pause/tts) with units, ranges, reorder, summary line |
 | alert | `cooldown_s` | form | number |
 | alert | `max_seconds` | form | number |
 | alert | `lead_s` | form | number |
 | alert | `tail_s` | form | number |
 | alert | `schedule` | form | list of HH:MM-HH:MM |
-| alert | `clip` | json | object (pre_s, post_s, delay_s, retries, retry_s) or null to opt out; merged over alert_defaults |
-| alert | `notify` | json | object (to, min_gap_s, title, unknown_label...) or null; merged over alert_defaults |
-| alert | `names` | json | identity -> display name map |
+| alert | `clip` | form | form (pre_s, post_s, delay_s, retries, retry_s): inherit / off (null) / adjust here; merged over alert_defaults |
+| alert | `notify` | form | form (to, min_gap_s, title, unknown_label, retries, retry_s): inherit / off (null) / adjust here; merged over alert_defaults |
+| alert | `names` | form | key/value rows: identity -> spoken name (used by the {name} TTS placeholder) |
 | environment | `ALERTS_CONFIG` | no | container environment (.env/compose): needs a container restart; secrets never travel over MQTT |
 | environment | `AUTO_UNPAUSE_MAX` | no | container environment (.env/compose): needs a container restart; secrets never travel over MQTT |
 | environment | `AUTO_UNPAUSE_S` | no | container environment (.env/compose): needs a container restart; secrets never travel over MQTT |
