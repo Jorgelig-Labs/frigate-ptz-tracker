@@ -198,7 +198,7 @@ Saving rules (enforced by the backend, not only by the UI):
 * With `allow_write: false` the panel previews only.
 
 Backend websocket commands (all admin-only): `ptz_tracker/overview`, `config`, `form`, `preview`, `save`, `restore`,
-`journal`, `media` (see below), `set_mode`, `pause`, `ptz` (`wait: false` returns the request id at once; the result then appears in
+`journal`, `media` (see below), `tts_preview` (`text`, optional `voice`/`lang`: a short base64 WAV said by the voice server in `alerts.json` `tts`, called straight from Home Assistant, no MQTT; text <= 300 characters, audio <= 12 s, rate limited; an unreachable server is answered as `ok: false` + `error`, not as a websocket error), `set_mode`, `pause`, `ptz` (`wait: false` returns the request id at once; the result then appears in
 `overview.cameras[cam].ptz_recent`), `frigate_labels` (read-only: labels and Frigate zone names per camera, from the
 Frigate integration's loaded config when it is installed, else `{"available": false}`). A review (dry run) leaves a
 `config_review` row in the tracker's `decisions.jsonl`, so you can prove it reached the tracker. Requests carry a `req` id and wait for the matching answer on
