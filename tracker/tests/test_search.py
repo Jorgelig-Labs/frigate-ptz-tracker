@@ -360,7 +360,7 @@ class TestConfig(unittest.TestCase):
         # the control loop is stdlib only
         import ast
         local = {"controller", "geofence", "mqtt_lite", "replay", "petcam_ptz", "ptz_tracker", "ptz_backends",
-                 "config", "fixture_replay", "stream_watchdog", "zones", "alert_player", "config_schema",
+                 "config", "fixture_replay", "stream_watchdog", "zones", "alert_player", "config_schema", "stationary",
                  "config_service", "manual_ptz"}
         std = set(sys.stdlib_module_names) | local
         for fn in sorted(m + ".py" for m in local):

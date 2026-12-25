@@ -428,17 +428,41 @@
   }
  },
  "target": {
+  "aim": {
+   "default": "center",
+   "description": "center: centre the box | head: centre the head region (see head_fraction) and tilt up when the box top is cut by the frame"
+  },
+  "confirm_updates": {
+   "default": null,
+   "description": "consecutive updates wanting the same move"
+  },
+  "cooldown": {
+   "default": null,
+   "description": "s after a move before the next one"
+  },
+  "double_step_x": {
+   "default": null,
+   "description": "|dx| beyond this -> 2 pan steps in one go"
+  },
+  "head_fraction": {
+   "default": 0.2,
+   "description": "aim=head: the aimed point is this fraction of the box height below its top (0 < f < 1) ---- stationary filter (default off). A track that never really moves (clothes on a line mistaken for a person) is inert: no follow, no search/patrol freeze, no HOME countdown reset. See docs/design-stationary-filter.md."
+  },
   "identity": {
    "default": [],
    "description": "preferred Frigate sub_labels (face, classifier class, plate)"
   },
   "identity_required": {
    "default": false,
-   "description": "True: ignore objects of this label without one of those identities"
+   "description": "True: ignore objects of this label without one of those identities ---- face-seeking framing (default `center` = unchanged). Pan/tilt only: there is no zoom."
   },
   "label": {
    "default": null,
    "description": "Frigate label (dog, cat, person...)"
+  },
+  "max_moves_per_min": {
+   "default": null,
+   "description": "motor wear limit for this target"
   },
   "min_area": {
    "default": null,
@@ -451,6 +475,26 @@
   "priority": {
    "default": 0,
    "description": "higher wins when several targets are in view"
+  },
+  "settle": {
+   "default": null,
+   "description": "s after a move before a box counts again"
+  },
+  "stationary_action": {
+   "default": "hold",
+   "description": "what happens to a track that moved and then stopped: hold (no follow moves, but it keeps counting as present: no patrol, no HOME) | ignore (inert like clothes) | follow (keep following it) ---- per-target pacing (None = the camera-wide value). Lets a person be followed faster than a dog."
+  },
+  "stationary_ignore_s": {
+   "default": 0.0,
+   "description": ">0 enables the filter: a track that moved is `stopped` after this many s without displacement"
+  },
+  "stationary_max_move": {
+   "default": 0.06,
+   "description": "displacement (fraction of the frame, vs the reference box) that counts as motion; jitter below it is ignored"
+  },
+  "stationary_release_on_motion": {
+   "default": true,
+   "description": "a stopped track that moves again is a normal target again at once (false: stays stopped until it ends)"
   }
  },
  "zone": {
@@ -596,6 +640,18 @@
   "schedule": {
    "default": null,
    "description": "[\"HH:MM-HH:MM\", ...] local windows when the zone is active"
+  },
+  "static_alert": {
+   "default": "",
+   "description": "static_policy=watch: alert name of that single alert (\"\" = the zone's alert)"
+  },
+  "static_delay_s": {
+   "default": 30.0,
+   "description": "static_policy=watch: dwell an unproven track needs before its single alert"
+  },
+  "static_policy": {
+   "default": "off",
+   "description": "off | suppress | watch. Only for labels whose target uses the stationary filter (target.stationary_ignore_s). A track that has NEVER shown real motion (clothes on a line) is `unproven`. suppress: it never alerts (it alerts the moment it moves). watch: it alerts ONCE after static_delay_s of dwell, as `static_alert`, flagged static (a still intruder is not missed)"
   },
   "tilt": {
    "default": null,

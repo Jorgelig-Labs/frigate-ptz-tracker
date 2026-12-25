@@ -27,6 +27,7 @@ import datetime as _dt
 from dataclasses import dataclass, field
 
 from geofence import Geofence, apply_step, fmt, from_config
+from stationary import MOVING, STOPPED, UNPROVEN, StationaryFilter
 
 MODES = ("off", "dry_run", "live", "privacy", "silent")
 # privacy: park at privacy_pose and stay (no tracking)
@@ -57,6 +58,7 @@ class Detection:
     sub_label: str | None = None   # Frigate sub_label (face/LPR/custom classification) = identity
     sub_label_score: float | None = None   # its confidence when Frigate reports one (["name", score])
     zones: tuple = ()              # Frigate zones the object is in now (MQTT after.current_zones)
+    track_state: str = ""          # stationary filter verdict (unproven | moving | stopped); "" = filter not in use
 
     @property
     def center(self) -> tuple[float, float]:
@@ -73,11 +75,14 @@ class Detection:
         return {"id": self.obj_id, "label": self.label, "score": round(self.score, 2),
                 "cx": round(cx, 3), "cy": round(cy, 3), "box": [round(v, 3) for v in self.box],
                 "frame_time": round(self.frame_time, 3), "stationary": self.stationary, "src": self.source,
-                **({"sub_label": self.sub_label} if self.sub_label else {})}
+                **({"sub_label": self.sub_label} if self.sub_label else {}),
+                **({"track": self.track_state} if self.track_state else {})}
 
 
 PERSON_POLICIES = ("privacy", "ignore", "follow")
 TIEBREAKS = ("size_score", "recent")
+AIMS = ("center", "head")
+STATIONARY_ACTIONS = ("hold", "ignore", "follow")
 
 
 @dataclass
@@ -96,6 +101,39 @@ class TargetSpec:
     min_area: float | None = None       # per-label area filter (None = camera min_area)
     identity: list = field(default_factory=list)   # preferred Frigate sub_labels (face, classifier class, plate)
     identity_required: bool = False     # True: ignore objects of this label without one of those identities
+    # ---- face-seeking framing (default `center` = unchanged). Pan/tilt only: there is no zoom.
+    aim: str = "center"                 # center: centre the box | head: centre the head region (see head_fraction) and tilt up when the box top is cut by the frame
+    head_fraction: float = 0.2          # aim=head: the aimed point is this fraction of the box height below its top (0 < f < 1)
+    # ---- stationary filter (default off). A track that never really moves (clothes on a line mistaken for a person) is
+    # inert: no follow, no search/patrol freeze, no HOME countdown reset. See docs/design-stationary-filter.md.
+    stationary_ignore_s: float = 0.0    # >0 enables the filter: a track that moved is `stopped` after this many s without displacement
+    stationary_max_move: float = 0.06   # displacement (fraction of the frame, vs the reference box) that counts as motion; jitter below it is ignored
+    stationary_release_on_motion: bool = True   # a stopped track that moves again is a normal target again at once (false: stays stopped until it ends)
+    stationary_action: str = "hold"     # what happens to a track that moved and then stopped: hold (no follow moves, but it keeps counting as
+                                        # present: no patrol, no HOME) | ignore (inert like clothes) | follow (keep following it)
+    # ---- per-target pacing (None = the camera-wide value). Lets a person be followed faster than a dog.
+    settle: float | None = None         # s after a move before a box counts again
+    cooldown: float | None = None       # s after a move before the next one
+    confirm_updates: int | None = None  # consecutive updates wanting the same move
+    max_moves_per_min: int | None = None   # motor wear limit for this target
+    double_step_x: float | None = None  # |dx| beyond this -> 2 pan steps in one go
+
+    def __post_init__(self):
+        if self.aim not in AIMS:
+            raise ValueError(f"target {self.label}: aim must be one of {AIMS}")
+        if not 0.0 < float(self.head_fraction) < 1.0:
+            raise ValueError(f"target {self.label}: head_fraction must be between 0 and 1")
+        if self.stationary_action not in STATIONARY_ACTIONS:
+            raise ValueError(f"target {self.label}: stationary_action must be one of {STATIONARY_ACTIONS}")
+        if float(self.stationary_ignore_s) < 0 or float(self.stationary_max_move) <= 0:
+            raise ValueError(f"target {self.label}: stationary_ignore_s must be >= 0 and stationary_max_move > 0")
+        for k in ("settle", "cooldown", "double_step_x"):
+            if getattr(self, k) is not None and float(getattr(self, k)) < 0:
+                raise ValueError(f"target {self.label}: {k} must be >= 0")
+        if self.confirm_updates is not None and int(self.confirm_updates) < 1:
+            raise ValueError(f"target {self.label}: confirm_updates must be >= 1")
+        if self.max_moves_per_min is not None and int(self.max_moves_per_min) < 1:
+            raise ValueError(f"target {self.label}: max_moves_per_min must be >= 1")
 
     @classmethod
     def parse(cls, raw) -> "TargetSpec":
@@ -459,6 +497,10 @@ class CameraController:
         self.ep: dict | None = None            # open search episode (see _open_episode)
         self.ep_seq = 0
         self.events: list[dict] = []           # drained by the service: search_episode records
+        self.motor_moving = False              # set by the service: a motor command is in flight
+        self.stat = StationaryFilter()         # per-track "has it ever really moved?" (TargetSpec.stationary_*)
+        self.track_events: list[dict] = []     # drained by the service: track_state transitions (journal)
+        self._track_seen: dict[str, str] = {}  # obj_id -> last journaled track state
         self.recover_steps = 0
         self.outside_alerted = False
         self._reset_search()
@@ -532,26 +574,92 @@ class CameraController:
         self.silent = on
         return changed
 
-    def on_detection(self, det: Detection, now: float) -> None:
+    # ---- per-target values and the stationary filter
+    def _eff(self, label: str | None, name: str):
+        """Per-target pacing override (TargetSpec.<name>) or the camera-wide value."""
+        spec = self.cfg.spec(label) if label else None
+        v = getattr(spec, name, None) if spec is not None else None
+        return getattr(self.cfg, name) if v is None else v
+
+    def _filtered(self, label: str | None) -> TargetSpec | None:
+        spec = self.cfg.spec(label) if label else None
+        return spec if spec is not None and spec.stationary_ignore_s > 0 else None
+
+    def track_state(self, obj_id: str, now: float, label: str | None = None) -> str:
+        """Stationary-filter verdict of a track (unproven | moving | stopped); "" when the filter is not in use
+        for it. Lazy (decided from the clock): a still object gets no Frigate updates."""
+        d = self.pets.get(obj_id)
+        label = label or (d.label if d is not None else None)
+        spec = self._filtered(label)
+        if spec is None or obj_id not in self.stat.tracks:
+            return ""
+        return self.stat.state(obj_id, now, spec)
+
+    def _inert(self, d: Detection, now: float) -> str:
+        """"" = a normal target | "ignore" = inert (clothes: never moved; or stopped + stationary_action=ignore) |
+        "hold" = a track that moved and stopped: no follow moves but it still counts as present."""
+        spec = self._filtered(d.label)
+        if spec is None:
+            return ""
+        st = self.stat.state(d.obj_id, now, spec)
+        if st == UNPROVEN:
+            return "ignore"
+        if st == STOPPED:
+            return {"hold": "hold", "ignore": "ignore"}.get(spec.stationary_action, "")
+        return ""
+
+    def _eff_count(self, label: str, now: float) -> int:
+        """Frigate's count of `label` minus the tracks the stationary filter makes inert (clothes are counted by
+        Frigate as people too)."""
+        c = self.counts.get(label, 0)
+        if c <= 0 or self._filtered(label) is None:
+            return c
+        n = sum(1 for d in self.pets.values()
+                if d.label == label and now - d.frame_time <= 600 and self._inert(d, now) == "ignore")
+        return max(0, c - n)
+
+    def _journal_track(self, det: Detection, now: float) -> None:
+        if det.track_state and self._track_seen.get(det.obj_id) != det.track_state:
+            self._track_seen[det.obj_id] = det.track_state
+            self.track_events.append({"obj_id": det.obj_id, "label": det.label, "track_state": det.track_state,
+                                      "t": round(now, 2), "box": [round(v, 3) for v in det.box]})
+            if len(self.track_events) > 200:
+                del self.track_events[:100]
+
+    def drain_track_events(self) -> list[dict]:
+        out, self.track_events = self.track_events, []
+        return out
+
+    def on_detection(self, det: Detection, now: float, moving: bool = False) -> None:
+        """`moving`: the motor is executing a command, so this frame is no evidence for the stationary filter."""
         if not self._accepts(det):
             return
         good = self._good(det)
+        fspec = self._filtered(det.label)
         if det.ended:
             self.pets.pop(det.obj_id, None)
             self.pet_last_update.pop(det.obj_id, None)
             self.vel.pop(det.obj_id, None)
+            self.stat.forget(det.obj_id)
+            self._track_seen.pop(det.obj_id, None)
             if good:
                 self.last_box, self.last_box_t = det, now   # final box = where it left the view
             return
+        if fspec is not None:
+            usable = not (moving or self.motor_moving) and det.frame_time >= self.last_move_end + self._eff(det.label, "settle")
+            det.track_state = self.stat.observe(det, now, fspec, self.pose, usable)
+            self._journal_track(det, now)
         prev = self.pets.get(det.obj_id)
         vel = (0.0, 0.0)
         if prev is not None and det.frame_time > prev.frame_time and \
-                prev.frame_time >= self.last_move_end + self.cfg.settle:   # boxes before a move are not comparable
+                prev.frame_time >= self.last_move_end + self._eff(det.label, "settle"):   # boxes before a move are not comparable
             dt = det.frame_time - prev.frame_time
             if 0.2 <= dt <= 3.0:
                 vel = ((det.center[0] - prev.center[0]) / dt, (det.center[1] - prev.center[1]) / dt)
         self.vel[det.obj_id] = vel
         self.pets[det.obj_id] = det
+        if fspec is not None and self._inert(det, now) == "ignore":
+            return      # clothes-like track: stored (it may start moving), but it is no activity and no presence
         self.pet_last_update[det.obj_id] = now
         if good:
             self.last_vel = vel
@@ -566,7 +674,7 @@ class CameraController:
 
     def on_count(self, label: str, count: int, now: float) -> None:
         self.counts[label] = count
-        if label in self.cfg.labels and count > 0:
+        if label in self.cfg.labels and self._eff_count(label, now) > 0:
             self.last_pet_seen = now
             self.last_count_t = now
 
@@ -619,9 +727,10 @@ class CameraController:
 
     # ------------------------------------------------------------------ helpers
     def target_present(self, now: float) -> bool:
-        if any(self.counts.get(lbl, 0) > 0 for lbl in self.cfg.labels):
+        if any(self._eff_count(lbl, now) > 0 for lbl in self.cfg.labels):
             return True
-        return any(now - t <= self.cfg.presence_timeout for t in self.pet_last_update.values())
+        return any(now - t <= self.cfg.presence_timeout for oid, t in self.pet_last_update.items()
+                   if not (oid in self.pets and self._inert(self.pets[oid], now) == "ignore"))
 
     pet_present = target_present          # v2 name (kept for compatibility)
 
@@ -636,12 +745,14 @@ class CameraController:
         box is trusted (up to 5 min) as long as the count says the pet is there and the camera has
         not moved since the box was taken."""
         fresh, waiting = [], 0
-        counted = any(self.counts.get(lbl, 0) > 0 for lbl in self.cfg.labels)
+        counted = any(self._eff_count(lbl, now) > 0 for lbl in self.cfg.labels)
         for d in self.pets.values():
             if not self._good(d):
                 continue
+            if self._inert(d, now):
+                continue            # stationary filter: clothes-like / stopped track is never a box to follow
             age = now - d.frame_time
-            after_move = d.frame_time >= self.last_move_end + self.cfg.settle
+            after_move = d.frame_time >= self.last_move_end + self._eff(d.label, "settle")
             if not after_move:
                 waiting += 1
                 continue
@@ -682,6 +793,12 @@ class CameraController:
     def _wanted(self, det: Detection, now: float) -> tuple[str | None, str, int]:
         cfg = self.cfg
         cx, cy = det.center
+        spec = cfg.spec(det.label)
+        head_clipped = False
+        if spec is not None and spec.aim == "head":
+            # face seeking (pan/tilt only): aim at the head region, not at the middle of the body
+            cy = det.box[1] + spec.head_fraction * (det.box[3] - det.box[1])
+            head_clipped = det.box[1] <= cfg.edge_margin and (det.box[3] - det.box[1]) >= 0.2
         dx, dy = cx - 0.5, cy - 0.5
         vx, vy = self.vel.get(det.obj_id, (0.0, 0.0))
         px = dx + _clip(vx * cfg.lead_s, cfg.lead_cap)       # where the pet will be in ~lead_s
@@ -689,6 +806,10 @@ class CameraController:
         recent = now - self.last_dir_time < cfg.reverse_window
         opposite = {"left": "right", "right": "left", "up": "down", "down": "up"}
 
+        if head_clipped and cfg.tilt:
+            # the top of the box is cut by the frame: the head may be out of view -> ask for a tilt toward it
+            # (still subject to deadzone reversal, confirmation, cooldown, rate limit and geofence)
+            py = min(py, -(cfg.deadzone_y + 0.01)) if not self.cfg.image_tilt_inverted else max(py, cfg.deadzone_y + 0.01)
         pan_dir = self._pan_for(px) if px != 0 else None
         dz_x = cfg.reverse_deadzone_x if (recent and pan_dir and opposite[pan_dir] == self.last_dir) else cfg.deadzone_x
         tilt_dir = self._tilt_for(py) if py != 0 else None
@@ -700,7 +821,7 @@ class CameraController:
             return None, f"{cfg.target_noun} centrado (dx={dx:+.2f}, dy={dy:+.2f})", 1
         lead = f", v={vx:+.2f}/s" if abs(vx) > 0.02 else ""
         if excess_x >= excess_y:
-            n = 2 if abs(px) > cfg.double_step_x else 1
+            n = 2 if abs(px) > self._eff(det.label, "double_step_x") else 1
             return pan_dir, f"dx={dx:+.2f}{lead} supera deadzone {dz_x:.2f}", n
         return tilt_dir, f"dy={dy:+.2f} supera deadzone {dz_y:.2f}", 1
 
@@ -714,11 +835,12 @@ class CameraController:
         label = src.label if src is not None else None
         blocked = lambda r, **kw: Decision("none", f"{why}; {r}", direction=direction, target=target,  # noqa: E731
                                             blocked=True, state=self.state, **kw)
-        if now - self.last_move_end < cfg.cooldown:
+        cooldown, max_mpm = self._eff(label, "cooldown"), self._eff(label, "max_moves_per_min")
+        if now - self.last_move_end < cooldown:
             return blocked("cooldown")
-        room = cfg.max_moves_per_min - len(self.move_times)
+        room = max_mpm - len(self.move_times)
         if room <= 0:
-            return blocked(f"limite {cfg.max_moves_per_min} mov/min")
+            return blocked(f"limite {max_mpm} mov/min")
         steps = min(steps, room)
         if direction in self.at_limit:
             return blocked(f"tope mecanico en '{direction}'")
@@ -793,7 +915,7 @@ class CameraController:
             self.move_times.popleft()
         if self.last_pet_seen is None:   # start the HOME timer at the first evaluation
             self.last_pet_seen = now
-        if any(self.counts.get(lbl, 0) > 0 for lbl in cfg.labels):
+        if any(self._eff_count(lbl, now) > 0 for lbl in cfg.labels):
             self.last_pet_seen = now
 
         out = self._outside_track(now, mode)
@@ -828,8 +950,9 @@ class CameraController:
             pdir, count, first_t, last_frame = direction, 1, now, target.frame_time
         self.pending = (pdir, count, first_t, last_frame)
         # confirmed by N distinct updates, or by a resting box that keeps asking for the same move
-        if count < cfg.confirm_updates and now - first_t < cfg.confirm_hold:
-            return Decision("none", f"{why}; confirmando {count}/{cfg.confirm_updates}", direction=direction,
+        need = self._eff(target.label, "confirm_updates")
+        if count < need and now - first_t < cfg.confirm_hold:
+            return Decision("none", f"{why}; confirmando {count}/{need}", direction=direction,
                             target=target, state=self.state)
         scale = 1.0
         if direction in ("up", "down") and cfg.tilt_edge_scale < 1.0:

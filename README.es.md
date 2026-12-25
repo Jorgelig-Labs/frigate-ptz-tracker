@@ -113,6 +113,7 @@ docs/                                 documentación (abajo)
 | [docs/home-assistant-integration.es.md](docs/home-assistant-integration.es.md) | integración personalizada de Home Assistant `ptz_tracker`: entidades por cámara + panel de administración para modos, calendario, protocolos, ajustes por cámara, zonas, alertas, respaldos y diario; botones/servicio/pad de PTZ manual; matriz de cobertura |
 | [docs/speaker.md](docs/speaker.md) | bocina de la cámara (TTS, música, alertas) vía backchannel de go2rtc; fix Xiaomi 16 kHz |
 | [docs/zone-alerts.md](docs/zone-alerts.md) | zonas absolutas paneo/inclinación (estables aunque la PTZ se mueva) -> MQTT -> alertas sonoras (pitidos, TTS, sirena); zonas de personas con identidad facial (niveles bienvenida / disuasión, espera de identidad) y filtro por solapamiento con mascotas |
+| [docs/person-follow.md](docs/person-follow.md) | seguimiento de personas (en inglés): encuadre de cara `aim: head`, ritmo por objetivo (dónde se va el tiempo entre movimientos, `person_follow_bench.py`) y el [filtro de objetos estáticos](docs/design-stationary-filter.md) que ignora ropa tendida |
 
 ## Seguridad y privacidad
 

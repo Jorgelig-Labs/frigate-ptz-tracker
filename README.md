@@ -113,6 +113,7 @@ docs/                                 documentation (below)
 | [docs/home-assistant-integration.md](docs/home-assistant-integration.md) | Home Assistant custom integration `ptz_tracker`: entities per camera + admin panel for modes, calendar, protocols, overrides, zones, alerts, backups, journal; manual PTZ buttons/service/pad; coverage matrix |
 | [docs/speaker.md](docs/speaker.md) | camera speaker (TTS, music, alerts) via go2rtc backchannel; 16 kHz Xiaomi fix |
 | [docs/zone-alerts.md](docs/zone-alerts.md) | absolute pan/tilt zones (stable while the PTZ moves) -> MQTT zone hits -> sound alerts (beeps, TTS, siren); person zones with face identity (welcome / deterrence tiers, identity grace) and pet-overlap filtering |
+| [docs/person-follow.md](docs/person-follow.md) | person following: face-seeking `aim: head`, per-target pacing (where the time between moves goes, `person_follow_bench.py`) and the [stationary filter](docs/design-stationary-filter.md) that ignores clothes on a line |
 
 ## Security and privacy
 

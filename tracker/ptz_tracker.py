@@ -250,6 +250,7 @@ class Service:
         self.frames = {n: tuple(c.cfg.frame) for n, c in self.cams.items()}
         # absolute pan/tilt zones -> {tp}/{camera}/zone (see zones.py); independent of mode/tracking
         self.zones = ZoneEngine.from_config(cfg.get("zone_alerts"), set(self.cams))
+        self.zones.track_state_fn = self._track_state_for
         self.motor: PTZBackend = Motor(env.get("GO2RTC_API", "http://127.0.0.1:1984"))   # shared xiaomi_miss
         self.backends: dict[str, PTZBackend] = {}
         for n, c in self.cams.items():
@@ -606,12 +607,21 @@ class Service:
                 with self.locks[parts[1]]:
                     ctl.on_count(label, count, now)
 
+    def _track_state_for(self, det: Detection, now: float) -> str:
+        """Stationary-filter verdict of a detection's track (see stationary.py) for the zone engine."""
+        ctl = self.cams.get(det.camera)
+        return ctl.track_state(det.obj_id, now, det.label) if ctl is not None else ""
+
     def _flush_events(self, name: str) -> None:
         """Write the controller's finished search episodes to decisions.jsonl and update data/hint_learning.json
         (counts per (exit edge, zone) of where the pet was found again; suggestions only, never auto-applied)."""
         ctl = self.cams[name]
         with self.locks[name]:
             evs = ctl.drain_events()
+        with self.locks[name]:
+            tevs = ctl.drain_track_events()
+        for rec in tevs:        # stationary filter: a track became unproven / moving / stopped
+            self._record(name, {"event": "track_state", **rec})
         for rec in evs:
             self._record(name, {"event": "search_episode", **rec})
             try:
@@ -636,6 +646,7 @@ class Service:
         if ctl is None:
             return
         with self.locks[det.camera]:
+            ctl.motor_moving = bool(self.busy.get(det.camera))   # frames during a motor command are no stationary evidence
             ctl.on_detection(det, now)
         self._flush_events(det.camera)
         self._zone_check(det, now)
@@ -1367,6 +1378,7 @@ class Service:
                          "zones": "kept"}
         if new_zones is not None:
             carry_zone_state(self.zones, new_zones)
+            new_zones.track_state_fn = self._track_state_for
             self.zones = new_zones
             summary["zones"] = "rebuilt"
         for name in list(self.cams):

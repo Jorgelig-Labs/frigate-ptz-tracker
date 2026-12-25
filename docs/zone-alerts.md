@@ -160,6 +160,14 @@ bienvenida con nombre. Ver [identity.md](identity.md) para registrar caras.
 no suenan. Elige N con la latencia real de reconocimiento de **esa** cámara (hora de cada intento de cara en
 `clips/faces/train` menos el inicio del evento) y un backtest de visitas; no con la mediana global.
 
+## Objetos que nunca se mueven (ropa tendida detectada como persona)
+
+`static_policy` (`off` | `suppress` | `watch`, con `static_delay_s` y `static_alert`) decide qué hace la zona con una
+pista de una etiqueta cuyo objetivo usa el filtro de estáticos (`stationary_ignore_s`) y que **nunca** mostró
+movimiento real. `suppress`: no alerta hasta que se mueva. `watch`: una sola alerta tras `static_delay_s`, con el
+nombre `static_alert` y `"static": true` en el hit. Diseño y límites en
+[design-stationary-filter.md](design-stationary-filter.md) (en inglés). Por defecto `off`: sin cambios.
+
 ## Limitaciones conocidas
 
 * La proyección lineal es exacta cerca del centro y aproximada en los bordes (distorsión de lente); deja margen.
