@@ -493,7 +493,11 @@ class ReplayRegressionTest(unittest.TestCase):
 
     def test_person_fast_profile_reduces_lag(self):
         """Report of the benchmark: the person_fast overrides centre a walking person sooner and lose less of the walk."""
-        sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "replay"))
+        # tools/ is not copied into the Docker image (tests run there at build time): skip, do not fail.
+        bench_dir = os.path.join(os.path.dirname(os.path.dirname(HERE)), "tools", "replay")
+        if not os.path.isfile(os.path.join(bench_dir, "person_follow_bench.py")):
+            self.skipTest("tools/replay/person_follow_bench.py is not available in this environment")
+        sys.path.insert(0, bench_dir)
         import person_follow_bench as B
         slow = B.measure(B.BASE_CAM, 0.015, 60)
         fast = B.measure({**B.BASE_CAM, "targets": [{**B.BASE_CAM["targets"][0], **B.PERSON_FAST}, B.BASE_CAM["targets"][1]]},
