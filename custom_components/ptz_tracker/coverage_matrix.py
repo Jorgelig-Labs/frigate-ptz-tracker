@@ -43,6 +43,9 @@ CAMERA_FORM_SPECIAL = {
     "allow_manual_in_privacy": "switch (manual PTZ in mode privacy; refused by default)",
 }
 ZONE_JSON = {"calibration": "per camera calibration object; JSON field with a key table, example, 'Insert example' and live validation"}
+TARGET_JSON = frozenset({"aim", "head_fraction", "stationary_ignore_s", "stationary_max_move",
+                         "stationary_release_on_motion", "stationary_action", "settle", "cooldown",
+                         "confirm_updates", "max_moves_per_min", "double_step_x"})
 LAYER_ROWS = {
     "defaults": ("form", "site defaults tab: schema form of every camera key"),
     "profile": ("form", "protocol list"),
@@ -147,6 +150,9 @@ def classify(kind: str, key: str) -> tuple[str, str]:
     if kind == "target":
         if key == "identity":
             return "form", "protocols tab: list of sub_labels"
+        if key in TARGET_JSON:
+            return "json", ("camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor "
+                            "covers priority/min_score/min_area/identity only")
         return "form", "protocols tab, target override editor"
     if kind == "layers":
         return LAYER_ROWS.get(key, ("json", "raw JSON"))

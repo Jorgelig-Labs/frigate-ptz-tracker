@@ -7,6 +7,20 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Stationary filter for people (opt-in per target, `stationary_ignore_s`): a Frigate track that never shows real
+  motion (clothes on a line detected as `person`) is not followed, does not freeze search/patrol, does not hold
+  the HOME countdown (Frigate's count of it is discounted) and, per zone, `static_policy: suppress | watch` mutes
+  or demotes its alerts (one flagged `static` alert after `static_delay_s`, optional `static_alert`). A person who
+  moved and then stopped follows `stationary_action: hold | ignore | follow`. Robust to jitter and box flicker,
+  to camera moves and to a single outlier frame. Default off. Design note: `docs/design-stationary-filter.md`.
+- Face-seeking framing: target `aim: head` (+ `head_fraction`) aims at the head region and tilts toward a cut-off
+  head, still under the existing deadzones, confirmation and rate limits. Default `center` (unchanged).
+- Per-target pacing overrides: `settle`, `cooldown`, `confirm_updates`, `max_moves_per_min`, `double_step_x`
+  (default: the camera values). `tools/replay/person_follow_bench.py` measures the lag of a synthetic walking
+  person in the replay simulator; `run_replay(trace=...)` returns the visible-position trace. Not verified on
+  hardware. See `docs/person-follow.md`.
+- Journal event `track_state` when a track becomes unproven / moving / stopped.
+
 - Locked calendar windows: `mode_windows[].lock: true` refuses every manual mode change (MQTT `/set`, Home
   Assistant select / silent switch / panel) while the window is active; the refusal is journaled as `mode_refused`
   with `reason` and nothing is stored. Pause keeps working, and a camera inside a silent window stays mute while

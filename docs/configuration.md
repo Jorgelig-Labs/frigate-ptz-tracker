@@ -136,7 +136,18 @@ Runtime configuration over MQTT for a panel (Home Assistant): [config-service.md
 | `min_score` | `None` | per-label score filter (None = camera min_score) |
 | `min_area` | `None` | per-label area filter (None = camera min_area) |
 | `identity` | `[]` | preferred Frigate sub_labels (face, classifier class, plate) |
-| `identity_required` | `False` | True: ignore objects of this label without one of those identities |
+| `identity_required` | `False` | True: ignore objects of this label without one of those identities ---- face-seeking framing (default `center` = unchanged). Pan/tilt only: there is no zoom. |
+| `aim` | `"center"` | center: centre the box \| head: centre the head region (see head_fraction) and tilt up when the box top is cut by the frame |
+| `head_fraction` | `0.2` | aim=head: the aimed point is this fraction of the box height below its top (0 < f < 1) ---- stationary filter (default off). A track that never really moves (clothes on a line mistaken for a person) is inert: no follow, no search/patrol freeze, no HOME countdown reset. See docs/design-stationary-filter.md. |
+| `stationary_ignore_s` | `0.0` | >0 enables the filter: a track that moved is `stopped` after this many s without displacement |
+| `stationary_max_move` | `0.06` | displacement (fraction of the frame, vs the reference box) that counts as motion; jitter below it is ignored |
+| `stationary_release_on_motion` | `True` | a stopped track that moves again is a normal target again at once (false: stays stopped until it ends) |
+| `stationary_action` | `"hold"` | what happens to a track that moved and then stopped: hold (no follow moves, but it keeps counting as present: no patrol, no HOME) \| ignore (inert like clothes) \| follow (keep following it) ---- per-target pacing (None = the camera-wide value). Lets a person be followed faster than a dog. |
+| `settle` | `None` | s after a move before a box counts again |
+| `cooldown` | `None` | s after a move before the next one |
+| `confirm_updates` | `None` | consecutive updates wanting the same move |
+| `max_moves_per_min` | `None` | motor wear limit for this target |
+| `double_step_x` | `None` | \|dx\| beyond this -> 2 pan steps in one go |
 
 ## Layers (see protocols.md)
 
@@ -190,6 +201,9 @@ Runtime configuration over MQTT for a panel (Home Assistant): [config-service.md
 | `overlap_window_s` | `1.0` | detector double-labelling one animal as e.g. dog AND person |
 | `welcome_named_min` | `0.0` | identity confidence needed to greet BY NAME; below it the greeting is anonymous (hit.identity empty, hit.candidate set). Unknown score = named. |
 | `identity_grace_s` | `0.0` | >0: while the object has NO sub_label yet, its first alert waits until it has been inside this long (time for face/classifier recognition to name it); if still unnamed then, it fires at once. An object that already carries a sub_label (excluded or not) is not delayed. Trade-off: an unknown object hears the alert up to this many s later, and one that leaves before it expires is never alerted. |
+| `static_policy` | `"off"` | off \| suppress \| watch. Only for labels whose target uses the stationary filter (target.stationary_ignore_s). A track that has NEVER shown real motion (clothes on a line) is `unproven`. suppress: it never alerts (it alerts the moment it moves). watch: it alerts ONCE after static_delay_s of dwell, as `static_alert`, flagged static (a still intruder is not missed) |
+| `static_delay_s` | `30.0` | static_policy=watch: dwell an unproven track needs before its single alert |
+| `static_alert` | `""` | static_policy=watch: alert name of that single alert ("" = the zone's alert) |
 | `frigate_zones` | `()` | Frigate zone names (drawn in Frigate's UI): when set, the object must be in one of them (MQTT `current_zones`) to count as inside. For FIXED cameras with pan/tilt omitted (whole view); no calibration needed |
 
 ## Alert player (`alerts.json`, top level)

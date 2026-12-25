@@ -42,8 +42,10 @@ ZONE_KEYS = {"name", "camera", "pan", "tilt", "alert", "labels", "min_score", "d
              "frame_min_score", "exit_grace_s", "hold_margin", "exclude_sub_labels", "exclude_hold_s", "repeat_s",
              "min_box_h", "max_box_top", "welcome_alert", "welcome_named_min", "overlap_labels", "overlap_iou", "overlap_window_s", "min_frames", "max_stale_s",
              "identity_grace_s", "dwell_on_frames", "max_repeats", "hold_camera_margin", "hold_camera_max_s",
-             "hold_camera_refresh_s", "exempt_scope", "reappear_s", "reappear_dist", "template", "frigate_zones"}
+             "hold_camera_refresh_s", "exempt_scope", "reappear_s", "reappear_dist", "template", "frigate_zones",
+             "static_policy", "static_delay_s", "static_alert"}
 EXEMPT_SCOPES = ("zone", "person", "hybrid")
+STATIC_POLICIES = ("off", "suppress", "watch")
 CAL_KEYS = {"pan_units_per_frame", "tilt_units_per_frame", "pan_sign", "tilt_sign", "comment", "_comment"}
 
 
@@ -145,6 +147,13 @@ class Zone:
                                            # carries a sub_label (excluded or not) is not delayed. Trade-off: an
                                            # unknown object hears the alert up to this many s later, and one that
                                            # leaves before it expires is never alerted.
+    static_policy: str = "off"             # off | suppress | watch. Only for labels whose target uses the stationary filter
+                                           # (target.stationary_ignore_s). A track that has NEVER shown real motion
+                                           # (clothes on a line) is `unproven`. suppress: it never alerts (it alerts
+                                           # the moment it moves). watch: it alerts ONCE after static_delay_s of dwell,
+                                           # as `static_alert`, flagged static (a still intruder is not missed)
+    static_delay_s: float = 30.0           # static_policy=watch: dwell an unproven track needs before its single alert
+    static_alert: str = ""                 # static_policy=watch: alert name of that single alert ("" = the zone's alert)
     frigate_zones: tuple = ()              # Frigate zone names (drawn in Frigate's UI): when set, the object must be in
                                            # one of them (MQTT `current_zones`) to count as inside. For FIXED cameras
                                            # with pan/tilt omitted (whole view); no calibration needed
@@ -173,6 +182,7 @@ class ZoneHit:
     identity: str = ""
     candidate: str = ""
     identity_score: float | None = None
+    static: bool = False       # fired by static_policy=watch: the object has never moved
 
     def as_dict(self) -> dict:
         d = {"zone": self.zone, "camera": self.camera, "alert": self.alert, "label": self.label,
@@ -185,6 +195,8 @@ class ZoneHit:
             d["candidate"] = self.candidate
         if self.identity_score is not None:
             d["identity_score"] = round(self.identity_score, 3)
+        if self.static:
+            d["static"] = True
         return d
 
 
@@ -210,6 +222,7 @@ class ZoneEngine:
     _repeats: dict = field(default_factory=dict)        # (zone, obj) -> repeats already fired
     _frames: dict = field(default_factory=dict)         # (zone, obj) -> set of frame_times seen inside
     _fresh_at: dict = field(default_factory=dict)       # (zone, obj) -> receive time of the last NEW frame
+    track_state_fn: object = None                       # (det, now) -> "unproven"|"moving"|"stopped"|"" (stationary filter)
 
     @classmethod
     def from_config(cls, cfg: dict | None, cameras: set | None = None) -> "ZoneEngine":
@@ -242,6 +255,8 @@ class ZoneEngine:
                 raise ValueError(f"zone {z['name']}: unknown camera {z['camera']!r}")
             if z.get("exempt_scope", "zone") not in EXEMPT_SCOPES:
                 raise ValueError(f"zone {z['name']}: exempt_scope must be one of {EXEMPT_SCOPES}")
+            if z.get("static_policy", "off") not in STATIC_POLICIES:
+                raise ValueError(f"zone {z['name']}: static_policy must be one of {STATIC_POLICIES}")
             if z.get("anchor", "bottom") not in ("bottom", "center"):
                 raise ValueError(f"zone {z['name']}: anchor must be bottom|center")
             zones.append(Zone(name=z["name"], camera=z["camera"], pan=None if whole else tuple(map(float, z["pan"])),
@@ -272,6 +287,9 @@ class ZoneEngine:
                               hold_camera_max_s=float(z.get("hold_camera_max_s", 12.0)),
                               hold_camera_refresh_s=float(z.get("hold_camera_refresh_s", 2.5)),
                               identity_grace_s=float(z.get("identity_grace_s", 0.0)),
+                              static_policy=str(z.get("static_policy", "off")),
+                              static_delay_s=float(z.get("static_delay_s", 30.0)),
+                              static_alert=str(z.get("static_alert") or ""),
                               frigate_zones=_names(z.get("frigate_zones"), z["name"])))
         names = [z.name for z in zones]
         if len(set(names)) != len(names):
@@ -335,6 +353,15 @@ class ZoneEngine:
             if now - t0 <= z.hold_camera_max_s:
                 return max(z.hold_camera_refresh_s, 1e-6)
         return 0.0
+
+    def _track_state(self, det, now: float) -> str:
+        fn = self.track_state_fn
+        if fn is not None:
+            try:
+                return fn(det, now) or ""
+            except Exception:  # noqa: BLE001  (a filter bug must never mute or break an alert)
+                return ""
+        return getattr(det, "track_state", "") or ""
 
     @staticmethod
     def _centre(det) -> tuple:
@@ -476,7 +503,14 @@ class ZoneEngine:
             dwelt = now - since
             if z.dwell_on_frames and len(frames) >= 2:
                 dwelt = max(dwelt, max(frames) - min(frames))
-            if dwelt < z.dwell_s or best < z.min_score or tallest < z.min_box_h \
+            need, static_hit = z.dwell_s, False
+            if z.static_policy != "off" and self._track_state(det, now) == "unproven":
+                if z.static_policy == "suppress":
+                    continue        # never moved (clothes on a line): silent until it does move
+                need, static_hit = max(z.dwell_s, z.static_delay_s), True
+                if key in self._fired:
+                    continue        # a static watch alert is a single one
+            if dwelt < need or best < z.min_score or tallest < z.min_box_h \
                     or highest > z.max_box_top:
                 continue
             if z.min_frames and len(frames) < z.min_frames:
@@ -503,5 +537,6 @@ class ZoneEngine:
             self._fired.add(key)
             self._fired_at[key] = now
             self._last_fire[z.name] = now
-            hits.append(ZoneHit(z.name, z.camera, z.alert, det.label, best, det.obj_id, ap, now))
+            hits.append(ZoneHit(z.name, z.camera, (z.static_alert if static_hit and z.static_alert else z.alert),
+                                det.label, best, det.obj_id, ap, now, static=static_hit))
         return welcome + hits

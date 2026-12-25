@@ -81,6 +81,11 @@ A camera can switch mode by calendar, without anyone pressing a button:
 | `RECUPERAR` (recover) | the pose read is outside every track box: walk back inside (`outside_track: recover`, at most `recover_max_steps`), or pause (`pause`) / do nothing (`off`) per `outside_track` |
 | `PRIVACY` | mode `privacy`: park at `privacy_pose` once and stay; never follows anybody. Switching back to `live`/`silent` walks HOME again. A HOME within one step of `privacy_pose` raises a warning (`config_issues`, config-service validation) |
 
+A target may opt in to the **stationary filter** (`stationary_ignore_s`): a track that never really moves (clothes on a
+line detected as `person`) is inert for SEGUIR / BUSCAR / PATRULLA / the HOME countdown, and a person who walked in and
+stopped is handled by `stationary_action`. See [design-stationary-filter.md](design-stationary-filter.md). Face-seeking
+aim (`aim: head`) and per-target pacing for people are in [person-follow.md](person-follow.md).
+
 A zone that is measuring dwell freezes the camera (`hold_camera_margin`, see [zone-alerts.md](zone-alerts.md));
 that freeze also blocks periodic moves and the pose probe for the zone's `hold_camera_refresh_s`.
 

@@ -122,7 +122,7 @@ class SimExecutor:
 
 def run_replay(cam_raw: dict, events_path: str, start_pose=None, out_path: str | None = None,
                map_dir: str | None = None, latency: float = 0.8, max_report_moves: int = 40,
-               idle_horizon: float = 400.0) -> dict:
+               idle_horizon: float = 400.0, trace: list | None = None) -> dict:
     cfg = CameraConfig.from_dict({**cam_raw, "mode": "live", "assumed_pose": None})
     ctl = CameraController(cfg, map_dir=map_dir)
     gf = ctl.gf
@@ -191,10 +191,13 @@ def run_replay(cam_raw: dict, events_path: str, start_pose=None, out_path: str |
             active.add(str(ev.get("id")))
         for lbl in cfg.labels:   # per-label counts, as Frigate publishes them (frigate/<cam>/<label>)
             ctl.counts[lbl] = sum(1 for i in active if labels_of.get(i) == lbl)
+        vx, vy = visible(cx, cy)
+        if trace is not None:     # (t, visible x, visible y, was the motor busy, id): for lag measurements
+            trace.append({"t": round(t, 2), "vx": round(vx, 3), "vy": round(vy, 3), "moving": t < busy_until,
+                          "id": str(ev.get("id")), "ended": ended})
         if t < busy_until:
             stats["points_while_moving"] += 1
             continue
-        vx, vy = visible(cx, cy)
         if not (0.0 <= vx <= 1.0 and 0.0 <= vy <= 1.0):
             stats["points_out_of_view"] += 1
             if not ended:

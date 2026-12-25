@@ -246,7 +246,7 @@ Regenerate the table with
 (`tests/ha/test_coverage.py` fails when a key is not classified or missing here).
 
 <!-- COVERAGE:BEGIN -->
-Total 205 rows: form 155, json 24, read-only 5, no 21.
+Total 219 rows: form 153, json 40, read-only 5, no 21.
 
 | Section | Key | How | Notes |
 | --- | --- | --- | --- |
@@ -353,7 +353,7 @@ Total 205 rows: form 155, json 24, read-only 5, no 21.
 | camera | `view_aliases` | json | list of alias groups; JSON field |
 | camera | `schedule` | json | list of day/night profiles with nested geofence; JSON field |
 | camera | `target_overrides` | form | targets tab: per label Follow yes/no (no = null), priority/min_score/min_area/identity, Remove adjustment |
-| camera | `mode_windows` | form | calendar editor (mode, from/to time pickers, weekday chips, dates, note, plain-language preview) |
+| camera | `mode_windows` | form | calendar editor (mode, from/to time pickers, weekday chips, dates, note, lock checkbox, plain-language preview) |
 | camera | `manual_step` | form | number (pose units; empty = one motor command); the PTZ pad's step selector overrides it per press |
 | camera | `manual_hold_s` | form | number (seconds the automatic logic waits after a manual PTZ command) |
 | camera | `allow_manual_in_privacy` | form | switch (manual PTZ in mode privacy; refused by default) |
@@ -363,6 +363,17 @@ Total 205 rows: form 155, json 24, read-only 5, no 21.
 | target | `min_area` | form | protocols tab, target override editor |
 | target | `identity` | form | protocols tab: list of sub_labels |
 | target | `identity_required` | form | protocols tab, target override editor |
+| target | `aim` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `head_fraction` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `stationary_ignore_s` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `stationary_max_move` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `stationary_release_on_motion` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `stationary_action` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `settle` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `cooldown` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `confirm_updates` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `max_moves_per_min` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
+| target | `double_step_x` | json | camera `target_overrides.<label>` (or `targets`) in the raw JSON; the target editor covers priority/min_score/min_area/identity only |
 | layers | `defaults` | form | site defaults tab: schema form of every camera key |
 | layers | `profile` | form | protocol list |
 | layers | `zone_alerts.defaults` | form | zones tab, 'zone defaults' form |
@@ -406,6 +417,9 @@ Total 205 rows: form 155, json 24, read-only 5, no 21.
 | zone | `overlap_window_s` | form | schema-driven zone form |
 | zone | `welcome_named_min` | form | schema-driven zone form |
 | zone | `identity_grace_s` | form | schema-driven zone form |
+| zone | `static_policy` | form | schema-driven zone form |
+| zone | `static_delay_s` | form | schema-driven zone form |
+| zone | `static_alert` | form | schema-driven zone form |
 | zone | `frigate_zones` | form | list of Frigate zone names (drawn in Frigate); for fixed cameras with the whole image |
 | alert player | `topics` | json | raw JSON; changes the MQTT contract of the alert player (it re-subscribes on reload) |
 | alert player | `state_topics` | json | raw JSON |
