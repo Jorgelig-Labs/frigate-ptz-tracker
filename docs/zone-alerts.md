@@ -147,7 +147,7 @@ valores por defecto el comportamiento no cambia.
 | `welcome_alert` | alerta a reproducir para una identidad excluida (cortinilla + saludo) en vez de la disuasoria |
 | `welcome_named_min` | puntaje mínimo para saludar **por nombre**; entre el umbral de Frigate y este valor se saluda sin nombre (`text_anon`) |
 | `max_repeats` | con `repeat_s`: máximo de repeticiones por objeto tras la primera alerta (`-1` = sin tope) |
-| `dwell_on_frames` | además del reloj de llegada, acepta el `dwell_s` medido en tiempo de cámara (diferencia de `frame_time` dentro de la zona): si las detecciones llegan tarde y en ráfaga por carga del host, la permanencia real sigue contando |
+| `dwell_on_frames` | además del reloj de llegada, acepta el `dwell_s` medido en tiempo de cámara (diferencia de `frame_time` dentro de la zona): si las detecciones llegan tarde y en ráfaga por carga del host, la permanencia real sigue contando. Los huecos se miden también en tiempo de cámara: más de `dwell_s` + `exit_grace_s` sin avistamiento reinicia la permanencia. El reloj de entrega sigue mandando en identidad, repeticiones y enfriamiento |
 | `identity_grace_s` | mientras el objeto **aún no tiene** `sub_label`, la primera alerta espera hasta N s desde que entró; si llega una identidad registrada solo hay bienvenida, si vence el plazo sin identidad suena de inmediato. Un nombre no registrado no espera |
 | `repeat_s` | repetir la alerta mientras el mismo objeto siga dentro |
 | `min_box_h` / `max_box_top` | altura mínima de la caja y tope superior (fracción del cuadro): descarta mascotas cercanas etiquetadas como persona, y separa "sobre la superficie" de "junto a la superficie" (el que está encima se ve más grande) |

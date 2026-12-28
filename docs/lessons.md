@@ -268,3 +268,23 @@ resting at HOME, and a repeated mode toggle looks like the camera has two differ
 tilt can drift (probes, hand moves): without it a parked camera never compares its read pose with HOME.
 When the owner positions a camera by hand for several roles in one session (HOME, privacy, waypoints), confirm
 the role of each read before saving it: a HOME one step from `privacy_pose` now raises a warning.
+
+## A zone dwell is measured in camera time, not in delivery time
+
+The two clocks of a detection are not the same thing: `frame_time` is when the camera saw the object, and the
+delivery time is when the tracker processed it. Under host load, MQTT backlog or a burst of detections arriving
+together, the delivery gap can be several seconds longer than the real gap between two frames. A dwell measured
+on the delivery clock restarts on that gap and the alert never fires, even though the object really was there the
+whole time. Measure the dwell as the span of `frame_time` of the sightings inside the zone, and measure the gaps
+the same way: more than `dwell_s` + `exit_grace_s` of camera time without a sighting really does mean the object
+left. Keep the delivery clock for identity, repeats and cooldown, which are about the alert, not about presence.
+
+## A replay over the decision log is not a positive control
+
+A backtest that reads the tracker decision log cannot prove that a zone alert still fires. When a zone holds the
+camera, the detection loop returns before the decision stage, so the sightings consumed by the zone engine are
+never written to the log; the replay only sees the detections that reached the decision stage. The log is
+therefore missing exactly the detections that matter for a zone, and the replay reproduces none of the real
+alerts. To validate a zone change you need a positive control: the real events, replayed with the calibration
+in force today, not the log rows that happen to have a trigger. A zone geometry re-fitted later also makes old
+events comparable only if the calibration of the camera was not changed in between.
