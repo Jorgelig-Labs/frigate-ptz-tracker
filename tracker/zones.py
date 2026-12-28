@@ -222,6 +222,7 @@ class ZoneEngine:
     _repeats: dict = field(default_factory=dict)        # (zone, obj) -> repeats already fired
     _frames: dict = field(default_factory=dict)         # (zone, obj) -> set of frame_times seen inside
     _fresh_at: dict = field(default_factory=dict)       # (zone, obj) -> receive time of the last NEW frame
+    _last_inside_ft: dict = field(default_factory=dict)  # (zone, obj) -> camera frame_time of the last inside sighting
     track_state_fn: object = None                       # (det, now) -> "unproven"|"moving"|"stopped"|"" (stationary filter)
 
     @classmethod
@@ -452,14 +453,17 @@ class ZoneEngine:
                 if k:
                     k[1], k[4] = now, True   # keep it: a new unnamed track may reappear from it
                 for d in (self._inside_since, self._last_inside, self._best, self._fired_at, self._alive,
-                          self._tallest, self._highest, self._frames, self._fresh_at):
+                          self._tallest, self._highest, self._frames, self._fresh_at, self._last_inside_ft):
                     d.pop((z.name, det.obj_id), None)
+                for zz in self.zones:   # the same object on other cameras: its camera-time sighting is over too
+                    self._last_inside_ft.pop((zz.name, det.obj_id), None)
                 self._fired.discard((z.name, det.obj_id))
                 self._hold_since.pop((z.name, det.obj_id), None)
                 self._repeats.pop((z.name, det.obj_id), None)
             return welcome
         x1, y1, x2, y2 = det.box
         hits = []
+        ft_now = getattr(det, "frame_time", None) or None   # camera time of this frame (None = unknown)
         for z in zs:
             key = (z.name, det.obj_id)
             if det.label not in z.labels:
@@ -480,13 +484,27 @@ class ZoneEngine:
             in_fz = not z.frigate_zones or bool(set(getattr(det, "zones", ()) or ()) & set(z.frigate_zones))
             if det.score < gate or not in_fz or (ap is not None and not z.contains(*ap, margin)):
                 # outside (or too weak to count): reset only after exit_grace_s without being seen inside
-                if now - self._last_inside.get(key, -1e18) > z.exit_grace_s:
+                # (measured on camera time for zones that count their dwell on camera frames: the MQTT
+                # delivery can lag the camera by seconds and must not fake an exit)
+                if ft_now is not None and key in self._last_inside_ft:
+                    gap = ft_now - self._last_inside_ft[key]
+                else:
+                    gap = now - self._last_inside.get(key, -1e18)
+                if gap > z.exit_grace_s:
                     for d in (self._inside_since, self._last_inside, self._best, self._tallest, self._highest, self._frames,
-                              self._fresh_at):
+                              self._fresh_at, self._last_inside_ft):
                         d.pop(key, None)
                 continue
-            if z.exit_grace_s and now - self._last_inside.get(key, now) > z.exit_grace_s:   # long gap: restart
-                for d in (self._inside_since, self._best, self._tallest, self._highest, self._frames, self._fresh_at):
+            # hole since the last inside sighting: on camera time when the zone counts frames
+            last_ft = self._last_inside_ft.get(key)
+            if z.dwell_on_frames and ft_now is not None:
+                hole = (ft_now - last_ft) if last_ft is not None else 0.0
+                gap_reset = bool(z.exit_grace_s) and hole > (z.dwell_s + z.exit_grace_s)
+            else:
+                gap_reset = bool(z.exit_grace_s) and now - self._last_inside.get(key, now) > z.exit_grace_s
+            if gap_reset:   # long gap: restart
+                for d in (self._inside_since, self._best, self._tallest, self._highest, self._frames, self._fresh_at,
+                          self._last_inside_ft):
                     d.pop(key, None)
             since = self._inside_since.setdefault(key, now)
             self._last_inside[key] = now
@@ -500,9 +518,14 @@ class ZoneEngine:
                 self._fresh_at[key] = now
             elif not ft:
                 self._fresh_at[key] = now if key not in self._fresh_at else self._fresh_at[key]
-            dwelt = now - since
-            if z.dwell_on_frames and len(frames) >= 2:
-                dwelt = max(dwelt, max(frames) - min(frames))
+            if ft_now is not None:           # last camera sighting inside this zone (for the camera-time gap)
+                self._last_inside_ft[key] = ft_now
+            if z.dwell_on_frames and (frames or ft_now is not None):
+                # the dwell is the span of the camera frames seen INSIDE the zone: the MQTT delivery
+                # can lag the camera by seconds and must not inflate (or cut) the dwell
+                dwelt = (max(frames) - min(frames)) if len(frames) >= 2 else 0.0
+            else:
+                dwelt = now - since
             need, static_hit = z.dwell_s, False
             if z.static_policy != "off" and self._track_state(det, now) == "unproven":
                 if z.static_policy == "suppress":

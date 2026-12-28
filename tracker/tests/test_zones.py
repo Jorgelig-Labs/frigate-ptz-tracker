@@ -511,6 +511,89 @@ class DwellOnFramesTest(unittest.TestCase):
         self.assertEqual(self._feed(e, 1001.0, 1007.0), [])
 
 
+class CameraTimeDwellTest(unittest.TestCase):
+    """The dwell of a zone that counts camera frames is measured on CAMERA time (frame_time), not on the
+    MQTT delivery clock: a burst delivered 5 s late must neither fire nor cut a real dwell."""
+
+    CFG = {"calibration": {"cam1": {"pan_units_per_frame": 20.0, "tilt_units_per_frame": 100.0, "pan_sign": -1,
+                                    "tilt_sign": 1}},
+           "defaults": {"labels": ["dog"], "min_score": 0.6, "dwell_s": 3.0, "cooldown_s": 60},
+           "zones": [{"name": "counter", "camera": "cam1", "pan": [76, 101], "tilt": [1, 45], "alert": "counter_alert",
+                      "dwell_on_frames": True, "exit_grace_s": 2.0}]}
+
+    def engine(self, **kw):
+        import copy
+        cfg = copy.deepcopy(self.CFG)
+        cfg["zones"][0].update(kw)
+        return ZoneEngine.from_config(cfg, {"cam1"})
+
+    def feed(self, e, ft, now, score=0.8, box=CENTER_BOTTOM, pose=(80, 20), obj="a"):
+        d = Detection(camera="cam1", label="dog", box=box, score=score, frame_time=ft, obj_id=obj)
+        return e.check(d, pose, 0, False, now)
+
+    def test_dwell_uses_camera_time_not_delivery_clock(self):
+        """Two frames 0.6 s apart on the camera but delivered 5 s apart: no alert (the delivery clock cannot fire it)."""
+        e = self.engine()
+        self.assertEqual(self.feed(e, 1000.0, 1005.0), [])
+        self.assertEqual(self.feed(e, 1000.6, 1010.0), [])   # now - since = 5 s, but the camera span is 0.6 s
+
+    def test_dwell_accumulates_over_camera_frames(self):
+        """Six frames 0.6 s apart on the camera (3 s span) delivered 5 s apart: the alert fires."""
+        e = self.engine()
+        hits = []
+        for i in range(6):
+            hits += self.feed(e, 1000.0 + 0.6 * i, 1005.0 + 5.0 * i)
+        self.assertEqual([h.alert for h in hits], ["counter_alert"])
+
+    def test_real_exit_resets_dwell(self):
+        """A frame outside the zone ends the dwell: the frames seen before do not add up to an alert."""
+        e = self.engine()
+        self.feed(e, 1000.0, 1000.0)
+        self.feed(e, 1000.6, 1000.6)
+        self.feed(e, 1020.0, 1020.0, pose=(50, 20))        # the camera left the zone (pose projects outside)
+        self.assertEqual(self.feed(e, 1021.0, 1021.0), [])  # dwell restarted: one frame is not a dwell
+
+    def test_silence_gap_resets(self):
+        """More than dwell_s + exit_grace_s of camera time without a sighting restarts the dwell."""
+        e = self.engine()
+        self.feed(e, 1000.0, 1000.0)
+        self.feed(e, 1006.0, 1001.0)          # delivered fast, but 6 s of camera time went by (> 3 + 2)
+        self.assertEqual(self.feed(e, 1007.0, 1002.0), [])
+
+    def test_gap_inside_tolerance_keeps_dwell(self):
+        """A camera gap shorter than dwell_s + exit_grace_s does not restart the dwell."""
+        e = self.engine()
+        self.feed(e, 1000.0, 1000.0)
+        self.assertEqual(len(self.feed(e, 1004.0, 1004.0)), 1)
+
+
+class HistoricCase8go0fcTest(unittest.TestCase):
+    """Replay of the real event 1798411886.508981-8go0fc (camera kitchen, zone 'barra'): the two frames of the
+    dog in the bar were delivered in a burst 3 s late and the alert never fired."""
+
+    CFG = {"calibration": {"cocina": {"pan_units_per_frame": 21.47, "tilt_units_per_frame": 104.2,
+                                      "pan_sign": -1, "tilt_sign": 1}},
+           "defaults": {"labels": ["dog"], "min_score": 0.6, "dwell_s": 3, "cooldown_s": 60,
+                        "anchor": "bottom", "max_uncertainty": 4},
+           "zones": [{"name": "barra", "camera": "cocina", "pan": [103, 111], "tilt": [-7, 25.5],
+                      "alert": "perro_barra", "min_score": 0.45, "frame_min_score": 0.3, "dwell_s": 3,
+                      "dwell_on_frames": True, "exit_grace_s": 2, "min_box_h": 0.19, "hold_margin": 1,
+                      "hold_camera_margin": 5, "hold_camera_max_s": 12}]}
+
+    FRAMES = [(1798411886.923, 1798411890.004, (0.153, 0.126, 0.24, 0.343), 0.80),
+              (1798411891.713, 1798411895.013, (0.075, 0.185, 0.176, 0.464), 0.67)]
+
+    def test_case_historico_8go0fc(self):
+        e = ZoneEngine.from_config(self.CFG, {"cocina"})
+        hits = []
+        for ft, now, box, score in self.FRAMES:
+            d = Detection(camera="cocina", label="dog", box=box, score=score, frame_time=ft,
+                          obj_id="1798411886.508981-8go0fc")
+            hits += e.check(d, (100.5, 6.72), 0.0, False, now)
+        self.assertEqual([(h.zone, h.alert) for h in hits], [("barra", "perro_barra")])
+        self.assertAlmostEqual(hits[0].score, 0.80)
+
+
 class MaxRepeatsTest(unittest.TestCase):
     def _engine(self, cap):
         import copy
