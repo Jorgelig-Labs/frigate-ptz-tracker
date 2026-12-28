@@ -567,30 +567,34 @@ class CameraTimeDwellTest(unittest.TestCase):
         self.assertEqual(len(self.feed(e, 1004.0, 1004.0)), 1)
 
 
-class HistoricCase8go0fcTest(unittest.TestCase):
-    """Replay of the real event 1798411886.508981-8go0fc (camera kitchen, zone 'barra'): the two frames of the
-    dog in the bar were delivered in a burst 3 s late and the alert never fired."""
+class HistoricBurstCaseTest(unittest.TestCase):
+    """Replay of a real incident (kitchen camera, spot zone): the two frames of the pet on the
+    counter were delivered in a burst ~3 s late, so the alert never fired. The camera-time gap
+    between the frames is under 5 s, so the dwell must survive it."""
 
-    CFG = {"calibration": {"cocina": {"pan_units_per_frame": 21.47, "tilt_units_per_frame": 104.2,
-                                      "pan_sign": -1, "tilt_sign": 1}},
+    CAM = "kitchen"
+
+    CFG = {"calibration": {CAM: {"pan_units_per_frame": 21.47, "tilt_units_per_frame": 104.2,
+                                 "pan_sign": -1, "tilt_sign": 1}},
            "defaults": {"labels": ["dog"], "min_score": 0.6, "dwell_s": 3, "cooldown_s": 60,
                         "anchor": "bottom", "max_uncertainty": 4},
-           "zones": [{"name": "barra", "camera": "cocina", "pan": [103, 111], "tilt": [-7, 25.5],
-                      "alert": "perro_barra", "min_score": 0.45, "frame_min_score": 0.3, "dwell_s": 3,
+           "zones": [{"name": "counter", "camera": CAM, "pan": [103, 111], "tilt": [-7, 25.5],
+                      "alert": "dog_counter", "min_score": 0.45, "frame_min_score": 0.3, "dwell_s": 3,
                       "dwell_on_frames": True, "exit_grace_s": 2, "min_box_h": 0.19, "hold_margin": 1,
                       "hold_camera_margin": 5, "hold_camera_max_s": 12}]}
 
+    # (frame_time, delivery time, box, score): camera gap 4.79 s, delivery gap 5.01 s
     FRAMES = [(1798411886.923, 1798411890.004, (0.153, 0.126, 0.24, 0.343), 0.80),
               (1798411891.713, 1798411895.013, (0.075, 0.185, 0.176, 0.464), 0.67)]
 
-    def test_case_historico_8go0fc(self):
-        e = ZoneEngine.from_config(self.CFG, {"cocina"})
+    def test_case_historico(self):
+        e = ZoneEngine.from_config(self.CFG, {self.CAM})
         hits = []
         for ft, now, box, score in self.FRAMES:
-            d = Detection(camera="cocina", label="dog", box=box, score=score, frame_time=ft,
-                          obj_id="1798411886.508981-8go0fc")
+            d = Detection(camera=self.CAM, label="dog", box=box, score=score, frame_time=ft,
+                          obj_id="historic-burst-case")
             hits += e.check(d, (100.5, 6.72), 0.0, False, now)
-        self.assertEqual([(h.zone, h.alert) for h in hits], [("barra", "perro_barra")])
+        self.assertEqual([(h.zone, h.alert) for h in hits], [("counter", "dog_counter")])
         self.assertAlmostEqual(hits[0].score, 0.80)
 
 
