@@ -64,7 +64,7 @@ def run(zcfg: dict, recs: list[dict], moves: list[float], moving_s: float) -> li
         for h in eng.check(det, tuple(d["pose"]), d.get("uncertainty") or 0, moving, d["ts"]):
             hits.append({"ts": d["ts"], "local": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(d["ts"])),
                          "zone": h.zone, "obj": h.obj_id, "score": round(h.score, 3),
-                         "abs": [round(v, 1) for v in h.abs_pose]})
+                         "abs": ([round(v, 1) for v in h.abs_pose] if h.abs_pose else None)})
     return hits
 
 

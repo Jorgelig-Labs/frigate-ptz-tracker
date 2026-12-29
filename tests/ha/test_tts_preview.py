@@ -60,6 +60,7 @@ class FakeWyoming:
         self.requests.append((hdr, data))
         if self.hang:
             await asyncio.sleep(1.5)
+            writer.close()
             return
         if self.garbage:
             writer.write(b"not json\n")

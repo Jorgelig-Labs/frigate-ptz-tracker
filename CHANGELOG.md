@@ -34,6 +34,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Zone dwell measured on camera time: the dwell window is now the span of `frame_time` of the sightings inside the
+  zone (opt-in per zone with `dwell_on_frames`), instead of the delivery clock. Detections that arrive late and in a
+  burst (host under load, MQTT backlog) used to restart the dwell and swallow the alert; with the camera-time span
+  the real presence still counts. Gaps are measured in camera time as well (more than `dwell_s` + `exit_grace_s` of
+  camera time without a sighting restarts the dwell). The delivery clock keeps driving identity, repeats and cooldown.
 - The calendar rules over old manual choices: a manual override made before a window starts is dropped when it
   starts, and an override made inside a window ends with that window (the camera returns to its configured mode
   instead of staying in the manual mode indefinitely). `override` in the state shows only the override in force.
