@@ -81,6 +81,19 @@ Sidebar entry **PTZ tracker** (admins only). Step-by-step instructions for owner
   hand, state, pose, Frigate snapshot of `camera.<name>` when that entity exists, active calendar window, manual
   hold end, pause (with reason) and what the camera follows; controls for mode, silent on/off, pause/resume and a
   shortcut to the PTZ pad. A collapsible section explains every mode.
+* **HOME and privacy**: one row per parking pose of the camera: `geofence.home`, each `schedule[i].home` and
+  `privacy_pose`, with the saved value, origin (own / inherited from the site, the protocol or the normal HOME / PTZ map),
+  the mode that uses it, the row in use (`mode` + `profile` of the state) and the live pose. **Use the current pose** takes
+  the pose just read (never an assumed one) and follows the same path as any edit: `preview` (dry run with `base_rev`), a
+  confirmation with camera, row, old → new value and the tracker's new notices, and `save` (backup). It only writes that
+  camera; since layers replace whole keys, an inherited `geofence` or `schedule` is copied whole to the camera, and the
+  confirmation says so. It is never mixed with other unsaved changes. **Go to** is the manual `goto` (clamped to the
+  geofence). Without a `privacy_pose` there is a warning here and in **Overview**.
+* **Progress of automatic moves**: the tracker publishes no plan for its own walks; the panel estimates it from `busy`,
+  `last` and `pose` of the state, the destination (`home` or `privacy_pose`) and `step_pan`/`step_tilt`, polling every 2 s
+  while it lasts. The number of steps is approximate.
+* **Mode changed by hand**: when `override` differs from the mode the camera would return to (the active window or
+  `configured_mode`), **Overview** and **HOME and privacy** show it with a button that publishes `default`.
 * **Targets** (`profile`, `allow_person_tracking`, `target_overrides`): a live summary on top (*"This camera
   follows: dog (priority 0, score ≥ 0.40), person (priority 5, score ≥ 0.55)"*, computed from the effective config
   published by the tracker, or from the working copy with the same composition rules while there are unsaved

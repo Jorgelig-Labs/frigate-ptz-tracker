@@ -88,7 +88,39 @@ What a camera follows (dog, person…) does **not** depend on the mode: it depen
 
 If the buttons are grey, the panel says why (also on hover): the camera is in **Privacy**, **Dry run**, **Off** or
 **paused**. If you switch to **Privacy** while the camera is walking (patrol, return to HOME or your own command),
-privacy wins: it stops at the next step and goes to its privacy pose.
+privacy wins: it stops at the next step and goes to its privacy pose (after a command of yours, once the manual wait ends
+or you press **Resume automatic**).
+
+### HOME and privacy pose (no coordinates to type)
+
+The **HOME and privacy** tab gathers, per camera, every place where the camera parks:
+
+* **Normal HOME**: where it rests in **Normal** and **Silent surveillance**.
+* **HOME "name"**: one row per `schedule` entry (for example another position at night). When the entry has no HOME of
+  its own, the row says it uses the normal HOME.
+* **Privacy pose**: where it looks in **Privacy**.
+
+Each row shows the saved pose, whether it is the camera's own or inherited, which mode uses it, which one is **in use
+now** and where the camera is at this moment. To change a pose:
+
+1. Move the camera where you want it (**Move camera**).
+2. Go back to **HOME and privacy** and press **Use the current pose** on the row you want to change.
+3. The tracker checks the change and the panel asks, naming the camera and the row: "Save the current pose as "Privacy
+   pose" of cam1?", with the old and the new value. **Save** creates a backup and applies it; **Cancel** (or leaving the
+   tab) changes nothing.
+
+**Go to** moves the camera to that pose with manual control and the same rules as the pad: it respects the geofence and
+does not work in Privacy, Dry run, Off or while paused (the panel says why).
+
+When the geofence or the schedules are **inherited**, saving a HOME copies that whole setting to the camera, and the panel
+says so first: from then on, changes to the inherited value no longer reach it.
+
+**Without a privacy pose**, turning **Privacy** on makes the camera stop following but does **not move it**: it keeps
+looking where it was. The panel warns about it in **Overview** and in this tab.
+
+While the camera goes to HOME or to its privacy pose by itself, the panel says where it is going and about how many steps
+are left. If you have just moved it by hand, Privacy **waits for manual control to end** before going to its pose: press
+**Go now** to skip the wait.
 
 ### Pause
 
@@ -103,6 +135,9 @@ card says "paused (automatic (pose safety))" and it retries on its own.
 One card per camera: mode (and whether it was changed by hand), state (following, searching, patrolling,
 resting…), pose, current picture, active calendar window, manual control, pause and **what it follows**. Below,
 what each mode means.
+
+When the mode set by hand is not the configured one (or the calendar's), the card says so, for example "Mode changed by
+hand: it is in Normal; the configured one is Privacy", with a **Back to Privacy** button.
 
 ### 4.2 Targets (what each camera follows)
 

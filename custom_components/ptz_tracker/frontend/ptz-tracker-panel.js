@@ -1533,6 +1533,79 @@ const AU2_I18N = {
 };
 Object.assign(I18N.es, AU2_I18N.es); Object.assign(I18N.en, AU2_I18N.en);
 
+// ---- HOME and privacy poses (po_*), automatic walks (wk_*), manual mode override (mo_*): ES + EN
+const PO_I18N = {
+  es: {
+    tab_poses: "HOME y privacidad", po_open: "HOME y privacidad",
+    po_intro: "Dónde descansa cada cámara y a dónde mira en Privacidad. Mueve la cámara a donde quieras y pulsa «Usar la pose actual»: no hay que escribir coordenadas.",
+    po_now: "Ahora", po_now_pose: "La cámara está en {p}", po_src_estimated: "posición estimada", po_nopose_now: "No se conoce la posición de la cámara.",
+    po_move: "Mover cámara", po_photo: "Actualizar foto",
+    po_s_home: "HOME normal", po_s_sch: "HOME «{n}»", po_s_privacy: "Pose de privacidad",
+    po_saved: "Guardada", po_cam_now: "Cámara ahora", po_uses: "La usa", po_none: "sin pose", po_unknown: "desconocida",
+    po_here: "está aquí", po_away: "a unos {n} paso(s)",
+    po_own: "propia de esta cámara", po_inh: "heredada: {o}", po_inh_home: "heredada: usa la HOME normal", po_map: "del mapa PTZ", po_active: "en uso ahora",
+    po_u_home: "Normal y Vigilancia silenciosa", po_u_home_rest: "Normal y Vigilancia silenciosa, fuera de los horarios de abajo",
+    po_u_sch: "Normal y Vigilancia silenciosa, de {a} a {b}", po_u_privacy: "Privacidad",
+    po_home_none: "Sin HOME: cuando no hay nada que seguir, la cámara se queda donde esté.",
+    po_nopriv: "Sin pose de privacidad: al activar Privacidad la cámara deja de seguir, pero NO se mueve: sigue mirando a donde estaba.",
+    po_nopriv_now: "Privacidad está activa, pero esta cámara no tiene pose de privacidad: dejó de seguir y NO se movió. Sigue mirando a donde estaba.",
+    po_nopriv_fix: "Elegir la pose de privacidad",
+    po_use: "Usar la pose actual", po_go: "Ir a", po_use_aria: "Usar la pose actual como {s} de {c}", po_go_aria: "Ir a: {s} ({c})",
+    po_go_clamp: "Esta pose queda fuera de la zona permitida para el control manual: «Ir a» se queda en el borde.",
+    po_w_pose: "Todavía no se conoce la posición real de la cámara: muévela un paso y vuelve a intentarlo.", po_w_moving: "La cámara se está moviendo: espera a que termine.",
+    po_w_dirty: "Tienes otros cambios sin guardar: guárdalos o descártalos primero.", po_w_same: "Ya es la pose guardada.",
+    po_w_gone: "La configuración cambió mientras tanto: revisa la fila y vuelve a intentarlo.", po_w_novalue: "No hay una pose guardada a dónde ir.",
+    po_w_go: "«Ir a» no está disponible: {r}.",
+    po_ask: "¿Guardar la pose actual como «{s}» de {c}?", po_ask_ok: "El tracker ya revisó este cambio. Al guardar se crea un respaldo y se aplica sin reiniciar.",
+    po_n_geo: "La geocerca de esta cámara es heredada ({o}). Al guardar se copia completa a esta cámara: los cambios futuros en la heredada ya no le llegarán.",
+    po_n_sch: "Los horarios de HOME son heredados ({o}). Al guardar se copian completos a esta cámara: los cambios futuros en los heredados ya no le llegarán.",
+    po_n_est: "La posición es estimada: puede diferir un poco de la real.", po_n_also: "También cambia en: {l} (usan la HOME normal).",
+    po_warn: "Aviso del tracker: {m}", po_detail: "Qué cambia exactamente", po_save: "Guardar en {c}", po_cancel: "Cancelar",
+    po_done: "«{s}» de {c} quedó en {p}.", act_goto_to: "Yendo a: {d}", act_dest: "Destino: {d}",
+    wk_home: "HOME", wk_privacy: "la pose de privacidad", wk_go: "Yendo a {d}", wk_left: "faltan unos {n} paso(s)", wk_almost: "llegando", wk_bar: "Avance hacia {d}",
+    wk_there: "En su pose de privacidad ({p}).", wk_held: "Privacidad está activa, pero la cámara todavía no va a su pose: espera a que termine el control manual ({t}).",
+    wk_blocked: "Privacidad está activa, pero el tracker no puede llevar la cámara a su pose ({p}). Revisa la geocerca.",
+    wk_pending: "Privacidad está activa, pero la cámara todavía no está en su pose ({p}).", wk_resume: "Ir ya",
+    mo_diff: "Modo cambiado a mano: está en {a}; lo configurado es {b}.", mo_diff_cal: "Modo cambiado a mano: está en {a}; el calendario marca {b}.",
+    mo_back: "Volver a {b}",
+  },
+  en: {
+    tab_poses: "HOME and privacy", po_open: "HOME and privacy",
+    po_intro: "Where each camera rests and where it looks in Privacy. Move the camera where you want it and press “Use the current pose”: no coordinates to type.",
+    po_now: "Now", po_now_pose: "The camera is at {p}", po_src_estimated: "estimated position", po_nopose_now: "The camera's position is unknown.",
+    po_move: "Move camera", po_photo: "Refresh photo",
+    po_s_home: "Normal HOME", po_s_sch: "HOME “{n}”", po_s_privacy: "Privacy pose",
+    po_saved: "Saved", po_cam_now: "Camera now", po_uses: "Used by", po_none: "no pose", po_unknown: "unknown",
+    po_here: "it is here", po_away: "about {n} step(s) away",
+    po_own: "this camera's own", po_inh: "inherited: {o}", po_inh_home: "inherited: uses the normal HOME", po_map: "from the PTZ map", po_active: "in use now",
+    po_u_home: "Normal and Silent surveillance", po_u_home_rest: "Normal and Silent surveillance, outside the schedules below",
+    po_u_sch: "Normal and Silent surveillance, from {a} to {b}", po_u_privacy: "Privacy",
+    po_home_none: "No HOME: with nothing to follow, the camera stays wherever it is.",
+    po_nopriv: "No privacy pose: when you turn Privacy on the camera stops following, but does NOT move: it keeps looking where it was.",
+    po_nopriv_now: "Privacy is on, but this camera has no privacy pose: it stopped following and did NOT move. It is still looking where it was.",
+    po_nopriv_fix: "Choose the privacy pose",
+    po_use: "Use the current pose", po_go: "Go to", po_use_aria: "Use the current pose as {s} of {c}", po_go_aria: "Go to: {s} ({c})",
+    po_go_clamp: "This pose is outside the area allowed for manual control: “Go to” stops at the edge.",
+    po_w_pose: "The camera's real position is not known yet: move it one step and try again.", po_w_moving: "The camera is moving: wait until it finishes.",
+    po_w_dirty: "You have other unsaved changes: save or discard them first.", po_w_same: "It is already the saved pose.",
+    po_w_gone: "The configuration changed meanwhile: check the row and try again.", po_w_novalue: "There is no saved pose to go to.",
+    po_w_go: "“Go to” is not available: {r}.",
+    po_ask: "Save the current pose as “{s}” of {c}?", po_ask_ok: "The tracker already checked this change. Saving creates a backup and applies it without a restart.",
+    po_n_geo: "This camera's geofence is inherited ({o}). Saving copies all of it to this camera: later changes to the inherited one will no longer reach it.",
+    po_n_sch: "The HOME schedules are inherited ({o}). Saving copies all of them to this camera: later changes to the inherited ones will no longer reach it.",
+    po_n_est: "The position is estimated: it may differ slightly from the real one.", po_n_also: "It also changes in: {l} (they use the normal HOME).",
+    po_warn: "Tracker notice: {m}", po_detail: "Exactly what changes", po_save: "Save on {c}", po_cancel: "Cancel",
+    po_done: "“{s}” of {c} is now {p}.", act_goto_to: "Going to: {d}", act_dest: "Destination: {d}",
+    wk_home: "HOME", wk_privacy: "the privacy pose", wk_go: "Going to {d}", wk_left: "about {n} step(s) left", wk_almost: "arriving", wk_bar: "Progress towards {d}",
+    wk_there: "At its privacy pose ({p}).", wk_held: "Privacy is on, but the camera is not going to its pose yet: it waits for manual control to end ({t}).",
+    wk_blocked: "Privacy is on, but the tracker cannot take the camera to its pose ({p}). Check the geofence.",
+    wk_pending: "Privacy is on, but the camera is not at its pose yet ({p}).", wk_resume: "Go now",
+    mo_diff: "Mode changed by hand: it is in {a}; the configured one is {b}.", mo_diff_cal: "Mode changed by hand: it is in {a}; the calendar says {b}.",
+    mo_back: "Back to {b}",
+  },
+};
+Object.assign(I18N.es, PO_I18N.es); Object.assign(I18N.en, PO_I18N.en);
+
 // Frigate/COCO labels shown in plain words (the key itself stays visible as small text)
 const LABELS = {
   es: { dog: "perro", cat: "gato", person: "persona", car: "auto", bicycle: "bicicleta", motorcycle: "moto", bird: "pájaro",
@@ -1556,7 +1629,7 @@ const FIELDS = {
     speakers: "Bocinas", notify: "Mensaje (WhatsApp u otro)", clip: "Clip de video", steps: "Pasos (sonidos/voz)",
     max_seconds: "Duración máxima (s)", names: "Nombres para saludar", priority: "Prioridad", identity: "Identidad",
     max_moves_per_min: "Movimientos máximos por minuto", patrol_dwell: "Tiempo en cada punto de patrulla (s)", note: "Nota",
-    frigate_zones: "Zonas de Frigate", days: "Días", dates: "Fechas", from: "Desde", to: "Hasta" },
+    frigate_zones: "Zonas de Frigate", days: "Días", dates: "Fechas", from: "Desde", to: "Hasta", home: "HOME" },
   en: { mode: "Configured mode", allow_live: "Allow moving the camera", min_score: "Min score", min_area: "Min area",
     cooldown: "Gap between moves (s)", home_after: "Back to HOME after (s)", privacy_pose: "Privacy pose",
     assumed_pose: "Assumed pose at start", manual_step: "Manual step", manual_hold_s: "Wait after manual control (s)",
@@ -1569,12 +1642,12 @@ const FIELDS = {
     speakers: "Speakers", notify: "Message (WhatsApp or other)", clip: "Video clip", steps: "Steps (sounds/voice)",
     max_seconds: "Max duration (s)", names: "Greeting names", priority: "Priority", identity: "Identity",
     max_moves_per_min: "Max moves per minute", patrol_dwell: "Time at each waypoint (s)", note: "Note",
-    frigate_zones: "Frigate zones", days: "Days", dates: "Dates", from: "From", to: "To" },
+    frigate_zones: "Frigate zones", days: "Days", dates: "Dates", from: "From", to: "To", home: "HOME" },
 };
 
 const MODES = ["off", "dry_run", "live", "privacy", "silent"];
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-const TABS = ["overview", "history", "protocols", "calendar", "camera", "zones", "alerts", "defaults", "backups", "journal", "raw"];
+const TABS = ["overview", "history", "poses", "protocols", "calendar", "camera", "zones", "alerts", "defaults", "backups", "journal", "raw"];
 const ALERT_KEYS = [
   ["speakers", "string_list"], ["schedule", "time_list"], ["cooldown_s", "number"], ["max_seconds", "number"],
   ["notify", "json"], ["clip", "json"], ["steps", "json"], ["names", "json"], ["lead_s", "number"], ["tail_s", "number"],
@@ -2011,6 +2084,62 @@ function jsonDiff(a, b, path = "") {
   return [{ path, op: "change", old: a, new: b }];
 }
 
+// ---- HOME / privacy pose slots. Layers replace whole keys (tracker/config.resolve_camera): protocol < site < camera, so a
+// camera with an inherited geofence or schedule can only get its own HOME by owning a copy of that whole key.
+const hasOwn = (o, k) => !!isObj(o) && Object.prototype.hasOwnProperty.call(o, k);
+const asPose = (v) => (Array.isArray(v) && v.length === 2 && v.every((x) => typeof x === "number" && Number.isFinite(x)) ? v : null);
+const fmtPose = (p) => p.map((x) => Math.round(x * 10) / 10).join(", ");
+function layerOf(tracker, cur, cam, key) {   // {value, origin: camera | defaults | profile:<a+b> | builtin}
+  const c = (tracker.cameras || []).find((x) => x.name === cam) || {}; const d = tracker.defaults || {};
+  if (hasOwn(c, key)) return { value: c[key], origin: "camera" };
+  if (hasOwn(d, key)) return { value: d[key], origin: "defaults" };
+  const names = profileNames(c.profile || d.profile); const comp = composeProfiles(names, catalogOf(cur));
+  if (hasOwn(comp, key)) return { value: comp[key], origin: `profile:${names.join("+")}` };
+  const sch = ((((cur || {}).schema || {}).camera) || {})[key];
+  return { value: isObj(sch) ? sch.default : undefined, origin: "builtin" };
+}
+// One slot = one place where the tracker reads a parking pose. Mirrors controller._profile_gf: a schedule entry without
+// `home` uses the base geofence's HOME, unless it brings its own geofence ("off" has no HOME at all).
+function poseSlots(tracker, cur, cam, st) {
+  const lay = (k) => layerOf(tracker, cur, cam, k); const s = st || {};
+  const moving = s.mode === "live" || s.mode === "silent";
+  const geoHome = (geo, prof) => {
+    if (hasOwn(geo, "home")) return { value: asPose(geo.home), map: false };
+    const map = !!(geo.from_map && geo.home_from_map !== false);      // only the tracker reads the map file
+    return { value: map && s.profile === prof ? asPose(s.home) : null, map };
+  };
+  const g = lay("geofence"); const geo = isObj(g.value) ? g.value : {}; const sl = lay("schedule"); const list = Array.isArray(sl.value) ? sl.value : [];
+  const prof = s.profile || (list.length ? null : "base");
+  const inh = (o) => o !== "camera" && o !== "builtin";
+  const b = geoHome(geo, "base");
+  const out = [{ id: "home", kind: "home", name: "", value: b.value, map: b.map, origin: g.origin, own: g.origin === "camera" && !b.map && !!b.value,
+    copies: inh(g.origin) ? "geo" : null, active: moving && prof === "base", rest: list.length > 0 }];
+  list.forEach((p, i) => {
+    if (!isObj(p)) return;
+    const direct = Array.isArray(p.home) && p.home.length ? asPose(p.home) : null; const pg = p.geofence;
+    const own = !!direct || pg === "off" || !!isObj(pg); const h = direct ? { value: direct, map: false } : pg === "off" ? { value: null, map: false } : isObj(pg) ? geoHome(pg, p.name) : b;
+    out.push({ id: `sch:${i}`, kind: "schedule", name: String(p.name || i + 1), from: p.from, to: p.to, value: h.value, map: h.map, fromBase: !own, origin: sl.origin,
+      own: sl.origin === "camera" && own && !h.map && !!h.value, copies: inh(sl.origin) ? "sch" : null, active: moving && prof === p.name });
+  });
+  const pv = lay("privacy_pose");
+  out.push({ id: "privacy", kind: "privacy", name: "", value: asPose(pv.value), map: false, origin: pv.origin, own: pv.origin === "camera" && !!asPose(pv.value), copies: null, active: s.mode === "privacy" });
+  return out;
+}
+function applySlotPose(tracker, cur, cam, id, pose) {   // writes ONLY this camera
+  const c = (tracker.cameras || []).find((x) => x.name === cam); if (!c) return false;
+  if (id === "privacy") { c.privacy_pose = pose; return true; }
+  if (id === "home") { const g = layerOf(tracker, cur, cam, "geofence").value; c.geofence = { ...(isObj(g) ? clone(g) : {}), home: pose }; return true; }
+  const l = clone(layerOf(tracker, cur, cam, "schedule").value); const i = Number(id.slice(4));
+  if (!Array.isArray(l) || !isObj(l[i])) return false;
+  l[i].home = pose; c.schedule = l; return true;
+}
+// a manual override that hides another mode: what runs now and what the camera returns to (calendar window or `mode`)
+function overrideInfo(s, w) {
+  if (!s || !s.override) return null;
+  const back = (w && w.mode) || s.configured_mode;
+  return back && back !== s.override ? { now: s.override, back, cal: !!(w && w.mode) } : null;
+}
+
 // "Monday, Tuesday 09:00–12:00: silent surveillance"
 function windowText(lang, w) {
   const days = (w.days || []).filter((d) => DAYS.includes(d));
@@ -2393,7 +2522,7 @@ class PtzTrackerPanel extends HTMLElement {
     this.reason = ""; this.fieldErr = {}; this.filter = {}; this.onlyOwn = {};
     this.phase = null; this.stale = null; this.srvErr = {}; this.toast = ""; this.wz = null; this.ptzRun = null;
     this.advOpen = {}; this.snapTs = 0;
-    this.prev = null; this.ttsState = {}; this.ttsCache = new Map(); this.prevSim = false; this.prevMsg = ""; this.spkOther = {};   // sound preview state (nothing plays by itself)
+    this.prev = null; this.ttsState = {}; this.ttsCache = new Map(); this.prevSim = false; this.prevMsg = ""; this.poseAsk = null; this.walks = {}; this.spkOther = {};   // sound preview state (nothing plays by itself)
   }
 
   set hass(h) {
@@ -2443,7 +2572,7 @@ class PtzTrackerPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
-    clearInterval(this._timer); this.saveDraft(); this.previewStop();
+    clearInterval(this._timer); clearTimeout(this._walkT); if (this.poseAsk) this.dropPoseDraft(); this.saveDraft(); this.previewStop();
     if (this.h) this.hStopVideo();
     if (this._hio) { this._hio.disconnect(); this._hio = null; }
     if (this._bu && typeof window !== "undefined") window.removeEventListener("beforeunload", this._bu);
@@ -2475,9 +2604,10 @@ class PtzTrackerPanel extends HTMLElement {
   async refreshOverview(quiet = false) {
     try { this.ov = await this.ws("overview", {}, 15000); } catch (e) { if (!quiet) this.err = e.message || String(e); }
     if (this.ov && this.cur && this.ov.rev && this.ov.rev !== this.cur.rev && !this.phase) await this.onRevChange();
+    this.scheduleWalkPoll();
     if (quiet) return;
     if (this.tab === "overview") this.render();
-    else if (this.tab === "camera") this.renderPtz();
+    else if (this.tab === "camera" || this.tab === "poses") this.renderPtz();
   }
 
   // The config changed elsewhere (another browser, the config service, a restore): without unsaved changes just
@@ -2495,6 +2625,7 @@ class PtzTrackerPanel extends HTMLElement {
         this.msg = this.t("auto_reloaded"); this.render(); if (["camera", "zones", "alerts"].includes(this.tab)) this.loadForm();
         return;
       }
+      if (this.poseAsk) { this.dropPoseDraft(); this.err = this.t("po_w_gone"); this.render(); return; }   // an unconfirmed pose is not a draft worth keeping
       this.setStale({ tracker: old.tracker, alerts: old.alerts }, work, old.rev);
     } catch (e) { /* next poll retries */ } finally { this._revBusy = false; }
   }
@@ -2521,6 +2652,7 @@ class PtzTrackerPanel extends HTMLElement {
       if (r.ok) {
         this.cur = r.current; this.unavailable = null;
         if (!keepWork || !this.work) {
+          this.poseAsk = null;
           this.work = { tracker: clone(r.current.tracker), alerts: clone(r.current.alerts) };
           const d = this._draftChecked ? null : this.takeDraft(); this._draftChecked = true;
           if (d && d.rev !== r.current.rev) this.setStale(d.base || null, d.work, d.rev);
@@ -2546,7 +2678,7 @@ class PtzTrackerPanel extends HTMLElement {
   }
   cameras() { return ((this.work && this.work.tracker && this.work.tracker.cameras) || []).map((c) => c.name); }
   camObj(name) { return (this.work.tracker.cameras || []).find((c) => c.name === name); }
-  za() { const t = this.work.tracker; t.zone_alerts = t.zone_alerts || {}; return t.zone_alerts; }
+  za(create = false) { const t = this.work.tracker; if (create && !t.zone_alerts) t.zone_alerts = {}; return t.zone_alerts || {}; }   // create only to write
   target(ctx) {
     const [kind, ...rest] = ctx.split(":"); const name = rest.join(":");
     const t = this.work.tracker, a = this.work.alerts;
@@ -2554,12 +2686,12 @@ class PtzTrackerPanel extends HTMLElement {
       case "camera": return this.camObj(name);
       case "defaults": t.defaults = t.defaults || {}; return t.defaults;
       case "zone": return (this.za().zones || []).find((z) => z.name === name);
-      case "template": { const za = this.za(); za.templates = za.templates || {}; za.templates[name] = za.templates[name] || {}; return za.templates[name]; }
-      case "zdefaults": { const za = this.za(); za.defaults = za.defaults || {}; return za.defaults; }
+      case "template": { const za = this.za(true); za.templates = za.templates || {}; za.templates[name] = za.templates[name] || {}; return za.templates[name]; }
+      case "zdefaults": { const za = this.za(true); za.defaults = za.defaults || {}; return za.defaults; }
       case "alert": a.alerts = a.alerts || {}; return a.alerts[name];
       case "adefaults": a.alert_defaults = a.alert_defaults || {}; return a.alert_defaults;
       case "atop": return a;
-      case "zcal": { const za = this.za(); return { set calibration(v) { za.calibration = v; }, get calibration() { return za.calibration; } }; }
+      case "zcal": { const me = this; return { set calibration(v) { me.za(true).calibration = v; }, get calibration() { return me.za().calibration; } }; }
       case "speakers": a.speakers = a.speakers || {}; return a.speakers;
       default: return null;
     }
@@ -2648,7 +2780,7 @@ class PtzTrackerPanel extends HTMLElement {
     this.err = ""; this.msg = "";
     try {
       if (a.startsWith("h-")) return await this.onHistClick(a, d);
-      if (a === "tab") { this.previewStop(); const was = this.tab; if (was === "history" && d.v !== "history" && this.h) { this.hStopVideo(); if (this.h.sel) this.hClose(false); } this.tab = d.v; if (this.dirty && was !== d.v) this.msg = this.t("kept_changes");
+      if (a === "tab") { if (this.poseAsk && !this.phase && d.v !== "poses") this.dropPoseDraft(); this.previewStop(); const was = this.tab; if (was === "history" && d.v !== "history" && this.h) { this.hStopVideo(); if (this.h.sel) this.hClose(false); } this.tab = d.v; if (this.dirty && was !== d.v) this.msg = this.t("kept_changes");
         this.render(); if (["camera", "zones", "alerts"].includes(d.v)) this.loadForm(); return; }
       if (a === "lang") { this.lang = this.lang === "es" ? "en" : "es"; this._langForced = true;
         try { globalThis.localStorage && globalThis.localStorage.setItem("ptz_tracker_lang", this.lang); } catch (ex) { /* ignore */ }
@@ -2659,6 +2791,13 @@ class PtzTrackerPanel extends HTMLElement {
       if (a === "silent") { await this.ws("set_mode", { camera: d.cam, mode: d.on === "1" ? "silent" : "default" }); this.msg = this.t("mode_sent", { cam: d.cam }); setTimeout(() => this.refreshOverview(), 1500); this.render(); return; }
       if (a === "pause") { await this.ws("pause", { camera: d.cam, paused: d.on === "1" }); this.msg = this.t("pause_sent", { cam: d.cam }); setTimeout(() => this.refreshOverview(), 1500); this.render(); return; }
       if (a === "goto-cam") { this.sel.cam = d.cam; this.tab = "camera"; this.render(); this.loadForm(); return; }
+      if (a === "goto-poses") { this.sel.cam = d.cam; this.tab = "poses"; this.render(); return; }
+      if (a === "mode-back") { await this.ws("set_mode", { camera: d.cam, mode: "default" }); this.msg = this.t("mode_sent", { cam: d.cam }); setTimeout(() => this.refreshOverview(), 1500); this.render(); return; }
+      if (a === "pose-use") return await this.usePose(d.cam, d.s, d.n);
+      if (a === "pose-save") return await this.savePose();
+      if (a === "pose-cancel") { this.dropPoseDraft(); this.render(); return; }
+      if (a === "pose-go") { const sl = this.slots(d.cam).find((x) => x.id === d.s && x.name === d.n); if (!sl || !sl.value) throw new Error(this.t("po_w_novalue"));
+        return await this.doPtz(d.cam, "goto", { pose: sl.value, dest: `${this.slotName(sl)} (${fmtPose(sl.value)})` }); }
       if (a === "stale") { this.resolveStale(d.how); return; }
       if (a === "toast-x") { this.toast = ""; this.render(); return; }
       if (a === "zone-new") { this.wz = { step: 1, name: "", camera: this.sel.zcam || this.cameras()[0], labels: [], min_score: "", dwell_s: "", alert: "", schedule: "", area: "whole", errs: {} }; this.render(); return; }
@@ -2725,7 +2864,7 @@ class PtzTrackerPanel extends HTMLElement {
     if (d.c === "zf") { this.zoneField(d.z, d.k, d.t, el); return; }
     if (d.filter) { this.filter[d.filter] = el.value; this.render(); return; }
     if (d.own) { this.onlyOwn[d.own] = el.checked; this.render(); return; }
-    if (d.sel) { this.sel[d.sel] = el.value; this.forms = {}; this.render(); this.loadForm(); return; }
+    if (d.sel) { if (this.poseAsk && !this.phase) this.dropPoseDraft(); this.sel[d.sel] = el.value; this.forms = {}; this.render(); this.loadForm(); return; }
     if (!d.c) return;
     try {
       if (d.c === "win") {
@@ -2861,7 +3000,7 @@ class PtzTrackerPanel extends HTMLElement {
     if (w.alert) z.alert = w.alert;
     const sch = (w.schedule || "").split(",").map((x) => x.trim()).filter(Boolean); if (sch.length) z.schedule = sch;
     if (w.area === "rect") { const st = this.camState(w.camera) || {}; const p = st.pose || [50, 50]; z.pan = [Math.round(p[0] - 3), Math.round(p[0] + 3)]; z.tilt = [Math.round(p[1] - 10), Math.round(p[1] + 10)]; }
-    const za = this.za(); za.zones = za.zones || []; za.zones.push(z);
+    const za = this.za(true); za.zones = za.zones || []; za.zones.push(z);
     this.wz = null; this.sel.zone = z.name; this.changed(); this.msg = this.t("wz_created", { n: z.name }); this.render(); this.loadForm();
   }
 
@@ -3035,12 +3174,12 @@ class PtzTrackerPanel extends HTMLElement {
     if (act === "goto") { args.pose = extra.pose || parseInput("pose", (this.q("#ptz-pose") || {}).value); if (!args.pose) throw new Error(this.t("ptz_need_pose")); }
     if (act === "waypoint") { args.waypoint = (this.q("#ptz-wp") || {}).value; if (!args.waypoint) throw new Error(this.t("ptz_need_wp")); }
     if (args.pose) args.pose = args.pose.map((x) => Math.round(x * 10) / 10);
-    this.ptzRun = { cam, act, req: null, started: Date.now() }; this.ptzMsg = null; this.renderPtz();
+    this.ptzRun = { cam, act, dest: extra.dest, req: null, started: Date.now() }; this.ptzMsg = null; this.renderPtz();
     let r;
     try { r = await this.ws("ptz", { ...args, wait: false }, 15000); }
-    catch (e) { this.ptzRun = null; this.ptzMsg = { ok: false, act, reason: e.message || String(e), local: true }; this.renderPtz(); return; }
+    catch (e) { this.ptzRun = null; this.ptzMsg = { ok: false, act, dest: extra.dest, camera: cam, reason: e.message || String(e), local: true }; this.renderPtz(); return; }
     if (!r || !r.req) {   // an older integration answers with the final result directly
-      this.ptzRun = null; this.ptzMsg = { ...(r || {}), act }; this.snapTs = Date.now(); await this.refreshOverview(true); this.renderPtz(); return;
+      this.ptzRun = null; this.ptzMsg = { ...(r || {}), act, dest: extra.dest }; this.snapTs = Date.now(); await this.refreshOverview(true); this.renderPtz(); return;
     }
     if (this.ptzRun && this.ptzRun.cam === cam && this.ptzRun.act === act && !this.ptzRun.req) this.ptzRun.req = r.req;
     this.pollPtz();
@@ -3056,8 +3195,8 @@ class PtzTrackerPanel extends HTMLElement {
       await this.refreshOverview(true);
       if (this.ptzRun !== run) return;
       const res = this.ptzResultFor(run.cam, run.req);
-      if (res) { this.ptzRun = null; this.ptzMsg = { ...res, act: run.act }; this.snapTs = Date.now(); this.renderPtz(); return; }
-      if (Date.now() - run.started > 150000) { this.ptzRun = null; this.ptzMsg = { ok: false, act: run.act, reason: this.t("ptz_timeout", { s: 150 }), local: true }; this.renderPtz(); return; }
+      if (res) { this.ptzRun = null; this.ptzMsg = { ...res, act: run.act, dest: run.dest }; this.snapTs = Date.now(); this.renderPtz(); return; }
+      if (Date.now() - run.started > 150000) { this.ptzRun = null; this.ptzMsg = { ok: false, act: run.act, dest: run.dest, camera: run.cam, reason: this.t("ptz_timeout", { s: 150 }), local: true }; this.renderPtz(); return; }
       this.renderPtz(); this.pollPtz();
     }, 1200);
   }
@@ -3070,7 +3209,125 @@ class PtzTrackerPanel extends HTMLElement {
       box.innerHTML = this.rPtzInner(this.sel.cam); return;
     }
     if (this.tab === "zones" && ab) { ab.innerHTML = this.ptzStatus(ab.dataset.cam); return; }
+    if (this.tab === "poses") {
+      const pb = this.q("#posesbox"); if (!pb) { this.render(); return; }
+      const f = this.shadowRoot.activeElement; const k = f && pb.contains(f) && f.dataset ? { ...f.dataset } : null;
+      pb.innerHTML = this.rPosesInner(this.sel.cam);
+      if (k && k.a) { const n = [...pb.querySelectorAll("[data-a]")].find((x) => x.dataset.a === k.a && x.dataset.s === k.s && x.dataset.act === k.act); if (n) n.focus({ preventScroll: true }); }
+      return;
+    }
     if (this.tab === "camera" || this.tab === "zones") this.render();
+  }
+
+  // ------------------------------------------------------------------ HOME / privacy poses
+  slots(cam) { return poseSlots((this.cur && this.cur.tracker) || {}, this.cur, cam, this.camState(cam)); }   // what is SAVED, never a draft
+  slotName(sl) { return sl.kind === "schedule" ? this.t("po_s_sch", { n: sl.name }) : this.t(`po_s_${sl.kind}`); }
+  // motor steps between two poses (0 = the same place for the tracker, which accepts half a step)
+  stepsTo(cam, a, b) {
+    const doc = (this.cur && this.cur.tracker) || {}; const u = (k, d) => { const v = Number(layerOf(doc, this.cur, cam, k).value); return v > 0 ? v : d; };
+    return Math.round(Math.abs(a[0] - b[0]) / u("step_pan", 3.38)) + Math.round(Math.abs(a[1] - b[1]) / u("step_tilt", 9));
+  }
+  // The walk the TRACKER is doing by itself (manual commands have manual_progress). It publishes no plan for those, but
+  // it does publish `busy`, the last decision ("privacy|…", "home|…") and the pose after every motor step.
+  autoWalk(cam) {
+    const s = this.camState(cam); if (!s || s.manual_progress) return null;
+    const pose = asPose(s.pose); const last = String(s.last || ""); let w = null;
+    if (s.mode === "privacy") {
+      const known = !!(this.cur && this.cur.tracker && (this.cur.tracker.cameras || []).some((c) => c.name === cam));
+      const dest = known ? asPose(layerOf(this.cur.tracker, this.cur, cam, "privacy_pose").value) : null;
+      const left = dest && pose ? this.stepsTo(cam, pose, dest) : null;
+      if (known && !dest) w = { kind: "privacy", st: "nopose" };
+      else if (s.busy && last.startsWith("privacy|")) w = { kind: "privacy", st: "moving", dest, left };
+      else if (!dest) w = null;
+      else if (left === 0) w = { kind: "privacy", st: "there", dest };
+      else if (s.manual_until) w = { kind: "privacy", st: "held", dest, until: s.manual_until };
+      else w = { kind: "privacy", st: /^none\|.*\|True$/.test(last) ? "blocked" : "pending", dest };
+    } else if ((s.mode === "live" || s.mode === "silent") && s.busy && last.startsWith("home|")) {
+      const dest = asPose(s.home); w = { kind: "home", st: "moving", dest, left: dest && pose ? this.stepsTo(cam, pose, dest) : null };
+    }
+    if (!w || w.st !== "moving") { delete this.walks[cam]; return w; }
+    const key = `${w.kind}|${(w.dest || []).join()}`; const m = this.walks[cam];
+    this.walks[cam] = { key, total: Math.max(w.left || 0, m && m.key === key ? m.total : 0) };
+    w.total = this.walks[cam].total;
+    return w;
+  }
+  walkHtml(cam) {
+    const T = (k, v) => this.t(k, v); const w = this.autoWalk(cam); if (!w || w.st === "nopose") return "";
+    const p = w.dest ? fmtPose(w.dest) : "";
+    if (w.st === "moving") {
+      const d = T(`wk_${w.kind}`);
+      return `<div class="progress"><span class="spin" aria-hidden="true"></span> ${esc(T("wk_go", { d }))}${p ? ` (${esc(p)})` : ""}…${w.left === null ? "" : ` ${esc(w.left ? T("wk_left", { n: w.left }) : T("wk_almost"))}`}</div>
+        ${w.total ? `<progress class="walk" max="${w.total}" value="${w.total - w.left}" aria-label="${esc(T("wk_bar", { d }))}"></progress>` : ""}`;
+    }
+    if (w.st === "there") return `<div class="msg">✓ ${esc(T("wk_there", { p }))}</div>`;
+    if (w.st === "held") return `<div class="warn" role="status">⚠ ${esc(T("wk_held", { t: fmtTime(this.lang, w.until) }))} <button data-a="ptz" data-act="resume" data-cam="${esc(cam)}">${esc(T("wk_resume"))}</button></div>`;
+    return `<div class="warn" role="status">⚠ ${esc(T(`wk_${w.st}`, { p }))}</div>`;
+  }
+  // while a camera walks by itself, follow it every 2 s and repaint only the progress (open selects keep their state)
+  scheduleWalkPoll() {
+    clearTimeout(this._walkT);
+    if (this.isConnected === false || !["overview", "poses"].includes(this.tab)) return;
+    const mv = Object.keys((this.ov && this.ov.cameras) || {}).filter((c) => { const w = this.autoWalk(c); return w && w.st === "moving"; });
+    if (mv.length) this._walkT = setTimeout(() => this.walkTick(mv), 2000);
+  }
+  async walkTick(was) {
+    await this.refreshOverview(true);
+    const over = was.some((c) => { const w = this.autoWalk(c); return !w || w.st !== "moving"; });
+    if (over) this.snapTs = Date.now();
+    if (this.tab === "poses") { this.renderPtz(); return; }
+    if (this.tab !== "overview") return;
+    if (over) { this.render(); return; }
+    for (const c of was) { const box = this.q(`#walk-${c}`); if (box) box.innerHTML = this.walkHtml(c); }
+  }
+  overrideHtml(cam, s, w) {
+    const o = overrideInfo(s, w); if (!o) return "";
+    const m = (x) => this.t(`mode_${x}`);
+    return `<div class="card warnbox ovr" role="status">⚠ ${esc(this.t(o.cal ? "mo_diff_cal" : "mo_diff", { a: m(o.now), b: m(o.back) }))}
+      <div class="row"><button class="primaryish" data-a="mode-back" data-cam="${esc(cam)}">↩ ${esc(this.t("mo_back", { b: m(o.back) }))}</button></div></div>`;
+  }
+  // why "use the current pose" cannot run now, for every slot ("" = it can)
+  poseWhy(cam) {
+    const s = this.camState(cam) || {};
+    if (this.cur.allow_write === false) return this.t("why_ro");
+    if (this.phase) return this.t("why_busy");
+    if (this.stale) return this.t("why_stale");
+    if (this.dirty) return this.t("po_w_dirty");
+    if (s.busy || s.manual_progress || (this.ptzRun && this.ptzRun.cam === cam)) return this.t("po_w_moving");
+    if (!asPose(s.pose) || !["read", "estimated"].includes(s.pose_source)) return this.t("po_w_pose");
+    return "";
+  }
+  // Live pose -> this camera's slot, through the same review/save path as any other edit: the tracker's dry run first,
+  // then a confirmation that names camera and slot, then the save (optimistic revision + backup).
+  async usePose(cam, id, name) {
+    await this.refreshOverview(true);                    // the pose of this moment, not the last poll's
+    const why = this.poseWhy(cam); if (why) { this.err = why; this.render(); return; }
+    const sl = this.slots(cam).find((x) => x.id === id && x.name === name); if (!sl) { this.err = this.t("po_w_gone"); this.render(); return; }
+    const s = this.camState(cam); const pose = s.pose.map((x) => Math.round(x * 10) / 10);
+    const also = id === "home" ? this.slots(cam).filter((x) => x.fromBase).map((x) => this.slotName(x)) : [];
+    if (!applySlotPose(this.work.tracker, this.cur, cam, id, pose)) { this.err = this.t("po_w_gone"); this.render(); return; }
+    if (!this.dirty) { this.msg = this.t("po_w_same"); this.render(); return; }
+    this.poseAsk = { cam, slot: sl, pose, est: s.pose_source === "estimated", also };
+    await this.doPreview();
+    if (this.tab !== "poses" || this.sel.cam !== cam) { this.dropPoseDraft(); this.render(); return; }   // you left before confirming
+    if (this.poseAsk && !this.poseReady()) {             // refused, timed out or stale: say why and leave nothing pending
+      const p = this.preview; const stale = !!this.stale;
+      const e = stale ? this.t("po_w_gone") : (p && (p.errors || []).map((x) => humanErr(this.lang, x)).join("; ")) || this.err || this.t("review_bad");
+      this.dropPoseDraft(); this.err = stale ? e : `${this.t("save_failed")}: ${e}`; this.render();
+    }
+  }
+  poseReady() { const p = this.preview; return !!(this.poseAsk && p && p.ok && p.sent === JSON.stringify(this.payload())); }
+  dropPoseDraft() {
+    this.poseAsk = null; this.stale = null; this.preview = null; this.srvErr = {}; this.forms = {};
+    if (this.cur) this.work = { tracker: clone(this.cur.tracker), alerts: clone(this.cur.alerts) };
+    this.saveDraft();
+  }
+  async savePose() {
+    const q = this.poseAsk; if (!q || this.phase) return;
+    if (!this.poseReady()) { this.dropPoseDraft(); this.err = this.t("po_w_gone"); this.render(); return; }
+    await this.doSave();
+    if (this.toast) { this.poseAsk = null; this.msg = this.t("po_done", { s: this.slotName(q.slot), c: q.cam, p: fmtPose(q.pose) }); this.render(); return; }
+    const e = this.stale ? this.t("po_w_gone") : this.err || this.t("save_failed");
+    this.dropPoseDraft(); this.err = e; this.render();
   }
 
   async loadJournal() {
@@ -3108,7 +3365,7 @@ class PtzTrackerPanel extends HTMLElement {
       ${this.rStale()}
       <div aria-live="polite">${this.toast ? `<div class="toast" role="status">✓ ${esc(this.toast)} <button class="icon" data-a="toast-x" aria-label="OK">✕</button></div>` : ""}${this.err ? `<div class="err" role="alert">${esc(this.err)}</div>` : ""}${this.msg ? `<div class="msg">${esc(this.msg)}</div>` : ""}</div>
       <main class="body">${body}</main>
-      ${this.cur && this.work && this.tab !== "history" ? this.rSaveBar() : ""}`;
+      ${this.cur && this.work && this.tab !== "history" && !this.poseAskShown() ? this.rSaveBar() : ""}`;
     if (this.tab === "history") {
       const np = this.q("#hplayer");
       if (oldPl && np && typeof np.replaceWith === "function" && oldPl.dataset && np.dataset && oldPl.dataset.k === np.dataset.k && oldPl.querySelector("video")) np.replaceWith(oldPl);
@@ -3282,29 +3539,91 @@ class PtzTrackerPanel extends HTMLElement {
       const locked = !!(s.override_blocked && w && w.locked);
       const lockAttr = locked ? `disabled title="${esc(T("ov_locked_title", { t: w.to }))}"` : "";
       const refused = s.last_refusal && s.last_refusal.ts && Date.now() / 1000 - s.last_refusal.ts < 3600 ? s.last_refusal : null;
+      const noPriv = this.cur && this.work && this.camObj(cam) && !asPose(layerOf(this.cur.tracker, this.cur, cam, "privacy_pose").value);
       return `<article class="card cam" aria-label="${esc(cam)}">
         <header><h2>${esc(cam)}</h2><span class="pill mode-${esc(s.mode)}">${esc(T(`mode_${s.mode}`))}</span>${s.paused ? `<span class="pill warn">${esc(T("pause"))}</span>` : ""}${locked ? `<span class="pill lock" title="${esc(T("ov_locked_title", { t: w.to }))}">${esc(T("ov_locked", { t: w.to }))}</span>` : ""}</header>
         ${snap}
         <dl>
-          <dt>${esc(T("ov_mode"))}</dt><dd>${esc(T(`mode_${s.mode}`))} <code class="key">${esc(s.mode)}</code><div class="hint">${esc(T("ov_configured", { m: T(`mode_${s.configured_mode}`) }))}${s.override && s.override !== s.configured_mode ? ` · ${esc(T("ov_manual_override"))}` : ""}</div></dd>
+          <dt>${esc(T("ov_mode"))}</dt><dd>${esc(T(`mode_${s.mode}`))} <code class="key">${esc(s.mode)}</code><div class="hint">${esc(T("ov_configured", { m: T(`mode_${s.configured_mode}`) }))}${overrideInfo(s, w) ? ` · ${esc(T("ov_manual_override"))}` : ""}</div></dd>
           <dt>${esc(T("ov_state"))}</dt><dd>${esc(this.stateName(s.state))}<div class="hint">${esc(T("ov_pose", { p: (s.pose || []).join(", ") || "?" }))}</div></dd>
           <dt>${esc(T("ov_window"))}</dt><dd>${w ? esc(windowText(this.lang, w)) : esc(this.ov.config_available ? T("ov_window_none") : T("ov_window_na"))}</dd>
           <dt>${esc(T("ov_hold"))}</dt><dd>${s.manual_until ? esc(T("ov_hold_until", { t: fmtTime(this.lang, s.manual_until) })) : esc(T("ov_hold_none"))}</dd>
           <dt>${esc(T("ov_pause"))}</dt><dd>${s.paused ? esc(T("ov_paused_yes", { r: pr })) : esc(T("ov_paused_no"))}</dd>
           ${sum ? `<dt>${esc(T("ov_follows"))}</dt><dd>${esc(sum.text)}</dd>` : ""}
         </dl>
+        ${this.overrideHtml(cam, s, w)}<div id="walk-${esc(cam)}">${this.walkHtml(cam)}</div>
+        ${noPriv ? `<div class="${s.mode === "privacy" ? "err" : "warn"}">⚠ ${esc(T(s.mode === "privacy" ? "po_nopriv_now" : "po_nopriv"))} <button class="linkish" data-a="goto-poses" data-cam="${esc(cam)}">${esc(T("po_nopriv_fix"))}</button></div>` : ""}
         <div class="ctl">
           <label>${esc(T("ov_mode"))} <select id="mode-${esc(cam)}" ${lockAttr}>${this.modeOptions(s.mode, true)}</select></label>
           <button data-a="mode" data-cam="${esc(cam)}" ${lockAttr}>${esc(T("apply"))}</button>
           <button data-a="silent" data-cam="${esc(cam)}" data-on="${s.mode === "silent" ? 0 : 1}" aria-pressed="${s.mode === "silent"}" ${lockAttr}>${esc(s.mode === "silent" ? T("silent_off") : T("silent_on"))}</button>
           <button data-a="pause" data-cam="${esc(cam)}" data-on="${s.paused ? 0 : 1}" aria-pressed="${!!s.paused}" ${this.ov.config_available || "pause_reason" in s ? "" : `disabled title="${esc(T("needs_config"))}"`}>${esc(s.paused ? T("resume") : T("pause"))}</button>
           <button data-a="goto-cam" data-cam="${esc(cam)}">${esc(T("move_camera"))}</button>
+          ${this.cur && this.work && this.camObj(cam) ? `<button data-a="goto-poses" data-cam="${esc(cam)}">${esc(T("po_open"))}</button>` : ""}
           ${locked ? `<div class="hint">${esc(T("ov_locked_title", { t: w.to }))}</div>` : ""}
           ${refused ? `<div class="hint">${esc(T("ov_refused", { m: T(`mode_${refused.requested}`), r: refused.reason }))}</div>` : ""}
         </div></article>`;
     }).join("");
     const help = `<details class="card"><summary>${esc(T("modes_help_title"))}</summary><ul>${[...MODES, "default"].map((m) => `<li><b>${esc(T(`mode_${m}`))}</b> <code class="key">${m}</code>: ${esc(T(`mode_help_${m}`))}</li>`).join("")}</ul></details>`;
     return `<div class="grid">${cards}</div>${help}`;
+  }
+
+  poseAskShown() { return this.tab === "poses" && !!this.poseAsk && (!!this.phase || this.poseReady()); }
+  r_poses() {
+    const cam = this.camSelect(); if (!this.sel.cam) return cam;
+    return `<div class="poses">${cam}<p class="hint">${esc(this.t("po_intro"))}</p><div id="posesbox">${this.rPosesInner(this.sel.cam)}</div></div>`;
+  }
+  rPosesInner(cam) {
+    const T = (k, v) => this.t(k, v); const s = this.camState(cam) || {}; const o = (this.ov && this.ov.cameras && this.ov.cameras[cam]) || {};
+    const c = esc(cam); const pose = asPose(s.pose); const asking = this.poseAskShown() ? this.poseAsk : null; const why = asking ? "" : this.poseWhy(cam);
+    const goWhy = !("manual_allowed" in s) ? T("ptz_unsupported") : s.manual_allowed ? "" : T("po_w_go", { r: ptzReason(this.lang, s.manual_refusal) || "?" });
+    const url = this.snapUrl(cam); const busy = !!(s.manual_progress || (this.ptzRun && this.ptzRun.cam === cam));
+    const top = `<section class="card" aria-label="${esc(T("po_now"))}">${this.overrideHtml(cam, s, o.window)}
+      <div><b>${esc(pose ? T("po_now_pose", { p: fmtPose(pose) }) : T("po_nopose_now"))}</b>${s.pose_source === "estimated" ? ` <span class="hint">${esc(T("po_src_estimated"))}</span>` : ""}
+        ${s.mode ? `<span class="pill mode-${esc(s.mode)}">${esc(T(`mode_${s.mode}`))}</span>` : ""}</div>
+      ${url ? `<img class="snap" alt="${c}" src="${esc(url)}">` : ""}
+      ${this.walkHtml(cam)}<div aria-live="polite">${this.ptzStatus(cam)}</div>
+      <div class="row"><button data-a="goto-cam" data-cam="${c}">${esc(T("po_move"))}</button>${url ? `<button data-a="snap-refresh">${esc(T("po_photo"))}</button>` : ""}
+        ${busy ? `<button class="danger" data-a="ptz" data-act="stop" data-cam="${c}">${esc(T("ptz_stop"))}</button>` : ""}
+        ${s.manual_until && !busy ? `<button data-a="ptz" data-act="resume" data-cam="${c}">${esc(T("ptz_resume"))}</button>` : ""}</div>
+      ${s.manual_until && !busy ? `<div class="hint">${esc(T("ptz_held", { t: fmtTime(this.lang, s.manual_until) }))}</div>` : ""}
+      ${why ? `<div class="warn">${esc(T("po_use"))}: ${esc(why)}</div>` : ""}${goWhy ? `<div class="hint">${esc(goWhy)}</div>` : ""}</section>`;
+    const rows = this.slots(cam).map((x) => {
+      const nm = this.slotName(x); const at = pose && x.value ? this.stepsTo(cam, pose, x.value) : null;
+      const same = x.own && pose && fmtPose(pose) === fmtPose(x.value);
+      const from = x.map ? T("po_map") : !x.value ? "" : x.fromBase ? T("po_inh_home") : x.own ? T("po_own") : T("po_inh", { o: this.originText(x.origin) });
+      const uses = x.kind === "privacy" ? T("po_u_privacy") : x.kind === "schedule" ? T("po_u_sch", { a: x.from || "?", b: x.to || "?" }) : T(x.rest ? "po_u_home_rest" : "po_u_home");
+      const r = s.range; const inBox = (b) => x.value[0] >= b[0] && x.value[0] <= b[1] && x.value[1] >= b[2] && x.value[1] <= b[3];
+      const clamp = x.value && !goWhy && r && Array.isArray(r.track) && (!r.track.some(inBox) || (r.forbidden || []).some(inBox));
+      const data = `data-cam="${c}" data-s="${esc(x.id)}" data-n="${esc(x.name)}"`;
+      const uw = asking ? T("why_busy") : why || (same ? T("po_w_same") : ""); const gw = goWhy || (x.value ? "" : T("po_w_novalue"));
+      const mine = asking && asking.slot.id === x.id;
+      return `<article class="card slot ${x.active ? "on" : ""}" aria-label="${esc(nm)}"><header><h3>${esc(nm)}</h3>${from ? `<span class="pill ${x.own ? "ok" : ""}">${esc(from)}</span>` : ""}${x.active ? `<span class="pill lit">${esc(T("po_active"))}</span>` : ""}</header>
+        <dl><dt>${esc(T("po_saved"))}</dt><dd><b>${esc(x.value ? fmtPose(x.value) : x.map ? T("po_unknown") : T("po_none"))}</b></dd>
+          <dt>${esc(T("po_cam_now"))}</dt><dd>${esc(pose ? fmtPose(pose) : T("po_unknown"))}${at === null ? "" : ` · ${esc(at ? T("po_away", { n: at }) : T("po_here"))}`}</dd>
+          <dt>${esc(T("po_uses"))}</dt><dd>${esc(uses)}</dd></dl>
+        ${x.kind === "privacy" && !x.value ? `<div class="${x.active ? "err" : "warn"}">⚠ ${esc(T(x.active ? "po_nopriv_now" : "po_nopriv"))}</div>` : ""}
+        ${x.kind !== "privacy" && !x.value && !x.map ? `<div class="hint">${esc(T("po_home_none"))}</div>` : ""}
+        ${mine ? this.rPoseAsk() : `<div class="row"><button class="primaryish" data-a="pose-use" ${data} ${uw ? `disabled title="${esc(uw)}"` : ""} aria-label="${esc(T("po_use_aria", { s: nm, c: cam }))}">${esc(T("po_use"))}</button>
+          <button data-a="pose-go" ${data} ${gw ? `disabled title="${esc(gw)}"` : ""} aria-label="${esc(T("po_go_aria", { s: nm, c: cam }))}">${esc(T("po_go"))}</button></div>
+          ${same && !why ? `<div class="hint">${esc(T("po_w_same"))}</div>` : ""}${clamp ? `<div class="hint">${esc(T("po_go_clamp"))}</div>` : ""}`}</article>`;
+    }).join("");
+    return top + rows;
+  }
+  // the confirmation, inside the slot's own row: camera, slot, old -> new, side effects and the tracker's new notices
+  rPoseAsk() {
+    const T = (k, v) => this.t(k, v); const q = this.poseAsk; const x = q.slot;
+    if (this.phase) return `<div class="progress" role="status"><span class="spin" aria-hidden="true"></span> ${esc(T(this.phase === "reviewing" ? "reviewing" : "saving"))}</div>`;
+    const known = new Set(((this.cur && this.cur.warnings) || []).map(show)); const news = (this.preview.warnings || []).map(show).filter((m) => !known.has(m));
+    const notes = [x.copies === "geo" ? T("po_n_geo", { o: this.originText(x.origin) }) : x.copies === "sch" ? T("po_n_sch", { o: this.originText(x.origin) }) : "",
+      q.also.length ? T("po_n_also", { l: q.also.join(", ") }) : "", q.est ? T("po_n_est") : ""].filter(Boolean);
+    const title = T("po_ask", { s: this.slotName(x), c: q.cam });
+    return `<div class="okbox ask" role="group" aria-label="${esc(title)}"><b role="status">${esc(title)}</b>
+      <div class="big">${esc(x.value ? fmtPose(x.value) : T("po_none"))} → ${esc(fmtPose(q.pose))}</div>
+      ${notes.map((n) => `<div class="info">ℹ ${esc(n)}</div>`).join("")}${news.map((m) => `<div class="warn">⚠ ${esc(T("po_warn", { m }))}</div>`).join("")}
+      <div class="hint">${esc(T("po_ask_ok"))}</div>
+      <details><summary>${esc(T("po_detail"))}</summary><ul>${this.localChanges().map((d) => this.humanChange(d)).map((h) => `<li>${esc(h.text)} <code class="key">${esc(h.path)}</code></li>`).join("")}</ul></details>
+      <div class="row"><button class="primary" data-a="pose-save">${esc(T("po_save", { c: q.cam }))}</button><button data-a="pose-cancel">${esc(T("po_cancel"))}</button></div></div>`;
   }
 
   r_calendar() {
@@ -3487,7 +3806,7 @@ class PtzTrackerPanel extends HTMLElement {
     let line = "";
     if (mp || run) {
       const act = (run && run.act) || (mp && mp.action) || "";
-      const a = T(`act_${act}`);
+      const dest = run && run.dest; const a = dest ? T("act_goto_to", { d: dest }) : T(`act_${act}`);
       const mine = mp && (!run || !run.req || mp.req === run.req || mp.action === run.act);
       if (mine && mp.phase === "waiting") line = T("ptz_run_wait", { a });
       else if (mine && mp.phase === "moving") {   // step = steps done; the one running now is step + 1
@@ -3495,14 +3814,14 @@ class PtzTrackerPanel extends HTMLElement {
         line = T("ptz_run", { a, i, n: mp.total ? `/${mp.total}` : "", eta: mp.eta_s ? T("ptz_run_eta", { s: Math.round(mp.eta_s) }) : "" });
       }
       else line = T("ptz_sent", { a });
-      line = `<div class="progress" role="status"><span class="spin" aria-hidden="true"></span> ${esc(line)}</div><div class="hint">${esc(T("ptz_busy_note"))}</div>`;
+      line = `<div class="progress" role="status"><span class="spin" aria-hidden="true"></span> ${esc(line)}</div>${act === "home" && asPose(st.home) ? `<div>${esc(T("act_dest", { d: `HOME (${fmtPose(st.home)})` }))}</div>` : ""}<div class="hint">${esc(T("ptz_busy_note"))}</div>`;
     }
     const res = this.ptzMsg && (!run) && (!this.ptzMsg.camera || this.ptzMsg.camera === cam) ? this.ptzMsg : null;
     let out = "";
     if (res) {
       const why = res.local ? show(res.reason) : ptzReason(this.lang, res.reason);
       const head = res.ok ? T("ptz_done") : T("ptz_fail");
-      out = `<div class="${res.ok ? "msg" : "err"}" role="status">${esc(T(`act_${res.act}`) || res.act)} — ${esc(head)}: ${esc(why || "")}${res.pose ? ` · pose ${esc(res.pose.join(", "))}` : ""}</div>
+      out = `<div class="${res.ok ? "msg" : "err"}" role="status">${esc(res.dest ? T("act_goto_to", { d: res.dest }) : T(`act_${res.act}`) || res.act)} — ${esc(head)}: ${esc(why || "")}${res.pose ? ` · pose ${esc(res.pose.join(", "))}` : ""}</div>
         ${res.replaced ? `<div class="info">ℹ ${esc(T("ptz_replaced"))}</div>` : ""}`;
     }
     return line + out;
@@ -5197,6 +5516,10 @@ a.btn{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;bo
   .au input:not([type=checkbox]):not([type=radio]),.au select,.au button.linkish{min-height:44px;box-sizing:border-box}
   .au .aucheck{min-height:48px} .au .row>label{flex:1 1 100%} .au .row button{flex:1 1 40%}
 }
+.slot header{display:flex;flex-wrap:wrap;gap:4px;align-items:center} .slot h3{margin:0;flex:1 1 auto;overflow-wrap:anywhere} .slot.on{border-color:var(--primary-color)} .pill.lit{border-color:var(--primary-color)}
+.slot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:8px 0} .slot dt{color:var(--secondary-text-color)} .slot dd{margin:0;overflow-wrap:anywhere}
+.poses .row button{flex:1 1 40%;min-height:44px;white-space:normal} .ask .big{font-size:18px;font-weight:600;margin:6px 0} .ask li{overflow-wrap:anywhere}
+.card.ovr{margin:4px 0} progress.walk{width:100%;max-width:420px;height:10px;accent-color:var(--primary-color)}
 @media (prefers-reduced-motion:reduce){.au *{transition:none !important;animation:none !important}}
 `;
 

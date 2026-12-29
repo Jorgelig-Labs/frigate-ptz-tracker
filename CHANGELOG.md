@@ -46,6 +46,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Home Assistant integration
 
+- Panel: new **HOME and privacy** tab (ES/EN, no tracker or file-format change). One row per parking pose of a camera
+  (normal HOME, each `schedule` HOME, privacy pose) with its value, own / inherited origin, the modes that use it and the
+  live pose. *Use the current pose* saves the live pose through the existing dry run, a confirmation naming camera and
+  row, and the save with backup; *Go to* is the manual goto. Warnings when a camera has no privacy pose (Privacy then stops
+  tracking without moving it), destination and approximate progress of automatic walks to HOME / privacy, and a notice with
+  a way back when the mode set by hand differs from the configured one.
+- Panel fix: on a site without zones, opening the Zones tab or reviewing a change no longer adds an empty `zone_alerts` to
+  the draft.
 - Panel: **🔊 Try this voice** in a Voice step (and for `text_anon`): Home Assistant asks the voice server configured in
   `alerts.json` `tts` (Wyoming or http, the one the alert player uses) for a short WAV and the browser plays it only
   after a tap, with `{name}` read as a sample name, loading / informational error states (server unreachable, timeout,

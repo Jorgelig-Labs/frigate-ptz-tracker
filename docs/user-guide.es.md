@@ -88,7 +88,39 @@ Lo que una cámara sigue (perro, persona…) **no depende del modo**: depende de
 
 Si los botones están grises, el panel dice por qué (también al pasar el dedo/ratón): la cámara está en
 **Privacidad**, **Prueba**, **Apagado** o en **pausa**. Si activas **Privacidad** mientras la cámara camina (patrulla,
-regreso a HOME o una orden tuya), la privacidad gana: se detiene en el siguiente paso y va a su pose de privacidad.
+regreso a HOME o una orden tuya), la privacidad gana: se detiene en el siguiente paso y va a su pose de privacidad (tras
+una orden tuya, cuando termina la espera del control manual o pulsas **Reanudar automático**).
+
+### HOME y pose de privacidad (sin escribir coordenadas)
+
+La pestaña **HOME y privacidad** reúne, por cámara, todos los lugares donde la cámara se estaciona:
+
+* **HOME normal**: donde descansa en **Normal** y **Vigilancia silenciosa**.
+* **HOME «nombre»**: una fila por cada horario de `schedule` (por ejemplo, otra posición de noche). Si el horario no
+  tiene HOME propia, la fila dice que usa la HOME normal.
+* **Pose de privacidad**: a dónde mira en **Privacidad**.
+
+Cada fila muestra la pose guardada, si es propia de la cámara o heredada, qué modo la usa, cuál está **en uso ahora** y
+dónde está la cámara en este momento. Para cambiar una pose:
+
+1. Mueve la cámara a donde quieras (**Mover cámara**).
+2. Vuelve a **HOME y privacidad** y pulsa **Usar la pose actual** en la fila que quieres cambiar.
+3. El tracker revisa el cambio y el panel pregunta con el nombre de la cámara y de la fila: «¿Guardar la pose actual
+   como «Pose de privacidad» de cam1?», con el valor de antes y el nuevo. **Guardar** crea un respaldo y lo aplica;
+   **Cancelar** (o salir de la pestaña) no cambia nada.
+
+**Ir a** mueve la cámara a esa pose con el control manual, con las mismas reglas del pad: respeta la geocerca y no
+funciona en Privacidad, Prueba, Apagado o en pausa (el panel dice por qué).
+
+Si la geocerca o los horarios son **heredados**, guardar una HOME copia ese ajuste completo a la cámara y el panel lo
+avisa antes: desde entonces los cambios en el valor heredado ya no le llegan.
+
+**Sin pose de privacidad**, activar **Privacidad** hace que la cámara deje de seguir, pero **no la mueve**: sigue mirando a
+donde estaba. El panel lo advierte en **Resumen** y en esta pestaña.
+
+Mientras la cámara va sola a HOME o a su pose de privacidad, el panel dice a dónde va y cuántos pasos faltan
+aproximadamente. Si acabas de moverla a mano, Privacidad **espera a que termine el control manual** antes de ir a su pose:
+pulsa **Ir ya** para no esperar.
 
 ### Pausa
 
@@ -103,6 +135,9 @@ tarjeta dice «pausada (automática)» y lo reintenta por su cuenta.
 Una tarjeta por cámara: modo (y si lo cambiaron a mano), estado (siguiendo, buscando, patrullando, en reposo…),
 posición, foto actual, horario del calendario activo, control manual activo, pausa y **qué sigue**. Debajo, la
 explicación de cada modo.
+
+Si el modo puesto a mano no es el configurado (o el del calendario), la tarjeta lo dice, por ejemplo «Modo cambiado a mano:
+está en Normal; lo configurado es Privacidad», con un botón **Volver a Privacidad**.
 
 ### 4.2 Objetivos (qué sigue cada cámara)
 
