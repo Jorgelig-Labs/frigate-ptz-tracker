@@ -83,6 +83,19 @@ Entrada **PTZ tracker** en la barra lateral (solo administradores). Instruccione
   mano, estado, pose, snapshot de Frigate de `camera.<name>` si esa entidad existe, horario activo del calendario,
   fin del control manual, pausa (con motivo) y qué sigue la cámara; controles de modo, silencio, pausar/reanudar y un
   atajo al pad PTZ. Una sección plegable explica cada modo.
+* **HOME y privacidad**: una fila por pose de estacionamiento de la cámara: `geofence.home`, cada `schedule[i].home` y
+  `privacy_pose`, con valor guardado, origen (propia / heredada del sitio, del protocolo o de la HOME normal / mapa PTZ),
+  modo que la usa, fila en uso (`mode` + `profile` del estado) y pose actual. **Usar la pose actual** toma la pose recién
+  leída (nunca una supuesta) y sigue el mismo camino que cualquier edición: `preview` (prueba en seco con `base_rev`),
+  confirmación con cámara, fila, valor anterior → nuevo y avisos nuevos del tracker, y `save` (respaldo). Solo escribe esa
+  cámara; como las capas reemplazan claves completas, una `geofence` o `schedule` heredada se copia entera a la cámara y se
+  avisa. No se mezcla con otros cambios sin guardar. **Ir a** es el `goto` manual (ajustado a la geocerca). Sin
+  `privacy_pose` hay una advertencia aquí y en **Resumen**.
+* **Avance de los movimientos automáticos**: el tracker no publica un plan para sus propios trayectos; el panel lo estima
+  con `busy`, `last` y `pose` del estado, el destino (`home` o `privacy_pose`) y `step_pan`/`step_tilt`, y consulta cada
+  2 s mientras dura. El número de pasos es aproximado.
+* **Modo cambiado a mano**: si `override` difiere del modo al que volvería la cámara (la ventana activa o
+  `configured_mode`), **Resumen** y **HOME y privacidad** lo muestran con un botón que publica `default`.
 * **Objetivos** (`profile`, `allow_person_tracking`, `target_overrides`): un resumen en vivo arriba (*"Esta cámara
   sigue: perro (prioridad 0, score ≥ 0.40), persona (prioridad 5, score ≥ 0.55)"*, calculado con la configuración
   efectiva que publica el tracker, o con la copia de trabajo y las mismas reglas de composición mientras hay cambios
